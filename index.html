@@ -3,25 +3,177 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Prognoza na 5 dana</title>
+  <title>Meteo Pregled — Prognoza na 5 dana</title>
+  <style>
+    :root {
+      --bg: #070b12;
+      --card: #0e1522;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.12), transparent 38%),
+        radial-gradient(circle at 15% 85%, rgba(14, 165, 233, 0.08), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.62;
+    }
+
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+    }
+
+    .brand {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .period {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .day {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 18px 14px;
+      margin-bottom: 14px;
+    }
+
+    .day-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .day h2 {
+      margin: 0;
+      font-size: 18px;
+      color: var(--text);
+    }
+
+    .date {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .day p {
+      margin: 0 0 11px;
+      font-size: 15.5px;
+      color: #e2e8f0;
+    }
+
+    .day p:last-child {
+      margin-bottom: 0;
+    }
+
+    footer {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+  </style>
 </head>
 <body>
-  <h1>Prognoza na 5 dana</h1>
-  <p>Period: od [datum] do [datum]</p>
+  <div class="wrap">
+    <header>
+      <div class="brand">Meteo Pregled</div>
+      <h1>Petodnevna prognoza</h1>
+      <p class="period">Ciklus: [datum početka] — [datum kraja]</p>
+    </header>
 
-  <h2>1. dan</h2>
-  <p>Ovde unesi tekst za prvi dan.</p>
+    <main>
+      <section class="day">
+        <div class="day-head">
+          <h2>1. dan</h2>
+          <span class="date">[DD. MM. YYYY.]</span>
+        </div>
+        <p>Glavni sinoptički pregled i kretanje oblačnosti ili padavinskih sistema tokom dana.</p>
+        <p>Temperature, vetar, visina snežne granice i eventualne razlike između nižih i viših predela.</p>
+      </section>
 
-  <h2>2. dan</h2>
-  <p>Ovde unesi tekst za drugi dan.</p>
+      <section class="day">
+        <div class="day-head">
+          <h2>2. dan</h2>
+          <span class="date">[DD. MM. YYYY.]</span>
+        </div>
+        <p>Tekst prognoze za drugi dan ciklusa.</p>
+      </section>
 
-  <h2>3. dan</h2>
-  <p>Ovde unesi tekst za treći dan.</p>
+      <section class="day">
+        <div class="day-head">
+          <h2>3. dan</h2>
+          <span class="date">[DD. MM. YYYY.]</span>
+        </div>
+        <p>Tekst prognoze za treći dan ciklusa.</p>
+      </section>
 
-  <h2>4. dan</h2>
-  <p>Ovde unesi tekst za četvrti dan.</p>
+      <section class="day">
+        <div class="day-head">
+          <h2>4. dan</h2>
+          <span class="date">[DD. MM. YYYY.]</span>
+        </div>
+        <p>Tekst prognoze za četvrti dan ciklusa.</p>
+      </section>
 
-  <h2>5. dan</h2>
-  <p>Ovde unesi tekst za peti dan.</p>
+      <section class="day">
+        <div class="day-head">
+          <h2>5. dan</h2>
+          <span class="date">[DD. MM. YYYY.]</span>
+        </div>
+        <p>Tekst prognoze za peti dan ciklusa.</p>
+      </section>
+    </main>
+
+    <footer>
+      Meteo Pregled — Izveštaj se ažurira na svakih 5 dana.
+    </footer>
+  </div>
 </body>
 </html>
+
