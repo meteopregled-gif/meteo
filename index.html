@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Meteo Pregled — Prognoza, portali i dugoročno</title>
+  <title>MeteoPregled — Prognoza, portali i dugoročno</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -234,7 +234,6 @@
       font-size: 14.5px;
     }
 
-    /* Kartica dana na početnoj */
     .day-card {
       width: 100%;
       text-align: left;
@@ -341,7 +340,6 @@
       margin-left: 2px;
     }
 
-    /* Odeljak za portale i dugoročnu prognozu */
     .extra-section {
       margin-top: 34px;
       padding-top: 8px;
@@ -420,7 +418,6 @@
       overflow: hidden;
     }
 
-    /* Detaljni prozor */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -541,19 +538,7 @@
       <span class="brand">Meteo<span>Pregled</span></span>
       <button class="close-btn" type="button" aria-label="Zatvori meni" onclick="toggleMenu(false)">✕</button>
     </div>
-    <ul class="nav-list">
-      <li><a class="active" href="#top" onclick="toggleMenu(false)">Početna (Nedeljno) <span>›</span></a></li>
-      <li class="nav-divider">Dani u nedelji</li>
-      <li><a href="#ponedeljak" onclick="openDay('ponedeljak'); toggleMenu(false)">Ponedeljak <span>›</span></a></li>
-      <li><a href="#utorak" onclick="openDay('utorak'); toggleMenu(false)">Utorak <span>›</span></a></li>
-      <li><a href="#sreda" onclick="openDay('sreda'); toggleMenu(false)">Sreda <span>›</span></a></li>
-      <li><a href="#cetvrtak" onclick="openDay('cetvrtak'); toggleMenu(false)">Četvrtak <span>›</span></a></li>
-      <li><a href="#petak" onclick="openDay('petak'); toggleMenu(false)">Petak <span>›</span></a></li>
-      <li><a href="#subota" onclick="openDay('subota'); toggleMenu(false)">Subota <span>›</span></a></li>
-      <li><a href="#nedelja" onclick="openDay('nedelja'); toggleMenu(false)">Nedelja <span>›</span></a></li>
-      <li class="nav-divider">Dodatni pregledi</li>
-      <li><a href="#portali-dugorocno" onclick="toggleMenu(false)">Portali i dugoročno <span>›</span></a></li>
-    </ul>
+    <ul class="nav-list" id="drawerNavList"></ul>
   </nav>
 
   <main class="container" id="top">
@@ -569,12 +554,12 @@
 
     <article class="lead-card">
       <div class="lead-banner">
-        <span class="tag">Nedeljni pregled</span>
-        <span class="range">14. 12. — 20. 12. 2026.</span>
+        <span class="tag">7-dnevni pregled</span>
+        <span class="range" id="periodRange">14. 12. 2026. — 20. 12. 2026.</span>
       </div>
       <div class="lead-body">
-        <h2>Pregled vremena od ponedeljka do nedelje</h2>
-        <p>Klikni na bilo koji dan za detaljno objašnjenje, a niže imaš i dugoročnu prognozu i osvrte sa drugih portala.</p>
+        <h2>Pregled vremena po danima</h2>
+        <p>Lista uvek čuva 7 dana — kad neki dan prođe, skloni se i na dnu se automatski doda sledeći dan.</p>
       </div>
     </article>
 
@@ -596,7 +581,6 @@
     </section>
   </main>
 
-  <!-- Detaljni prozor za dan ili tekst -->
   <div class="modal-backdrop" id="dayModal" onclick="if(event.target===this) closeModal()">
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div class="modal-top">
@@ -622,21 +606,21 @@
   </div>
 
   <footer>
-    Meteo Pregled
+    MeteoPregled
   </footer>
 
   <script>
     /* ============================================================
-       1. NEDELJNA PROGNOZA (ponedeljak - nedelja)
+       1. NEDELJNA PROGNOZA (7 DANA)
+       isoDatum u formatu "GGGG-MM-DD".
+       Kad neki dan prođe, sklanja se i na dno se dodaje sledeći
+       dan (+1 dan iza poslednjeg u listi), tako da lista uvek ima 7 dana.
        Ikonice: "oblacno" | "kisa" | "sneg" | "susnezica" | "ledena" | "sunce"
        ============================================================ */
     const PROGNOZA = [
       {
         id: "ponedeljak",
-        dan: "Ponedeljak",
-        skraceno: "Pon",
-        datumKratko: "14. 12.",
-        datumPun: "14. 12. 2026.",
+        isoDatum: "2026-12-14",
         icon: "kisa",
         min: "-2°",
         max: "5°",
@@ -644,10 +628,7 @@
       },
       {
         id: "utorak",
-        dan: "Utorak",
-        skraceno: "Uto",
-        datumKratko: "15. 12.",
-        datumPun: "15. 12. 2026.",
+        isoDatum: "2026-12-15",
         icon: "oblacno",
         min: "3°",
         max: "5°",
@@ -655,10 +636,7 @@
       },
       {
         id: "sreda",
-        dan: "Sreda",
-        skraceno: "Sre",
-        datumKratko: "16. 12.",
-        datumPun: "16. 12. 2026.",
+        isoDatum: "2026-12-16",
         icon: "sunce",
         min: "1°",
         max: "8°",
@@ -666,10 +644,7 @@
       },
       {
         id: "cetvrtak",
-        dan: "Četvrtak",
-        skraceno: "Čet",
-        datumKratko: "17. 12.",
-        datumPun: "17. 12. 2026.",
+        isoDatum: "2026-12-17",
         icon: "sunce",
         min: "-4°",
         max: "4°",
@@ -677,10 +652,7 @@
       },
       {
         id: "petak",
-        dan: "Petak",
-        skraceno: "Pet",
-        datumKratko: "18. 12.",
-        datumPun: "18. 12. 2026.",
+        isoDatum: "2026-12-18",
         icon: "oblacno",
         min: "-5°",
         max: "2°",
@@ -688,10 +660,7 @@
       },
       {
         id: "subota",
-        dan: "Subota",
-        skraceno: "Sub",
-        datumKratko: "19. 12.",
-        datumPun: "19. 12. 2026.",
+        isoDatum: "2026-12-19",
         icon: "susnezica",
         min: "-2°",
         max: "5°",
@@ -699,10 +668,7 @@
       },
       {
         id: "nedelja",
-        dan: "Nedelja",
-        skraceno: "Ned",
-        datumKratko: "20. 12.",
-        datumPun: "20. 12. 2026.",
+        isoDatum: "2026-12-20",
         icon: "kisa",
         min: "0°",
         max: "7°",
@@ -712,7 +678,6 @@
 
     /* ============================================================
        2. TEKSTOVI SA DRUGIH PORTALA I DUGOROČNA PROGNOZA
-       Slobodno dodaj ili briši stavke u ovom nizu.
        ============================================================ */
     const PORTALI_I_DUGOROCNO = [
       {
@@ -723,11 +688,11 @@
         tekst: "Ovde upiši dugoročnu prognozu — kakav se trend temperatura i padavina očekuje u narednim nedeljama."
       },
       {
-        id: "portal-hils",
-        izvor: "Hils Srbija",
+        id: "portal-hailz-srbija",
+        izvor: "Hailz Srbija",
         datum: "12. 12. 2026.",
-        naslov: "Pregled i napomene sa portala Hils Srbija",
-        tekst: "Ovde upiši svoj pregled ili prenetu analizu sa portala Hils Srbija."
+        naslov: "Pregled i napomene sa portala Hailz Srbija",
+        tekst: "Ovde upiši svoj pregled ili prenetu analizu sa portala Hailz Srbija."
       },
       {
         id: "portal-meteo-srbija",
@@ -765,12 +730,97 @@
       }
     };
 
+    const DANI_PUNO = ["Nedelja", "Ponedeljak", "Utorak", "Sreda", "Četvrtak", "Petak", "Subota"];
+    const DANI_KRATKO = ["Ned", "Pon", "Uto", "Sre", "Čet", "Pet", "Sub"];
+
+    function parseLocalISO(isoStr) {
+      const parts = isoStr.split("-").map(Number);
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    function addDays(dateObj, n) {
+      return new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() + n);
+    }
+
+    function formatKratko(dateObj) {
+      return `${dateObj.getDate()}. ${dateObj.getMonth() + 1}.`;
+    }
+
+    function formatPun(dateObj) {
+      return `${dateObj.getDate()}. ${dateObj.getMonth() + 1}. ${dateObj.getFullYear()}.`;
+    }
+
+    function buildDayObject(baseItem, dateObj, uid) {
+      const wd = dateObj.getDay();
+      return {
+        ...baseItem,
+        uid,
+        dan: DANI_PUNO[wd],
+        skraceno: DANI_KRATKO[wd],
+        datumObj: dateObj,
+        datumKratko: formatKratko(dateObj),
+        datumPun: formatPun(dateObj)
+      };
+    }
+
+    /* Uvek vraća 7 dana: izbacuje dane čiji je datum prošao
+       i na dno dodaje nove uzastopne dane (+1 dan iza poslednjeg) */
+    function getAktivniDani() {
+      const targetCount = Math.max(7, PROGNOZA.length);
+      const now = new Date();
+      const danas = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      const sveStavke = PROGNOZA.map((item, idx) => ({
+        ...item,
+        _idx: idx,
+        datumObj: parseLocalISO(item.isoDatum)
+      }));
+
+      let aktivni = sveStavke
+        .filter(item => item.datumObj >= danas)
+        .map((item, i) => buildDayObject(item, item.datumObj, `${item.id}-${i}`));
+
+      const poslednjiReferentni = sveStavke.length
+        ? sveStavke[sveStavke.length - 1].datumObj
+        : danas;
+
+      let cursor = aktivni.length > 0
+        ? addDays(aktivni[aktivni.length - 1].datumObj, 1)
+        : (poslednjiReferentni >= danas ? addDays(poslednjiReferentni, 1) : danas);
+
+      let dodatih = 0;
+      while (aktivni.length < targetCount) {
+        const sablon = sveStavke[dodatih % sveStavke.length] || {
+          id: "dan",
+          icon: "oblacno",
+          min: "—",
+          max: "—",
+          opis: "Prognoza za ovaj dan još nije uneta."
+        };
+        aktivni.push(buildDayObject(sablon, cursor, `next-${dodatih}`));
+        cursor = addDays(cursor, 1);
+        dodatih++;
+      }
+
+      return aktivni;
+    }
+
+    let AKTIVNI_DANI = [];
+
     function renderDays() {
+      AKTIVNI_DANI = getAktivniDani();
       const container = document.getElementById("daysContainer");
-      container.innerHTML = PROGNOZA.map(item => {
+
+      if (AKTIVNI_DANI.length > 0) {
+        const prvi = AKTIVNI_DANI[0];
+        const poslednji = AKTIVNI_DANI[AKTIVNI_DANI.length - 1];
+        document.getElementById("periodRange").textContent = `${prvi.datumPun} — ${poslednji.datumPun}`;
+      }
+
+      container.innerHTML = AKTIVNI_DANI.map(item => {
         const ik = IKONICE[item.icon] || IKONICE.oblacno;
         return `
-          <button class="day-card" id="${item.id}" type="button" onclick="openDay('${item.id}')">
+          <button class="day-card" id="card-${item.uid}" type="button" onclick="openDay('${item.uid}')">
             <div class="day-badge">
               <span class="short">${item.skraceno}</span>
               <span class="d-num">${item.datumKratko}</span>
@@ -788,6 +838,19 @@
           </button>
         `;
       }).join("");
+
+      const navList = document.getElementById("drawerNavList");
+      const dayLinks = AKTIVNI_DANI.map(item =>
+        `<li><a href="#card-${item.uid}" onclick="openDay('${item.uid}'); toggleMenu(false)">${item.dan} (${item.datumKratko}) <span>›</span></a></li>`
+      ).join("");
+
+      navList.innerHTML = `
+        <li><a class="active" href="#top" onclick="toggleMenu(false)">Početna (7 dana) <span>›</span></a></li>
+        <li class="nav-divider">Aktivni dani</li>
+        ${dayLinks}
+        <li class="nav-divider">Dodatni pregledi</li>
+        <li><a href="#portali-dugorocno" onclick="toggleMenu(false)">Portali i dugoročno <span>›</span></a></li>
+      `;
     }
 
     function renderNotes() {
@@ -807,8 +870,8 @@
       `).join("");
     }
 
-    function openDay(id) {
-      const item = PROGNOZA.find(d => d.id === id);
+    function openDay(uid) {
+      const item = AKTIVNI_DANI.find(d => d.uid === uid);
       if (!item) return;
       const ik = IKONICE[item.icon] || IKONICE.oblacno;
       document.getElementById("modalDate").textContent = item.datumPun;
