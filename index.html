@@ -450,20 +450,26 @@
       color: var(--text);
     }
 
-    .live-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
+    .controls-block {
       margin-top: 14px;
       padding-top: 12px;
       border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .controls-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .live-status-text {
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--muted);
     }
 
@@ -480,9 +486,10 @@
       color: var(--text);
       font-size: 12px;
       font-weight: 700;
-      padding: 5px 10px;
+      padding: 6px 11px;
       border-radius: 999px;
       cursor: pointer;
+      white-space: nowrap;
       transition: background 0.26s var(--ease-silk), color 0.26s var(--ease-silk), border-color 0.26s var(--ease-silk), transform 0.3s var(--ease-spring);
     }
 
@@ -503,27 +510,26 @@
 
     .city-search-wrap {
       position: relative;
-      display: inline-block;
-      max-width: 100%;
+      display: block;
+      width: 100%;
     }
 
     .city-search-input {
+      width: 100%;
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--surface-soft);
       color: var(--text);
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 600;
-      padding: 5px 11px;
-      border-radius: 999px;
-      width: 150px;
-      max-width: 100%;
+      padding: 8px 13px;
+      border-radius: 12px;
       font-family: inherit;
-      transition: width 0.28s var(--ease-silk), border-color 0.28s var(--ease-silk), box-shadow 0.28s var(--ease-silk);
+      transition: border-color 0.28s var(--ease-silk), box-shadow 0.28s var(--ease-silk), background 0.28s var(--ease-silk);
     }
 
     .city-search-input:focus {
       outline: none;
-      width: 185px;
+      background: var(--surface);
       border-color: var(--accent);
       box-shadow: 0 0 0 3px var(--accent-soft);
     }
@@ -533,9 +539,7 @@
       top: calc(100% + 6px);
       left: 0;
       right: 0;
-      width: auto;
-      min-width: 190px;
-      max-width: 100%;
+      width: 100%;
       max-height: 220px;
       overflow-y: auto;
       background: var(--surface);
@@ -588,7 +592,6 @@
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
-      margin-top: 10px;
     }
 
     .favorites-label {
@@ -646,15 +649,25 @@
       color: var(--accent-dark);
     }
 
+    .filter-row-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
     .filter-bar {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       overflow-x: auto;
       scrollbar-width: none;
       -ms-overflow-style: none;
-      padding-bottom: 4px;
-      margin-bottom: 14px;
+      padding-bottom: 2px;
       -webkit-overflow-scrolling: touch;
+      flex: 1;
+      min-width: 0;
     }
 
     .filter-bar::-webkit-scrollbar {
@@ -666,9 +679,9 @@
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
-      padding: 7px 13px;
+      padding: 7px 12px;
       border-radius: 999px;
       cursor: pointer;
       transition: background 0.28s var(--ease-silk), color 0.28s var(--ease-silk), border-color 0.28s var(--ease-silk), transform 0.3s var(--ease-spring);
@@ -714,8 +727,14 @@
       display: flex;
       align-items: center;
       gap: 14px;
-      transition: transform 0.34s var(--ease-spring), box-shadow 0.32s var(--ease-silk), border-color 0.32s var(--ease-silk), background 0.28s var(--ease-silk);
+      transition: transform 0.34s var(--ease-spring), box-shadow 0.32s var(--ease-silk), border-color 0.32s var(--ease-silk), background 0.28s var(--ease-silk), padding 0.25s var(--ease-silk);
       animation: cardRise 0.38s var(--ease-silk) both;
+    }
+
+    .day-card.compact {
+      padding: 10px 14px;
+      margin-bottom: 7px;
+      gap: 11px;
     }
 
     .day-card:hover {
@@ -738,6 +757,11 @@
       border: 1px solid var(--border);
       flex-shrink: 0;
       transition: background 0.28s var(--ease-silk), border-color 0.28s var(--ease-silk);
+    }
+
+    .day-card.compact .day-badge {
+      min-width: 50px;
+      padding: 5px 5px;
     }
 
     .day-card:hover .day-badge {
@@ -773,6 +797,11 @@
       transition: transform 0.36s var(--ease-spring), background 0.28s var(--ease-silk);
     }
 
+    .day-card.compact .wx-icon {
+      width: 36px;
+      height: 36px;
+    }
+
     .day-card:hover .wx-icon {
       transform: scale(1.06);
       background: #f1f5f9;
@@ -799,6 +828,10 @@
       font-size: 16px;
       font-weight: 700;
       color: var(--text);
+    }
+
+    .day-card.compact .day-name {
+      font-size: 15px;
     }
 
     .rel-badge {
@@ -845,6 +878,18 @@
       margin-top: 4px;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
+    }
+
+    .day-outfit-note {
+      font-size: 11.5px;
+      color: #334155;
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    .day-card.compact .day-mini-meta,
+    .day-card.compact .day-outfit-note {
+      display: none;
     }
 
     .temp-box {
@@ -1336,6 +1381,21 @@
       gap: 12px;
     }
 
+    .outfit-banner {
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .outfit-banner.hidden {
+      display: none;
+    }
+
     .meta-chips {
       display: flex;
       flex-wrap: wrap;
@@ -1502,11 +1562,38 @@
     }
 
     .modal-desc {
-      margin: 0 0 18px;
+      margin: 0 0 14px;
       font-size: 15px;
       color: #334155;
       line-height: 1.68;
       white-space: pre-line;
+    }
+
+    .modal-actions-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .modal-copy-btn {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.24s var(--ease-silk), border-color 0.24s var(--ease-silk);
+    }
+
+    .modal-copy-btn.hidden {
+      display: none;
+    }
+
+    .modal-copy-btn:hover {
+      background: #e2e8f0;
     }
 
     .modal-close-pill {
@@ -1603,7 +1690,7 @@
         </div>
         <div class="lead-body">
           <h2 id="locationHeading">Pregled vremena po danima</h2>
-          <p id="leadIntroText">Lista uvek čuva 7 dana — kad neki dan prođe, skloni se i na dnu se automatski doda sledeći dan sa prosečnom vrednošću niza dok ne stignu novi podaci. Klikni na dan za grafike temperature i padavina, satni pregled (prva 3 dana), sneg na tlu, AQI i pun opis.</p>
+          <p id="leadIntroText">Lista uvek čuva 7 dana. Klikni na dan za grafike temperature i padavina, satni pregled, preporuku oblačenja, kopiranje izveštaja i pun opis.</p>
 
           <div class="insight-strip" id="insightStrip"></div>
 
@@ -1613,37 +1700,43 @@
             <div class="stat-box"><span class="s-lbl">Prosek max</span><span class="s-val" id="statAvg">—</span></div>
           </div>
 
-          <div class="live-toolbar">
-            <span class="live-status-text" id="liveStatusText">Uživo prognoza</span>
-            <div class="live-btns">
-              <button class="live-mini-btn active" id="btnLiveMode" type="button" onclick="fetchLiveForecast(true)">Osveži uživo</button>
-              <button class="live-mini-btn" id="btnGpsMode" type="button" onclick="useDeviceGpsLocation()">Moja GPS lokacija</button>
-              <div class="city-search-wrap" id="citySearchWrap">
-                <input
-                  class="city-search-input"
-                  id="citySearchInput"
-                  type="search"
-                  placeholder="Pretraži mesto..."
-                  aria-label="Pretraži mesto"
-                  oninput="handleCitySearchInput(this.value)"
-                  onfocus="handleCitySearchInput(this.value)"
-                >
-                <div class="city-results-dropdown" id="cityResultsDropdown" role="listbox"></div>
+          <div class="controls-block">
+            <div class="controls-top-row">
+              <span class="live-status-text" id="liveStatusText">Uživo prognoza</span>
+              <div class="live-btns">
+                <button class="live-mini-btn active" id="btnLiveMode" type="button" onclick="fetchLiveForecast(true)">Osveži uživo</button>
+                <button class="live-mini-btn" id="btnGpsMode" type="button" onclick="useDeviceGpsLocation()">GPS</button>
+                <button class="live-mini-btn" id="btnLocalMode" type="button" onclick="useLocalFallbackForecast()">Lokalni niz</button>
+                <a class="live-mini-btn" href="https://www.hidmet.gov.rs/ciril/osmotreni/radarska.php" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Radar RHMZ ↗</a>
               </div>
-              <button class="live-mini-btn" id="btnLocalMode" type="button" onclick="useLocalFallbackForecast()">Lokalni niz</button>
-              <a class="live-mini-btn" href="https://www.hidmet.gov.rs/ciril/osmotreni/radarska.php" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Radar RHMZ ↗</a>
             </div>
-          </div>
 
-          <div class="favorites-row" id="favoritesRow"></div>
+            <div class="city-search-wrap" id="citySearchWrap">
+              <input
+                class="city-search-input"
+                id="citySearchInput"
+                type="search"
+                placeholder="Pretraži mesto..."
+                aria-label="Pretraži mesto"
+                oninput="handleCitySearchInput(this.value)"
+                onfocus="handleCitySearchInput(this.value)"
+              >
+              <div class="city-results-dropdown" id="cityResultsDropdown" role="listbox"></div>
+            </div>
+
+            <div class="favorites-row" id="favoritesRow"></div>
+          </div>
         </div>
       </article>
 
-      <div class="filter-bar" role="group" aria-label="Filter dana">
-        <button class="filter-btn active" type="button" data-filter="svi" onclick="setFilter('svi', this)">Svi dani</button>
-        <button class="filter-btn" type="button" data-filter="padavine" onclick="setFilter('padavine', this)">Kiša / padavine</button>
-        <button class="filter-btn" type="button" data-filter="suvo" onclick="setFilter('suvo', this)">Suvo</button>
-        <button class="filter-btn" type="button" data-filter="mraz" onclick="setFilter('mraz', this)">Mraz (≤ 0°)</button>
+      <div class="filter-row-wrap">
+        <div class="filter-bar" role="group" aria-label="Filter dana">
+          <button class="filter-btn active" type="button" data-filter="svi" onclick="setFilter('svi', this)">Svi dani</button>
+          <button class="filter-btn" type="button" data-filter="padavine" onclick="setFilter('padavine', this)">Kiša / padavine</button>
+          <button class="filter-btn" type="button" data-filter="suvo" onclick="setFilter('suvo', this)">Suvo</button>
+          <button class="filter-btn" type="button" data-filter="mraz" onclick="setFilter('mraz', this)">Mraz (≤ 0°)</button>
+        </div>
+        <button class="live-mini-btn" id="btnCompactToggle" type="button" onclick="toggleCompactMode()">Kompaktno</button>
       </div>
 
       <div id="daysContainer"></div>
@@ -1827,6 +1920,8 @@
           <span class="t-max" id="modalMax"></span>
         </div>
       </div>
+
+      <div class="outfit-banner hidden" id="outfitBanner"></div>
       <div class="meta-chips hidden" id="modalChips"></div>
 
       <div class="hourly-chart-box hidden" id="hourlyChartBox">
@@ -1850,7 +1945,13 @@
         </div>
         <div class="hourly-strip" id="hourlyStrip"></div>
       </div>
+
       <p class="modal-desc" id="modalDesc"></p>
+
+      <div class="modal-actions-row">
+        <button class="modal-copy-btn hidden" id="btnCopyDayReport" type="button" onclick="copyCurrentDayReport()">Kopiraj dnevni izveštaj</button>
+      </div>
+
       <button class="modal-close-pill" type="button" onclick="closeModal()">Nazad na pregled</button>
     </div>
   </div>
@@ -1884,6 +1985,8 @@
     let LAST_CITY_CANDIDATES = [];
 
     let USE_LIVE_MODE = true;
+    let COMPACT_MODE = false;
+    let CURRENT_MODAL_DAY = null;
     let LIVE_FORECAST_ITEMS = [];
     let LIVE_HOURLY_BY_DAY = {};
     let TRENUTNI_FILTER = "svi";
@@ -2232,7 +2335,8 @@
       try {
         localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({
           filter: TRENUTNI_FILTER,
-          view: TRENUTNI_VIEW
+          view: TRENUTNI_VIEW,
+          compact: COMPACT_MODE
         }));
       } catch (e) {}
     }
@@ -2247,6 +2351,9 @@
           }
           if (parsed && typeof parsed.view === "string" && document.getElementById("view-" + parsed.view)) {
             TRENUTNI_VIEW = parsed.view;
+          }
+          if (parsed && typeof parsed.compact === "boolean") {
+            COMPACT_MODE = parsed.compact;
           }
         }
       } catch (e) {}
@@ -2266,6 +2373,66 @@
           }
         }
       } catch (e) {}
+    }
+
+    function syncCompactButtonUI() {
+      const btn = document.getElementById("btnCompactToggle");
+      if (btn) btn.classList.toggle("active", Boolean(COMPACT_MODE));
+    }
+
+    function toggleCompactMode() {
+      COMPACT_MODE = !COMPACT_MODE;
+      savePrefs();
+      syncCompactButtonUI();
+      renderDays();
+    }
+
+    function getOutfitRecommendation(item) {
+      const maxC = parseTempNum(item.max);
+      const minC = parseTempNum(item.min);
+      const refTemp = maxC !== null ? maxC : (minC !== null ? minC : 5);
+      const isWet = isWetIcon(item.icon);
+      const gust = Number(item.gustMs || 0);
+
+      let base = "";
+      if (refTemp <= 0) {
+        base = "Teška zimska jakna, kapa i rukavice";
+      } else if (refTemp <= 6) {
+        base = "Topla jakna i slojevito oblačenje";
+      } else if (refTemp <= 14) {
+        base = "Jakna ili duks preko majice";
+      } else if (refTemp <= 22) {
+        base = "Lagana jakna ili duža majica";
+      } else {
+        base = "Lagana, prozračna garderoba";
+      }
+
+      const extras = [];
+      if (isWet) extras.push("kišobran / nepromočivo");
+      if (gust >= 11) extras.push("zaštita od vetra");
+
+      const full = extras.length ? `${base} + ${extras.join(" i ")}` : base;
+      return `🧥 Oblačenje: ${full}`;
+    }
+
+    function copyCurrentDayReport() {
+      if (!CURRENT_MODAL_DAY) return;
+      const d = CURRENT_MODAL_DAY;
+      const ik = IKONICE[d.icon] || IKONICE.oblacno;
+      const locPrefix = ACTIVE_LOCATION.name ? `${ACTIVE_LOCATION.name} — ` : "";
+      const text = `${locPrefix}${d.dan} (${d.datumPun})\nVreme: ${ik.naziv} | Min ${d.min} / Max ${d.max}\n${getOutfitRecommendation(d)}\n\n${d.opis}`;
+
+      const btn = document.getElementById("btnCopyDayReport");
+      const done = () => {
+        if (!btn) return;
+        const old = btn.textContent;
+        btn.textContent = "Kopirano ✓";
+        setTimeout(() => { btn.textContent = old; }, 1600);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => {});
+      }
     }
 
     function saveLocationState() {
@@ -2849,7 +3016,7 @@ Zanimljivost: ${zanimljivost}`;
         const now = new Date();
         const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
         const statusSuffix = ACTIVE_LOCATION.name ? `${ACTIVE_LOCATION.name} • ` : "";
-        setLiveStatusUI(`${statusSuffix}ažurirano u ${hhmm}`, true);
+        setLiveStatusUI(`${statusSuffix}uživo • ${hhmm}`, true);
         renderDays();
       } catch (err) {
         USE_LIVE_MODE = false;
@@ -3357,6 +3524,7 @@ Zanimljivost: ${zanimljivost}`;
       AKTIVNI_DANI = getAktivniDani();
       updateWeekStats(AKTIVNI_DANI);
       syncFilterButtonsUI();
+      syncCompactButtonUI();
 
       const container = document.getElementById("daysContainer");
       const rangeEl = document.getElementById("periodRange");
@@ -3378,9 +3546,10 @@ Zanimljivost: ${zanimljivost}`;
             : "";
           const miniMeta = getCardMiniMeta(item.opis, item);
           const miniHtml = miniMeta ? `<div class="day-mini-meta">${miniMeta}</div>` : "";
+          const outfitHtml = `<div class="day-outfit-note">${escapeHtml(getOutfitRecommendation(item))}</div>`;
           const maxEmoji = getTempEmoji(item.max);
           return `
-            <button class="day-card" style="animation-delay:${Math.min(idx * 28, 200)}ms" id="card-${item.uid}" type="button" onclick="openDay('${item.uid}')">
+            <button class="day-card ${COMPACT_MODE ? "compact" : ""}" style="animation-delay:${Math.min(idx * 28, 200)}ms" id="card-${item.uid}" type="button" onclick="openDay('${item.uid}')">
               <div class="day-badge">
                 <span class="short">${item.skraceno}</span>
                 <span class="d-num">${item.datumKratko}</span>
@@ -3394,6 +3563,7 @@ Zanimljivost: ${zanimljivost}`;
                 </div>
                 <p class="wx-label">${ik.naziv}</p>
                 ${miniHtml}
+                ${outfitHtml}
               </div>
               <div class="temp-box">
                 <span class="t-min">${item.min}</span>
@@ -3482,12 +3652,15 @@ Zanimljivost: ${zanimljivost}`;
     function openRhmzModal(id) {
       const item = RHMZ_UPOZORENJA.find(r => r.id === id);
       if (!item) return;
+      CURRENT_MODAL_DAY = null;
       document.getElementById("modalDate").textContent = item.kategorija;
       document.getElementById("modalTitle").textContent = item.naslov;
       document.getElementById("modalSummary").classList.add("hidden");
+      document.getElementById("outfitBanner").classList.add("hidden");
       document.getElementById("modalChips").classList.add("hidden");
       document.getElementById("hourlyChartBox").classList.add("hidden");
       document.getElementById("hourlyStripBox").classList.add("hidden");
+      document.getElementById("btnCopyDayReport").classList.add("hidden");
       document.getElementById("modalDesc").textContent = item.tekst;
       openModalBackdrop();
     }
@@ -3631,12 +3804,15 @@ Zanimljivost: ${zanimljivost}`;
     function openFunModal(id) {
       const item = ZANIMLJIVOSTI.find(z => z.id === id);
       if (!item) return;
+      CURRENT_MODAL_DAY = null;
       document.getElementById("modalDate").textContent = "Zanimljivosti • " + item.kategorija;
       document.getElementById("modalTitle").textContent = item.naslov;
       document.getElementById("modalSummary").classList.add("hidden");
+      document.getElementById("outfitBanner").classList.add("hidden");
       document.getElementById("modalChips").classList.add("hidden");
       document.getElementById("hourlyChartBox").classList.add("hidden");
       document.getElementById("hourlyStripBox").classList.add("hidden");
+      document.getElementById("btnCopyDayReport").classList.add("hidden");
       document.getElementById("modalDesc").textContent = item.tekst;
       openModalBackdrop();
     }
@@ -3776,13 +3952,16 @@ Zanimljivost: ${zanimljivost}`;
       const item = cfg.items.find(it => it.id === id);
       if (!item) return;
 
+      CURRENT_MODAL_DAY = null;
       const displayText = sectionKey === "bio" ? getDynamicBioText(item) : item.tekst;
       document.getElementById("modalDate").textContent = item.kategorija + " • " + item.tabNaziv;
       document.getElementById("modalTitle").textContent = item.naslov;
       document.getElementById("modalSummary").classList.add("hidden");
+      document.getElementById("outfitBanner").classList.add("hidden");
       document.getElementById("modalChips").classList.add("hidden");
       document.getElementById("hourlyChartBox").classList.add("hidden");
       document.getElementById("hourlyStripBox").classList.add("hidden");
+      document.getElementById("btnCopyDayReport").classList.add("hidden");
       document.getElementById("modalDesc").textContent = displayText;
       openModalBackdrop();
     }
@@ -3874,6 +4053,7 @@ Zanimljivost: ${zanimljivost}`;
     function openDay(uid) {
       const item = AKTIVNI_DANI.find(d => d.uid === uid);
       if (!item) return;
+      CURRENT_MODAL_DAY = item;
       const ik = IKONICE[item.icon] || IKONICE.oblacno;
       const maxEmoji = getTempEmoji(item.max);
       document.getElementById("modalDate").textContent = item.datumPun;
@@ -3883,6 +4063,18 @@ Zanimljivost: ${zanimljivost}`;
       document.getElementById("modalCondition").textContent = ik.naziv;
       document.getElementById("modalMin").textContent = "Min " + item.min;
       document.getElementById("modalMax").textContent = "Max " + item.max + (maxEmoji ? " " + maxEmoji : "");
+
+      const outfitEl = document.getElementById("outfitBanner");
+      if (outfitEl) {
+        outfitEl.textContent = getOutfitRecommendation(item);
+        outfitEl.classList.remove("hidden");
+      }
+
+      const copyBtn = document.getElementById("btnCopyDayReport");
+      if (copyBtn) {
+        copyBtn.textContent = "Kopiraj dnevni izveštaj";
+        copyBtn.classList.remove("hidden");
+      }
 
       const chips = extractMetaChips(item.opis, item);
       if (item.hasRhmzAlert) chips.unshift({ text: "! RHMZ upozorenje", cls: "aqi-bad" });
@@ -3936,12 +4128,15 @@ Zanimljivost: ${zanimljivost}`;
     function openNote(id) {
       const note = PORTALI_I_DUGOROCNO.find(n => n.id === id);
       if (!note) return;
+      CURRENT_MODAL_DAY = null;
       document.getElementById("modalDate").textContent = note.izvor + " • " + note.datum;
       document.getElementById("modalTitle").textContent = note.naslov;
       document.getElementById("modalSummary").classList.add("hidden");
+      document.getElementById("outfitBanner").classList.add("hidden");
       document.getElementById("modalChips").classList.add("hidden");
       document.getElementById("hourlyChartBox").classList.add("hidden");
       document.getElementById("hourlyStripBox").classList.add("hidden");
+      document.getElementById("btnCopyDayReport").classList.add("hidden");
       document.getElementById("modalDesc").textContent = note.tekst;
       openModalBackdrop();
     }
@@ -3949,12 +4144,15 @@ Zanimljivost: ${zanimljivost}`;
     function openGuide(id) {
       const guide = METEO_VODIC.find(g => g.id === id);
       if (!guide) return;
+      CURRENT_MODAL_DAY = null;
       document.getElementById("modalDate").textContent = guide.izvor + " • " + guide.datum;
       document.getElementById("modalTitle").textContent = guide.naslov;
       document.getElementById("modalSummary").classList.add("hidden");
+      document.getElementById("outfitBanner").classList.add("hidden");
       document.getElementById("modalChips").classList.add("hidden");
       document.getElementById("hourlyChartBox").classList.add("hidden");
       document.getElementById("hourlyStripBox").classList.add("hidden");
+      document.getElementById("btnCopyDayReport").classList.add("hidden");
       document.getElementById("modalDesc").textContent = guide.tekst;
       openModalBackdrop();
     }
@@ -4014,3 +4212,4 @@ Zanimljivost: ${zanimljivost}`;
   </script>
 </body>
 </html>
+
