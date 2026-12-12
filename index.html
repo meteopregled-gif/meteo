@@ -74,7 +74,8 @@
       background: rgba(255, 255, 255, 0.86);
       backdrop-filter: blur(16px) saturate(140%);
       -webkit-backdrop-filter: blur(16px) saturate(140%);
-      border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+      border-bottom: 1px solid rgba(226, 232, 40, 0.85);
+      border-bottom-color: rgba(226, 232, 240, 0.85);
       transition: background 0.35s var(--ease-silk), box-shadow 0.35s var(--ease-silk);
     }
 
@@ -383,6 +384,35 @@
       font-size: 15px;
     }
 
+    .insight-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .insight-pill {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+    }
+
+    .insight-pill.alert {
+      background: #fee2e2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+
+    .insight-pill.winter {
+      background: #e0f2fe;
+      border-color: #bae6fd;
+      color: #075985;
+    }
+
     .week-stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -443,6 +473,7 @@
     .live-btns {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 6px;
     }
 
@@ -471,6 +502,121 @@
       background: var(--accent);
       color: #fff;
       border-color: var(--accent);
+    }
+
+    .city-search-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .city-search-input {
+      width: 176px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      transition: width 0.28s var(--ease-silk), border-color 0.28s var(--ease-silk), box-shadow 0.28s var(--ease-silk);
+    }
+
+    .city-search-input:focus {
+      width: 215px;
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .city-results-dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      width: 265px;
+      max-height: 240px;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14);
+      z-index: 40;
+      display: none;
+    }
+
+    .city-results-dropdown.open {
+      display: block;
+      animation: tabPanelIn 0.22s var(--ease-silk) both;
+    }
+
+    .city-option-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--surface-soft);
+      padding: 9px 12px;
+      cursor: pointer;
+      color: var(--text);
+      font-family: inherit;
+      transition: background 0.2s var(--ease-silk);
+    }
+
+    .city-option-btn:last-child {
+      border-bottom: none;
+    }
+
+    .city-option-btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .city-option-name {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .city-option-sub {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .favorites-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .favorites-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .fav-chip-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.24s var(--ease-silk), color 0.24s var(--ease-silk), border-color 0.24s var(--ease-silk);
+    }
+
+    .fav-chip-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .fav-chip-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border-color: #fecdd3;
     }
 
     .filter-bar {
@@ -1195,6 +1341,36 @@
       color: #991b1b;
     }
 
+    .hourly-chart-box {
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .hourly-chart-box.hidden {
+      display: none;
+    }
+
+    .hourly-chart-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .hourly-chart-svg {
+      display: block;
+      width: 100%;
+      height: 82px;
+    }
+
     .hourly-strip-box {
       margin-bottom: 14px;
       padding: 10px 12px;
@@ -1395,7 +1571,9 @@
         </div>
         <div class="lead-body">
           <h2 id="locationHeading">Pregled vremena po danima</h2>
-          <p id="leadIntroText">Lista uvek čuva 7 dana — kad neki dan prođe, skloni se i na dnu se automatski doda sledeći dan sa prosečnom vrednošću niza dok ne stignu novi podaci. Klikni na dan za satni pregled (prva 3 dana), sneg na tlu, AQI i pun opis.</p>
+          <p id="leadIntroText">Lista uvek čuva 7 dana — kad neki dan prođe, skloni se i na dnu se automatski doda sledeći dan sa prosečnom vrednošću niza dok ne stignu novi podaci. Klikni na dan za satni grafik i pregled (prva 3 dana), sneg na tlu, AQI i pun opis.</p>
+
+          <div class="insight-strip" id="insightStrip"></div>
 
           <div class="week-stats" id="weekStats">
             <div class="stat-box"><span class="s-lbl">Najniža min</span><span class="s-val" id="statMin">—</span></div>
@@ -1408,10 +1586,24 @@
             <div class="live-btns">
               <button class="live-mini-btn active" id="btnLiveMode" type="button" onclick="fetchLiveForecast(true)">Osveži uživo</button>
               <button class="live-mini-btn" id="btnGpsMode" type="button" onclick="useDeviceGpsLocation()">Moja GPS lokacija</button>
+              <div class="city-search-wrap" id="citySearchWrap">
+                <input
+                  class="city-search-input"
+                  id="citySearchInput"
+                  type="search"
+                  placeholder="Pretraži mesto..."
+                  aria-label="Pretraži mesto"
+                  oninput="handleCitySearchInput(this.value)"
+                  onfocus="handleCitySearchInput(this.value)"
+                >
+                <div class="city-results-dropdown" id="cityResultsDropdown" role="listbox"></div>
+              </div>
               <button class="live-mini-btn" id="btnLocalMode" type="button" onclick="useLocalFallbackForecast()">Lokalni niz</button>
               <a class="live-mini-btn" href="https://www.hidmet.gov.rs/ciril/osmotreni/radarska.php" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Radar RHMZ ↗</a>
             </div>
           </div>
+
+          <div class="favorites-row" id="favoritesRow"></div>
         </div>
       </article>
 
@@ -1604,6 +1796,13 @@
         </div>
       </div>
       <div class="meta-chips hidden" id="modalChips"></div>
+      <div class="hourly-chart-box hidden" id="hourlyChartBox">
+        <div class="hourly-chart-head">
+          <span>Grafik temperature i padavina</span>
+          <span id="hourlyChartSub">temp (°C) • padavine (mm)</span>
+        </div>
+        <svg class="hourly-chart-svg" id="hourlyChartSvg" viewBox="0 0 440 82" preserveAspectRatio="none" aria-hidden="true"></svg>
+      </div>
       <div class="hourly-strip-box hidden" id="hourlyStripBox">
         <div class="hourly-strip-head">
           <span>Satni pregled (sat po sat)</span>
@@ -1625,13 +1824,24 @@
     const DANI_KRATKO = ["Ned", "Pon", "Uto", "Sre", "Čet", "Pet", "Sub"];
     const PREFS_STORAGE_KEY = "meteopregled_prefs_v1";
     const NOTES_STORAGE_KEY = "meteopregled_user_notes_v1";
+    const LOC_STORAGE_KEY = "meteopregled_location_v1";
+
+    const DEFAULT_FAVORITE_LOCATIONS = [
+      { name: "Čačak", lat: 43.8914, lon: 20.3497, tz: "Europe/Belgrade" },
+      { name: "Beograd", lat: 44.8176, lon: 20.4633, tz: "Europe/Belgrade" },
+      { name: "Zlatibor", lat: 43.7294, lon: 19.7014, tz: "Europe/Belgrade" }
+    ];
 
     const ACTIVE_LOCATION = {
-      name: "",
-      lat: 43.8481,
-      lon: 20.3773,
+      name: "Čačak",
+      lat: 43.8914,
+      lon: 20.3497,
       tz: "Europe/Belgrade"
     };
+
+    let SAVED_LOCATIONS = [...DEFAULT_FAVORITE_LOCATIONS];
+    let CITY_SEARCH_TIMER = null;
+    let LAST_CITY_CANDIDATES = [];
 
     let USE_LIVE_MODE = true;
     let LIVE_FORECAST_ITEMS = [];
@@ -1990,15 +2200,149 @@
     function loadSavedPrefs() {
       try {
         const raw = localStorage.getItem(PREFS_STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed.filter === "string") {
-          TRENUTNI_FILTER = parsed.filter;
-        }
-        if (parsed && typeof parsed.view === "string" && document.getElementById("view-" + parsed.view)) {
-          TRENUTNI_VIEW = parsed.view;
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.filter === "string") {
+            TRENUTNI_FILTER = parsed.filter;
+          }
+          if (parsed && typeof parsed.view === "string" && document.getElementById("view-" + parsed.view)) {
+            TRENUTNI_VIEW = parsed.view;
+          }
         }
       } catch (e) {}
+
+      try {
+        const locRaw = localStorage.getItem(LOC_STORAGE_KEY);
+        if (locRaw) {
+          const locParsed = JSON.parse(locRaw);
+          if (locParsed && locParsed.active && typeof locParsed.active.lat === "number" && typeof locParsed.active.lon === "number") {
+            ACTIVE_LOCATION.name = locParsed.active.name || "";
+            ACTIVE_LOCATION.lat = locParsed.active.lat;
+            ACTIVE_LOCATION.lon = locParsed.active.lon;
+            ACTIVE_LOCATION.tz = locParsed.active.tz || "Europe/Belgrade";
+          }
+          if (locParsed && Array.isArray(locParsed.favorites) && locParsed.favorites.length > 0) {
+            SAVED_LOCATIONS = locParsed.favorites.slice(0, 5);
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveLocationState() {
+      try {
+        localStorage.setItem(LOC_STORAGE_KEY, JSON.stringify({
+          active: { ...ACTIVE_LOCATION },
+          favorites: SAVED_LOCATIONS.slice(0, 5)
+        }));
+      } catch (e) {}
+    }
+
+    function addFavoriteLocation(locObj) {
+      if (!locObj || !locObj.name) return;
+      const exists = SAVED_LOCATIONS.some(
+        item => item.name.toLowerCase() === locObj.name.toLowerCase() ||
+          (Math.abs(item.lat - locObj.lat) < 0.02 && Math.abs(item.lon - locObj.lon) < 0.02)
+      );
+      if (!exists) {
+        SAVED_LOCATIONS.unshift({
+          name: locObj.name,
+          lat: Number(locObj.lat),
+          lon: Number(locObj.lon),
+          tz: locObj.tz || "Europe/Belgrade"
+        });
+        SAVED_LOCATIONS = SAVED_LOCATIONS.slice(0, 5);
+      }
+      saveLocationState();
+      renderFavoritesRow();
+    }
+
+    function selectFavoriteLocation(idx) {
+      const loc = SAVED_LOCATIONS[idx];
+      if (!loc) return;
+      ACTIVE_LOCATION.name = loc.name;
+      ACTIVE_LOCATION.lat = loc.lat;
+      ACTIVE_LOCATION.lon = loc.lon;
+      ACTIVE_LOCATION.tz = loc.tz || "Europe/Belgrade";
+      saveLocationState();
+      updateLocationLabels();
+      renderFavoritesRow();
+      fetchLiveForecast(true);
+    }
+
+    function renderFavoritesRow() {
+      const row = document.getElementById("favoritesRow");
+      if (!row) return;
+      const chips = SAVED_LOCATIONS.map((loc, idx) => {
+        const isCurrent = ACTIVE_LOCATION.name && ACTIVE_LOCATION.name.toLowerCase() === loc.name.toLowerCase();
+        return `<button class="fav-chip-btn ${isCurrent ? "active" : ""}" type="button" onclick="selectFavoriteLocation(${idx})">${escapeHtml(loc.name)}</button>`;
+      }).join("");
+      row.innerHTML = `<span class="favorites-label">Brza mesta:</span>${chips}`;
+    }
+
+    function closeCityDropdown() {
+      const dd = document.getElementById("cityResultsDropdown");
+      if (dd) dd.classList.remove("open");
+    }
+
+    function handleCitySearchInput(rawQuery) {
+      const q = String(rawQuery || "").trim();
+      const dd = document.getElementById("cityResultsDropdown");
+      if (!dd) return;
+
+      if (CITY_SEARCH_TIMER) clearTimeout(CITY_SEARCH_TIMER);
+      if (q.length < 2) {
+        LAST_CITY_CANDIDATES = [];
+        dd.innerHTML = "";
+        dd.classList.remove("open");
+        return;
+      }
+
+      CITY_SEARCH_TIMER = setTimeout(async () => {
+        try {
+          const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=sr&format=json`;
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) throw new Error("Geocoding HTTP " + res.status);
+          const data = await res.json();
+          const results = Array.isArray(data.results) ? data.results : [];
+          LAST_CITY_CANDIDATES = results;
+
+          if (results.length === 0) {
+            dd.innerHTML = `<div style="padding:10px 12px;font-size:12px;color:var(--muted)">Nema pogodaka za „${escapeHtml(q)}”.</div>`;
+            dd.classList.add("open");
+            return;
+          }
+
+          dd.innerHTML = results.map((r, i) => {
+            const subParts = [r.admin1, r.country].filter(Boolean);
+            return `
+              <button class="city-option-btn" type="button" role="option" onclick="selectSearchedCity(${i})">
+                <span class="city-option-name">${escapeHtml(r.name)}</span>
+                <span class="city-option-sub">${escapeHtml(subParts.join(", "))}</span>
+              </button>
+            `;
+          }).join("");
+          dd.classList.add("open");
+        } catch (e) {
+          dd.innerHTML = `<div style="padding:10px 12px;font-size:12px;color:var(--muted)">Greška pri pretrazi mesta.</div>`;
+          dd.classList.add("open");
+        }
+      }, 220);
+    }
+
+    function selectSearchedCity(idx) {
+      const r = LAST_CITY_CANDIDATES[idx];
+      if (!r) return;
+      ACTIVE_LOCATION.name = r.name;
+      ACTIVE_LOCATION.lat = Number(r.latitude);
+      ACTIVE_LOCATION.lon = Number(r.longitude);
+      ACTIVE_LOCATION.tz = r.timezone || "Europe/Belgrade";
+
+      const inp = document.getElementById("citySearchInput");
+      if (inp) inp.value = r.name;
+      closeCityDropdown();
+      addFavoriteLocation(ACTIVE_LOCATION);
+      updateLocationLabels();
+      fetchLiveForecast(true);
     }
 
     function getRhmzAlertsForDate(isoDate) {
@@ -2245,7 +2589,9 @@
           ACTIVE_LOCATION.lat = pos.coords.latitude;
           ACTIVE_LOCATION.lon = pos.coords.longitude;
           ACTIVE_LOCATION.name = "Moja lokacija";
+          saveLocationState();
           updateLocationLabels();
+          renderFavoritesRow();
           fetchLiveForecast(true);
         },
         () => {
@@ -2262,7 +2608,7 @@
         setLiveStatusUI("Osvežavam uživo...", true);
       }
 
-      const wxUrl = `https://api.open-meteo.com/v1/forecast?latitude=${ACTIVE_LOCATION.lat}&longitude=${ACTIVE_LOCATION.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_min,precipitation_sum,snowfall_sum,precipitation_probability_max,sunshine_duration,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunrise,sunset,uv_index_max&hourly=temperature_2m,apparent_temperature,precipitation,precipitation_probability,snowfall,weather_code,wind_speed_10m&wind_speed_unit=ms&timezone=${encodeURIComponent(ACTIVE_LOCATION.tz)}&forecast_days=7`;
+      const wxUrl = `https://api.open-meteo.com/v1/forecast?latitude=${ACTIVE_LOCATION.lat}&longitude=${ACTIVE_LOCATION.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_min,precipitation_sum,snowfall_sum,precipitation_probability_max,sunshine_duration,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunrise,sunset,uv_index_max&hourly=temperature_2m,apparent_temperature,precipitation,precipitation_probability,snowfall,weather_code,wind_speed_10m,uv_index&wind_speed_unit=ms&timezone=${encodeURIComponent(ACTIVE_LOCATION.tz)}&forecast_days=7`;
       const aqiUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${ACTIVE_LOCATION.lat}&longitude=${ACTIVE_LOCATION.lon}&hourly=european_aqi,pm2_5,pm10&timezone=${encodeURIComponent(ACTIVE_LOCATION.tz)}&forecast_days=7`;
 
       try {
@@ -2303,6 +2649,9 @@
             const snowVal = (Array.isArray(h.snowfall) && h.snowfall[idx] !== null && h.snowfall[idx] !== undefined)
               ? Number(h.snowfall[idx])
               : null;
+            const uvVal = (Array.isArray(h.uv_index) && h.uv_index[idx] !== null && h.uv_index[idx] !== undefined)
+              ? Number(h.uv_index[idx])
+              : null;
             const cVal = Array.isArray(h.weather_code) ? Number(h.weather_code[idx] ?? 3) : 3;
             const resolved = resolveHourPhaseAndIcon(cVal, pVal, tVal);
 
@@ -2314,6 +2663,7 @@
               precip: pVal,
               pop: popVal,
               modelSnowfall: snowVal,
+              uv: uvVal,
               code: cVal,
               phase: resolved.phase,
               icon: resolved.icon
@@ -2327,18 +2677,22 @@
           if (!ah || !Array.isArray(ah.time) || !Array.isArray(ah.european_aqi)) return null;
           const aqiVals = [];
           const pm25Vals = [];
+          const pm10Vals = [];
           ah.time.forEach((t, i) => {
             if (t.startsWith(isoDate)) {
               const v = ah.european_aqi[i];
-              const p = Array.isArray(ah.pm2_5) ? ah.pm2_5[i] : null;
+              const p25 = Array.isArray(ah.pm2_5) ? ah.pm2_5[i] : null;
+              const p10 = Array.isArray(ah.pm10) ? ah.pm10[i] : null;
               if (v !== null && v !== undefined && !isNaN(v)) aqiVals.push(Number(v));
-              if (p !== null && p !== undefined && !isNaN(p)) pm25Vals.push(Number(p));
+              if (p25 !== null && p25 !== undefined && !isNaN(p25)) pm25Vals.push(Number(p25));
+              if (p10 !== null && p10 !== undefined && !isNaN(p10)) pm10Vals.push(Number(p10));
             }
           });
           if (!aqiVals.length) return null;
           const avgAqi = Math.round(aqiVals.reduce((a, b) => a + b, 0) / aqiVals.length);
           const avgPm25 = pm25Vals.length ? (pm25Vals.reduce((a, b) => a + b, 0) / pm25Vals.length).toFixed(1) : null;
-          return { avgAqi, avgPm25 };
+          const avgPm10 = pm10Vals.length ? (pm10Vals.reduce((a, b) => a + b, 0) / pm10Vals.length).toFixed(1) : null;
+          return { avgAqi, avgPm25, avgPm10 };
         };
 
         const mapped = d.time.slice(0, 7).map((isoDate, idx) => {
@@ -2371,7 +2725,10 @@
           const fallbackMatch = PROGNOZA.find(p => p.isoDatum === isoDate);
           const aqiNum = aqiStats ? aqiStats.avgAqi : (fallbackMatch && fallbackMatch.aqi ? fallbackMatch.aqi : 42);
           const aqiInfo = describeAqiValue(aqiNum);
-          const pmSuffix = aqiStats && aqiStats.avgPm25 ? `, PM2.5 oko ${aqiStats.avgPm25} µg/m³` : "";
+          const pmParts = [];
+          if (aqiStats && aqiStats.avgPm25) pmParts.push(`PM2.5 ${aqiStats.avgPm25} µg/m³`);
+          if (aqiStats && aqiStats.avgPm10) pmParts.push(`PM10 ${aqiStats.avgPm10} µg/m³`);
+          const pmSuffix = pmParts.length ? ` (${pmParts.join(", ")})` : "";
 
           const getHourTemp = (hh) => {
             const targetPrefix = `${isoDate}T${String(hh).padStart(2, "0")}:00`;
@@ -2410,6 +2767,7 @@ Zanimljivost: ${zanimljivost}`;
             feelsMin: formatTemp(feelsMinNum),
             precipProb,
             snowGroundCm,
+            gustMs: Number(gustMs),
             aqi: aqiNum,
             zanimljivost,
             opis
@@ -2656,6 +3014,7 @@ Zanimljivost: ${zanimljivost}`;
             precip: hPrecip,
             pop: dayProb,
             modelSnowfall: null,
+            uv: null,
             code: isWetDay ? 71 : 3,
             phase: res.phase,
             icon: res.icon
@@ -2669,6 +3028,74 @@ Zanimljivost: ${zanimljivost}`;
         return rawSlots.filter(s => s.hour >= currentHour);
       }
       return rawSlots;
+    }
+
+    function renderHourlyChart(slots) {
+      const box = document.getElementById("hourlyChartBox");
+      const svg = document.getElementById("hourlyChartSvg");
+      const sub = document.getElementById("hourlyChartSub");
+      if (!box || !svg) return;
+
+      if (!Array.isArray(slots) || slots.length < 2) {
+        box.classList.add("hidden");
+        svg.innerHTML = "";
+        return;
+      }
+
+      const w = 440;
+      const h = 82;
+      const padX = 18;
+      const padTop = 14;
+      const padBot = 18;
+      const plotW = w - padX * 2;
+      const plotH = h - padTop - padBot;
+
+      const temps = slots.map(s => Number(s.temp));
+      const tMin = Math.min(...temps);
+      const tMax = Math.max(...temps);
+      const tSpan = Math.max(1, tMax - tMin);
+
+      const precs = slots.map(s => Number(s.precip || 0));
+      const pMax = Math.max(0.5, ...precs);
+
+      const pts = slots.map((s, idx) => {
+        const x = padX + (idx / (slots.length - 1)) * plotW;
+        const yTemp = padTop + (1 - (Number(s.temp) - tMin) / tSpan) * plotH;
+        const pH = (Number(s.precip || 0) / pMax) * (plotH * 0.65);
+        const yPrecip = padTop + plotH - pH;
+        return { x, yTemp, yPrecip, pH, time: s.time, temp: s.temp, precip: Number(s.precip || 0) };
+      });
+
+      const barW = Math.max(4, Math.min(14, (plotW / slots.length) * 0.55));
+      const barsSvg = pts.map(pt => pt.pH > 0.4
+        ? `<rect x="${(pt.x - barW / 2).toFixed(1)}" y="${pt.yPrecip.toFixed(1)}" width="${barW.toFixed(1)}" height="${pt.pH.toFixed(1)}" rx="2" fill="#93c5fd" opacity="0.85"/>`
+        : ""
+      ).join("");
+
+      const linePath = pts.map((pt, i) => `${i === 0 ? "M" : "L"}${pt.x.toFixed(1)},${pt.yTemp.toFixed(1)}`).join(" ");
+      const firstPt = pts[0];
+      const lastPt = pts[pts.length - 1];
+      const midPt = pts[Math.floor(pts.length / 2)];
+
+      svg.innerHTML = `
+        <line x1="${padX}" y1="${padTop + plotH}" x2="${w - padX}" y2="${padTop + plotH}" stroke="#e2e8f0" stroke-width="1"/>
+        ${barsSvg}
+        <path d="${linePath}" fill="none" stroke="#e11d48" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="${firstPt.x.toFixed(1)}" cy="${firstPt.yTemp.toFixed(1)}" r="2.8" fill="#e11d48"/>
+        <circle cx="${midPt.x.toFixed(1)}" cy="${midPt.yTemp.toFixed(1)}" r="2.8" fill="#e11d48"/>
+        <circle cx="${lastPt.x.toFixed(1)}" cy="${lastPt.yTemp.toFixed(1)}" r="2.8" fill="#e11d48"/>
+        <text x="${firstPt.x.toFixed(1)}" y="${h - 4}" font-size="9.5" fill="#64748b" text-anchor="start">${firstPt.time} (${formatTemp(firstPt.temp)})</text>
+        <text x="${midPt.x.toFixed(1)}" y="${h - 4}" font-size="9.5" fill="#64748b" text-anchor="middle">${midPt.time} (${formatTemp(midPt.temp)})</text>
+        <text x="${lastPt.x.toFixed(1)}" y="${h - 4}" font-size="9.5" fill="#64748b" text-anchor="end">${lastPt.time} (${formatTemp(lastPt.temp)})</text>
+      `;
+
+      if (sub) {
+        const totalMm = precs.reduce((a, b) => a + b, 0);
+        sub.textContent = totalMm > 0.05
+          ? `max ${formatTemp(tMax)} • padavine ${totalMm.toFixed(1)} mm`
+          : `opseg ${formatTemp(tMin)} do ${formatTemp(tMax)}`;
+      }
+      box.classList.remove("hidden");
     }
 
     function isWetIcon(iconName) {
@@ -2689,6 +3116,46 @@ Zanimljivost: ${zanimljivost}`;
       document.getElementById("statMin").textContent = minVal !== null ? formatTemp(minVal) : "—";
       document.getElementById("statMax").textContent = maxVal !== null ? formatTemp(maxVal) : "—";
       document.getElementById("statAvg").textContent = avgMax !== null ? formatTemp(avgMax) : "—";
+
+      const stripEl = document.getElementById("insightStrip");
+      if (!stripEl || dani.length === 0) return;
+
+      const pills = [];
+      const todayMax = parseTempNum(dani[0].max);
+      if (todayMax !== null && avgMax !== null) {
+        const diff = todayMax - avgMax;
+        if (diff > 0) pills.push(`<span class="insight-pill">Danas +${diff}° iznad proseka niza</span>`);
+        else if (diff < 0) pills.push(`<span class="insight-pill winter">Danas ${diff}° ispod proseka niza</span>`);
+        else pills.push(`<span class="insight-pill">Danas u proseku niza</span>`);
+      }
+
+      const snowTotal = dani.reduce((acc, d) => acc + (Number(d.snowGroundCm) || 0), 0);
+      const frostCount = dani.filter(d => {
+        const m = parseTempNum(d.min);
+        return m !== null && m <= 0;
+      }).length;
+      if (snowTotal > 0.05 || frostCount > 0) {
+        const snowTxt = snowTotal > 0.05 ? `sneg na tlu do ${snowTotal.toFixed(1)} cm` : "nema snega na tlu";
+        pills.push(`<span class="insight-pill winter">Zima: ${frostCount} mraznih dana • ${snowTxt}</span>`);
+      }
+
+      let sharpDrop = false;
+      for (let i = 1; i < dani.length; i++) {
+        const prevM = parseTempNum(dani[i - 1].max);
+        const curM = parseTempNum(dani[i].max);
+        if (prevM !== null && curM !== null && (prevM - curM) >= 5) {
+          sharpDrop = true;
+          break;
+        }
+      }
+      const hasSnowDay = dani.some(d => String(d.icon || "").startsWith("sneg"));
+      if (sharpDrop) {
+        pills.push(`<span class="insight-pill alert">Osetniji pad temperature u narednim danima</span>`);
+      } else if (hasSnowDay) {
+        pills.push(`<span class="insight-pill alert">Najava snežnih padavina u 7-dnevnom nizu</span>`);
+      }
+
+      stripEl.innerHTML = pills.join("");
     }
 
     function matchFilter(item) {
@@ -2913,6 +3380,7 @@ Zanimljivost: ${zanimljivost}`;
       document.getElementById("modalTitle").textContent = item.naslov;
       document.getElementById("modalSummary").classList.add("hidden");
       document.getElementById("modalChips").classList.add("hidden");
+      document.getElementById("hourlyChartBox").classList.add("hidden");
       document.getElementById("hourlyStripBox").classList.add("hidden");
       document.getElementById("modalDesc").textContent = item.tekst;
       openModalBackdrop();
@@ -3061,6 +3529,7 @@ Zanimljivost: ${zanimljivost}`;
       document.getElementById("modalTitle").textContent = item.naslov;
       document.getElementById("modalSummary").classList.add("hidden");
       document.getElementById("modalChips").classList.add("hidden");
+      document.getElementById("hourlyChartBox").classList.add("hidden");
       document.getElementById("hourlyStripBox").classList.add("hidden");
       document.getElementById("modalDesc").textContent = item.tekst;
       openModalBackdrop();
@@ -3206,6 +3675,7 @@ Zanimljivost: ${zanimljivost}`;
       document.getElementById("modalTitle").textContent = item.naslov;
       document.getElementById("modalSummary").classList.add("hidden");
       document.getElementById("modalChips").classList.add("hidden");
+      document.getElementById("hourlyChartBox").classList.add("hidden");
       document.getElementById("hourlyStripBox").classList.add("hidden");
       document.getElementById("modalDesc").textContent = displayText;
       openModalBackdrop();
@@ -3320,6 +3790,8 @@ Zanimljivost: ${zanimljivost}`;
       }
 
       const slots = getHourlySlotsForDay(item);
+      renderHourlyChart(slots);
+
       const stripBox = document.getElementById("hourlyStripBox");
       const stripEl = document.getElementById("hourlyStrip");
       const stripSub = document.getElementById("hourlyStripSub");
@@ -3362,6 +3834,7 @@ Zanimljivost: ${zanimljivost}`;
       document.getElementById("modalTitle").textContent = note.naslov;
       document.getElementById("modalSummary").classList.add("hidden");
       document.getElementById("modalChips").classList.add("hidden");
+      document.getElementById("hourlyChartBox").classList.add("hidden");
       document.getElementById("hourlyStripBox").classList.add("hidden");
       document.getElementById("modalDesc").textContent = note.tekst;
       openModalBackdrop();
@@ -3374,6 +3847,7 @@ Zanimljivost: ${zanimljivost}`;
       document.getElementById("modalTitle").textContent = guide.naslov;
       document.getElementById("modalSummary").classList.add("hidden");
       document.getElementById("modalChips").classList.add("hidden");
+      document.getElementById("hourlyChartBox").classList.add("hidden");
       document.getElementById("hourlyStripBox").classList.add("hidden");
       document.getElementById("modalDesc").textContent = guide.tekst;
       openModalBackdrop();
@@ -3395,15 +3869,24 @@ Zanimljivost: ${zanimljivost}`;
       }
     }
 
+    document.addEventListener("click", function (e) {
+      const wrap = document.getElementById("citySearchWrap");
+      if (wrap && !wrap.contains(e.target)) {
+        closeCityDropdown();
+      }
+    });
+
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") {
         closeModal();
+        closeCityDropdown();
         toggleMenu(false);
       }
     });
 
     loadSavedPrefs();
     updateLocationLabels();
+    renderFavoritesRow();
     renderDays();
     renderRhmzTabs();
     renderNotes();
