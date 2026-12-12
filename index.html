@@ -771,7 +771,7 @@
       <div class="lead-body">
         <h2>Pregled vremena po danima</h2>
         <div class="lead-subtitle">Prognoza za narednih 7 dana</div>
-        <p>Lista uvek čuva 7 dana — kad neki dan prođe, skloni se i na dnu se automatski doda sledeći dan sa prosečnom vrednošću niza dok ne stignu novi podaci. Klikni na dan za detalje.</p>
+        <p>Dnevni rasponi minimalnih i maksimalnih temperatura, verovatnoća padavina, vetar i sunčani intervali za naredni sedmodnevni period. Izaberi dan za kompletan pregled po delovima dana.</p>
         <div class="week-stats" id="weekStats">
           <div class="stat-box"><span class="s-lbl">Najniža min</span><span class="s-val" id="statMin">—</span></div>
           <div class="stat-box"><span class="s-lbl">Najviša max</span><span class="s-val" id="statMax">—</span></div>
@@ -822,6 +822,86 @@
 
       <div class="fun-tabs-bar" id="funTabsBar" role="tablist" aria-label="Tabovi zanimljivosti o vremenskim pojavama"></div>
       <div class="fun-panel" id="funPanel" role="tabpanel"></div>
+    </section>
+
+    <section class="extra-section" id="rekordi-ekstremi" aria-labelledby="recordsHeading">
+      <div class="section-title">
+        <h2 id="recordsHeading">Rekordi i ekstremi</h2>
+        <div class="section-bars">
+          <span class="line"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+        <p class="section-sub">Meteorološki ekstremi i zanimljivi temperaturni i atmosferski kontrasti</p>
+      </div>
+
+      <div class="fun-tabs-bar" id="recordsTabsBar" role="tablist" aria-label="Tabovi rekorda i ekstrema"></div>
+      <div class="fun-panel" id="recordsPanel" role="tabpanel"></div>
+    </section>
+
+    <section class="extra-section" id="oblaci-padavine" aria-labelledby="cloudsHeading">
+      <div class="section-title">
+        <h2 id="cloudsHeading">Oblaci i padavine</h2>
+        <div class="section-bars">
+          <span class="line"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+        <p class="section-sub">Tipovi oblaka i razlike između kiše, pljuska, susnežice, snega i ledene kiše</p>
+      </div>
+
+      <div class="fun-tabs-bar" id="cloudsTabsBar" role="tablist" aria-label="Tabovi oblaka i padavina"></div>
+      <div class="fun-panel" id="cloudsPanel" role="tabpanel"></div>
+    </section>
+
+    <section class="extra-section" id="biometeorologija" aria-labelledby="bioHeading">
+      <div class="section-title">
+        <h2 id="bioHeading">Biometeorologija i saveti</h2>
+        <div class="section-bars">
+          <span class="line"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+        <p class="section-sub">Praktične smernice za hladne dane, padavine i boravak napolju</p>
+      </div>
+
+      <div class="fun-tabs-bar" id="bioTabsBar" role="tablist" aria-label="Tabovi biometeorologije i saveta"></div>
+      <div class="fun-panel" id="bioPanel" role="tabpanel"></div>
+    </section>
+
+    <section class="extra-section" id="recnik-pojmova" aria-labelledby="glossaryHeading">
+      <div class="section-title">
+        <h2 id="glossaryHeading">Rečnik pojmova</h2>
+        <div class="section-bars">
+          <span class="line"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+        <p class="section-sub">Kratka i jasna objašnjenja osnovnih meteoroloških izraza</p>
+      </div>
+
+      <div class="fun-tabs-bar" id="glossaryTabsBar" role="tablist" aria-label="Tabovi rečnika pojmova"></div>
+      <div class="fun-panel" id="glossaryPanel" role="tabpanel"></div>
+    </section>
+
+    <section class="extra-section" id="arhiva-beleske" aria-labelledby="archiveHeading">
+      <div class="section-title">
+        <h2 id="archiveHeading">Arhiva i beleške</h2>
+        <div class="section-bars">
+          <span class="line"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+        <p class="section-sub">Pregled ciklusa, izvora i beležaka uz rotaciju nedelje</p>
+      </div>
+
+      <div class="fun-tabs-bar" id="archiveTabsBar" role="tablist" aria-label="Tabovi arhive i beleški"></div>
+      <div class="fun-panel" id="archivePanel" role="tabpanel"></div>
     </section>
 
     <section class="extra-section" id="meteo-vodic" aria-labelledby="guideHeading">
@@ -1052,6 +1132,172 @@ Suvi mraz (crni mraz) je opasniji za biljke jer vazduh nema dovoljno vlage da na
         tekst: `Može, i ta pojava se zove zimska grmljavina (ili „thundersnow“ kada pada sneg).
 
 Potreban je snažan uzlazni vazdušni tok i dovoljno nestabilnosti u atmosferi da se u oblaku sudaraju ledeni kristali i krupa, čime se razdvaja naelektrisanje. Pošto sneg prigušuje zvuk, grom se zimi često čuje tiše i bliže nego leti.`
+      },
+      {
+        id: "magla-vrste",
+        tabNaziv: "Magla i sumaglica",
+        kategorija: "Vidljivost",
+        naslov: "Radijaciona i advekciona magla — kako nastaju",
+        tekst: `Magla je zapravo oblak u kontaktu sa tlom, a u meteorologiji se definiše kada vidljivost padne ispod 1 km (iznad toga je sumaglica).
+
+Radijaciona magla nastaje noću kada se tlo hladi zračenjem pri vedrom nebu i slabom vetru, dok advekciona nastaje kada topliji, vlažniji vazduh struji preko hladnije podloge.`
+      },
+      {
+        id: "fen-efekat",
+        tabNaziv: "Fen i otopljenje",
+        kategorija: "Vetrovi",
+        naslov: "Fenski efekat — zašto vazduh postaje topliji i suvlji pri spuštanju",
+        tekst: `Kada vlažan vazduh prelazi preko planinskog grebena, kondenzuje se i oslobađa toplotu, a kada se potom spušta niz zavetrinsku stranu, pritisak raste i vazduh se dodatno zagreva i suši.
+
+Zbog toga fenski vetrovi mogu doneti nagli porast temperature i brže topljenje snega.`
+      }
+    ];
+
+    const REKORDI_EKSTREMI = [
+      {
+        id: "rekord-temp",
+        tabNaziv: "Temperaturni ekstremi",
+        kategorija: "Rekordi i ekstremi",
+        naslov: "Najveće temperaturne razlike i ekstremni kontrasti",
+        tekst: `Napomena: za zvanične istorijske rekorde uvek se prate podaci nacionalnih hidrometeoroloških zavoda, dok se ovde izdvajaju ključni meteorološki obrasci.
+
+Najveći temperaturni kontrasti javljaju se kada se smenjuju prodori hladnog vazduha sa severa/severoistoka i topla jugozapadna strujanja, kao i tokom vedrih noći kada je dnevni hod temperature najizraženiji.`
+      },
+      {
+        id: "rekord-padavine",
+        tabNaziv: "Padavine i pljuskovi",
+        kategorija: "Rekordi i ekstremi",
+        naslov: "Razlika između dugotrajne kiše i kratkotrajnog pljuska",
+        tekst: `Intenzivni pljuskovi mogu u kratkom roku da donesu veliku količinu vode po kvadratnom metru, često uz lokalne zastoje odvodnjavanja.
+
+Sa druge strane, fronta oblačnost može davati slabiju ili umerenu kišu tokom mnogo sati, što na kraju takođe sabira značajnu ukupnu količinu milimetara.`
+      },
+      {
+        id: "rekord-vetar",
+        tabNaziv: "Vetar i udari",
+        kategorija: "Rekordi i ekstremi",
+        naslov: "Srednja brzina vetra i kratkotrajni udari",
+        tekst: `U prognozama se često razdvaja prosečna brzina vetra od maksimalnih udara (naleta).
+
+Kratkotrajni udari mogu biti znatno jači od prosečnog vetra, posebno oko planinskih prevoja, otvorenih polja i tokom prolaska frontova ili pljuskova.`
+      }
+    ];
+
+    const OBLACI_PADAVINE = [
+      {
+        id: "oblaci-visoki-srednji",
+        tabNaziv: "Visoki i srednji oblaci",
+        kategorija: "Oblaci i padavine",
+        naslov: "Cirusi, cirostratusi i altostratusi — najava promene",
+        tekst: `Cirusi su visoki, tanki i vlaknasti oblaci sastavljeni od ledenih kristala, često na visinama iznad 6 km.
+
+Kada se zgusnu u cirostratus i altostratus, nebo dobija mlečni ili sivkasti izgled — to je čest znak da se približava frontalni sistem i promena vremena.`
+      },
+      {
+        id: "oblaci-niski-kumulusi",
+        tabNaziv: "Niski oblaci i kumulusi",
+        kategorija: "Oblaci i padavine",
+        naslov: "Kumulusi, stratusi i kumulonimbusi",
+        tekst: `Kumulusi su gomilasti oblaci ravne baze i zaobljenog vrha, tipični za dnevno zagrevanje i konvekciju.
+
+Stratusi su niski, slojeviti oblaci koji često donose oblačno vreme ili slabu rosulju, dok kumulonimbusi predstavljaju snažne vertikalne oblake povezane sa pljuskovima i grmljavinom.`
+      },
+      {
+        id: "vrste-padavina",
+        tabNaziv: "Vrste padavina",
+        kategorija: "Oblaci i padavine",
+        naslov: "Kiša, pljusak, susnežica, sneg i ledena kiša",
+        tekst: `• Kiša: tečne kapi vode koje padaju iz oblaka kada je temperatura duž celog puta do tla uglavnom iznad 0 °C.
+• Pljusak: kraće, intenzivnije i promenljivo padanje (često uz brze smene sunca i oblaka).
+• Susnežica: mešavina snega i kiše (ili delimično otopljenih pahulja) blizu nulte izoterme.
+• Sneg: ledeni kristali i pahulje kada su temperature po visini i pri tlu dovoljno niske da se ne istope.
+• Ledena kiša: kišne kapi koje padaju kroz sloj ispod 0 °C tik iznad tla i mrznu pri kontaktu sa hladnim površinama.`
+      }
+    ];
+
+    const BIOMETEOROLOGIJA_SAVETI = [
+      {
+        id: "bio-hladnoca",
+        tabNaziv: "Hladnoća i mraz",
+        kategorija: "Biometeorologija i saveti",
+        naslov: "Jutarnji mraz, slojevito oblačenje i subjektivni osećaj",
+        tekst: `Kod jutarnjih temperatura oko ili ispod 0 °C najvažniji su zaštita glave, šaka i stopala, kao i slojevito oblačenje koje može da se prilagodi tokom dana kada temperatura poraste.
+
+Vetar dodatno pojačava osećaj hladnoće, pa je pri jačem strujanju vazduha osećaj niži nego što pokazuje sam termometar.`
+      },
+      {
+        id: "bio-kisa-put",
+        tabNaziv: "Kiša i kolovoz",
+        kategorija: "Biometeorologija i saveti",
+        naslov: "Mokar asfalt, smanjena vidljivost i oprez u saobraćaju",
+        tekst: `Prve kapi kiše posle suvog perioda mogu učiniti kolovoz posebno klizavim zbog prašine i masnoća na putu.
+
+Pri kiši i pljuskovima računaj na duži zaustavni put, prskanje i slabiju vidljivost, naročito u sumrak i noću.`
+      },
+      {
+        id: "bio-nedelja-pregled",
+        tabNaziv: "Pregled tekuće nedelje",
+        kategorija: "Biometeorologija i saveti",
+        naslov: "Kako izgleda aktuelni 7-dnevni niz po mrazu i padavinama",
+        tekst: `Pregled se automatski osvežava iz aktivnog 7-dnevnog niza prognoze (pogledaj statistiku „Dani sa mrazom“ i „Dani sa padavinama“ na vrhu stranice).
+
+Preporuka je da za dane sa mrazom (min ≤ 0°) obratiš pažnju na jutarnje i večernje sate, a za dane sa padavinama poneseš kabanicu ili kišobran.`
+      }
+    ];
+
+    const RECNIK_POJMOVA = [
+      {
+        id: "recnik-sinoptika",
+        tabNaziv: "Sinoptika i frontovi",
+        kategorija: "Rečnik pojmova",
+        naslov: "Anticiklon, ciklon i atmosferski front",
+        tekst: `• Anticiklon: polje povišenog vazdušnog pritiska, često povezano sa stabilnijim vremenom, slabijim vetrom ili maglom/inverzijom u hladnijem delu godine.
+• Ciklon: oblast sniženog pritiska koja često donosi više oblaka, vetar i padavine.
+• Front: prelazna zona između dve vazdušne mase različite temperature i vlage (hladni ili topli front).`
+      },
+      {
+        id: "recnik-padavine-termika",
+        tabNaziv: "Padavine i snežna granica",
+        kategorija: "Rečnik pojmova",
+        naslov: "Snežna granica, milimetri (mm) i verovatnoća",
+        tekst: `• Snežna granica: visina iznad koje padavine prelaze u sneg (ili se zadržava snežni pokrivač).
+• Milimetri padavina (mm): visina vodenog sloja na ravnoj površini (1 mm ≈ 1 litar vode po kvadratnom metru).
+• Verovatnoća padavina (%): procenat verovatnoće da će na datom području u posmatranom periodu biti merljivih padavina.`
+      },
+      {
+        id: "recnik-vetar-uv",
+        tabNaziv: "Vetar, UV i merenje",
+        kategorija: "Rečnik pojmova",
+        naslov: "Smer vetra, m/s i UV indeks",
+        tekst: `• Smer vetra: označava stranu sveta odakle vetar duva (npr. SZ = severozapad, JI = jugoistok).
+• Brzina u m/s: 1 m/s iznosi 3,6 km/h (npr. 5 m/s je 18 km/h).
+• UV indeks: skala intenziteta ultraljubičastog zračenja (0–2 je nizak nivo, tipičan za zimske uslove).`
+      }
+    ];
+
+    const ARHIVA_BELESKE = [
+      {
+        id: "arhiva-ciklus",
+        tabNaziv: "Ciklus 14–20. 12. 2026.",
+        kategorija: "Arhiva i beleške",
+        naslov: "Osnovni 7-dnevni ciklus u prognozi",
+        tekst: `Osnovni niz obuhvata dane od ponedeljka 14. 12. 2026. do nedelje 20. 12. 2026.
+
+Kako dani prolaze, sistem automatski čuva 7 stavki i dopunjava sledeće dane prosečnim vrednostima niza dok ne uneseš nove podatke.`
+      },
+      {
+        id: "arhiva-portali",
+        tabNaziv: "Status portala",
+        kategorija: "Arhiva i beleške",
+        naslov: "Evidencija dodatnih portala u sekciji",
+        tekst: `U odeljku „Portali i dugoročna prognoza“ nalaze se dugoročni izgledi (Marko Čubrilo) kao i kartice za portale Hailz Srbija i Meteo Srbija sa trenutnim statusom „Prognoza nije dostupna.“`
+      },
+      {
+        id: "arhiva-licne-beleske",
+        tabNaziv: "Meteo beleške",
+        kategorija: "Arhiva i beleške",
+        naslov: "Prostor za tvoje kratke napomene i poređenja",
+        tekst: `Ovde možeš da dopisuješ sopstvena zapažanja sa terena (npr. stvarnu jutarnju temperaturu, mraz, maglu ili jačinu vetra) i porediš ih sa najavljenom prognozom.`
       }
     ];
 
@@ -1115,6 +1361,39 @@ Svaki novododati dan automatski dobija prosečnu minimalnu i maksimalnu temperat
 
     let TRENUTNI_FILTER = "svi";
     let AKTIVNI_FUN_TAB = ZANIMLJIVOSTI[0] ? ZANIMLJIVOSTI[0].id : "";
+
+    const TAB_SECTIONS = {
+      records: {
+        items: REKORDI_EKSTREMI,
+        barId: "recordsTabsBar",
+        panelId: "recordsPanel",
+        activeId: REKORDI_EKSTREMI[0] ? REKORDI_EKSTREMI[0].id : ""
+      },
+      clouds: {
+        items: OBLACI_PADAVINE,
+        barId: "cloudsTabsBar",
+        panelId: "cloudsPanel",
+        activeId: OBLACI_PADAVINE[0] ? OBLACI_PADAVINE[0].id : ""
+      },
+      bio: {
+        items: BIOMETEOROLOGIJA_SAVETI,
+        barId: "bioTabsBar",
+        panelId: "bioPanel",
+        activeId: BIOMETEOROLOGIJA_SAVETI[0] ? BIOMETEOROLOGIJA_SAVETI[0].id : ""
+      },
+      glossary: {
+        items: RECNIK_POJMOVA,
+        barId: "glossaryTabsBar",
+        panelId: "glossaryPanel",
+        activeId: RECNIK_POJMOVA[0] ? RECNIK_POJMOVA[0].id : ""
+      },
+      archive: {
+        items: ARHIVA_BELESKE,
+        barId: "archiveTabsBar",
+        panelId: "archivePanel",
+        activeId: ARHIVA_BELESKE[0] ? ARHIVA_BELESKE[0].id : ""
+      }
+    };
 
     function parseLocalISO(isoStr) {
       const parts = isoStr.split("-").map(Number);
@@ -1349,6 +1628,11 @@ Svaki novododati dan automatski dobija prosečnu minimalnu i maksimalnu temperat
         <li class="nav-divider">Dodatni pregledi</li>
         <li><a href="#portali-dugorocno" onclick="toggleMenu(false)">Portali i dugoročno <span>›</span></a></li>
         <li><a href="#zanimljivosti" onclick="openFunSectionAndTab(AKTIVNI_FUN_TAB); toggleMenu(false)">Zanimljivosti <span>›</span></a></li>
+        <li><a href="#rekordi-ekstremi" onclick="toggleMenu(false)">Rekordi i ekstremi <span>›</span></a></li>
+        <li><a href="#oblaci-padavine" onclick="toggleMenu(false)">Oblaci i padavine <span>›</span></a></li>
+        <li><a href="#biometeorologija" onclick="toggleMenu(false)">Biometeorologija i saveti <span>›</span></a></li>
+        <li><a href="#recnik-pojmova" onclick="toggleMenu(false)">Rečnik pojmova <span>›</span></a></li>
+        <li><a href="#arhiva-beleske" onclick="toggleMenu(false)">Arhiva i beleške <span>›</span></a></li>
         <li><a href="#meteo-vodic" onclick="toggleMenu(false)">Meteorološki vodič <span>›</span></a></li>
       `;
     }
@@ -1424,6 +1708,90 @@ Svaki novododati dan automatski dobija prosečnu minimalnu i maksimalnu temperat
       document.getElementById("modalSummary").classList.add("hidden");
       document.getElementById("modalChips").classList.add("hidden");
       document.getElementById("modalDesc").textContent = item.tekst;
+      document.getElementById("dayModal").classList.add("open");
+    }
+
+    function getDynamicBioText(item) {
+      if (item.id !== "bio-nedelja-pregled" || AKTIVNI_DANI.length === 0) {
+        return item.tekst;
+      }
+      const frostDays = AKTIVNI_DANI.filter(d => {
+        const m = parseTempNum(d.min);
+        return m !== null && m <= 0;
+      });
+      const wetDays = AKTIVNI_DANI.filter(d => isWetIcon(d.icon));
+
+      const frostList = frostDays.length
+        ? frostDays.map(d => `${d.dan} (${d.datumKratko}, min ${d.min})`).join(", ")
+        : "nema dana sa min ≤ 0°";
+      const wetList = wetDays.length
+        ? wetDays.map(d => `${d.dan} (${d.datumKratko})`).join(", ")
+        : "nema dana sa padavinama";
+
+      return `${item.tekst}
+
+Trenutni pregled za aktivni niz:
+• Dani sa mrazom (min ≤ 0°): ${frostList}.
+• Dani sa padavinama: ${wetList}.`;
+    }
+
+    function renderTopicSection(sectionKey) {
+      const cfg = TAB_SECTIONS[sectionKey];
+      if (!cfg) return;
+      const tabsBar = document.getElementById(cfg.barId);
+      const panel = document.getElementById(cfg.panelId);
+      if (!tabsBar || !panel || cfg.items.length === 0) return;
+
+      const activeItem = cfg.items.find(it => it.id === cfg.activeId) || cfg.items[0];
+      cfg.activeId = activeItem.id;
+
+      tabsBar.innerHTML = cfg.items.map(item => {
+        const isSelected = item.id === activeItem.id;
+        return `
+          <button
+            class="fun-tab-btn ${isSelected ? "active" : ""}"
+            type="button"
+            role="tab"
+            aria-selected="${isSelected}"
+            onclick="selectTopicTab('${sectionKey}', '${item.id}')"
+          >${item.tabNaziv}</button>
+        `;
+      }).join("");
+
+      const displayText = sectionKey === "bio" ? getDynamicBioText(activeItem) : activeItem.tekst;
+
+      panel.innerHTML = `
+        <div class="fun-panel-header">
+          <span class="source-pill">${activeItem.kategorija}</span>
+          <span class="note-date">${activeItem.tabNaziv}</span>
+        </div>
+        <h3>${activeItem.naslov}</h3>
+        <p>${displayText}</p>
+        <div class="fun-actions">
+          <button class="fun-open-btn" type="button" onclick="openTopicModal('${sectionKey}', '${activeItem.id}')">Otvori u prozoru ›</button>
+        </div>
+      `;
+    }
+
+    function selectTopicTab(sectionKey, id) {
+      const cfg = TAB_SECTIONS[sectionKey];
+      if (!cfg) return;
+      cfg.activeId = id;
+      renderTopicSection(sectionKey);
+    }
+
+    function openTopicModal(sectionKey, id) {
+      const cfg = TAB_SECTIONS[sectionKey];
+      if (!cfg) return;
+      const item = cfg.items.find(it => it.id === id);
+      if (!item) return;
+
+      const displayText = sectionKey === "bio" ? getDynamicBioText(item) : item.tekst;
+      document.getElementById("modalDate").textContent = item.kategorija + " • " + item.tabNaziv;
+      document.getElementById("modalTitle").textContent = item.naslov;
+      document.getElementById("modalSummary").classList.add("hidden");
+      document.getElementById("modalChips").classList.add("hidden");
+      document.getElementById("modalDesc").textContent = displayText;
       document.getElementById("dayModal").classList.add("open");
     }
 
@@ -1505,6 +1873,7 @@ Svaki novododati dan automatski dobija prosečnu minimalnu i maksimalnu temperat
     renderDays();
     renderNotes();
     renderFunTabs();
+    Object.keys(TAB_SECTIONS).forEach(renderTopicSection);
     renderGuides();
   </script>
 </body>
