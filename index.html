@@ -20,6 +20,7 @@
       --ease-ios: cubic-bezier(0.25, 0.8, 0.25, 1);
       --ease-sheet: cubic-bezier(0.2, 0.9, 0.3, 1);
       --ease-tactile: cubic-bezier(0.32, 0.72, 0, 1);
+      --ease-spring: cubic-bezier(0.22, 1.15, 0.36, 1);
     }
 
     * {
@@ -40,6 +41,59 @@
       -moz-osx-font-smoothing: grayscale;
     }
 
+    @keyframes microPulse {
+      0% { transform: scale3d(1, 1, 1); }
+      45% { transform: scale3d(1.045, 1.045, 1); }
+      100% { transform: scale3d(1, 1, 1); }
+    }
+
+    @keyframes statusBlink {
+      0% { opacity: 0.55; transform: translate3d(0, 1px, 0); }
+      50% { opacity: 1; transform: translate3d(0, 0, 0); }
+      100% { opacity: 0.88; transform: translate3d(0, 0, 0); }
+    }
+
+    @keyframes drawTempLine {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes growPrecipBar {
+      from { transform: scaleY(0); }
+      to { transform: scaleY(1); }
+    }
+
+    @keyframes tabPanelIn {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    @keyframes cardRise {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    .micro-pulse {
+      animation: microPulse 0.36s var(--ease-spring) both;
+      will-change: transform;
+    }
+
+    .status-pulse {
+      animation: statusBlink 0.42s var(--ease-ios) both;
+      will-change: transform, opacity;
+    }
+
     .topbar {
       position: sticky;
       top: 0;
@@ -48,11 +102,11 @@
       align-items: center;
       justify-content: space-between;
       padding: 12px 18px;
-      background: rgba(255, 255, 255, 0.84);
-      backdrop-filter: blur(20px) saturate(165%);
-      -webkit-backdrop-filter: blur(20px) saturate(165%);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px) saturate(150%);
+      -webkit-backdrop-filter: blur(14px) saturate(150%);
       border-bottom: 1px solid rgba(226, 232, 240, 0.85);
-      transition: background 0.35s var(--ease-ios), border-color 0.35s var(--ease-ios);
+      transition: background 0.32s var(--ease-ios), border-color 0.32s var(--ease-ios);
       transform: translateZ(0);
     }
 
@@ -74,7 +128,7 @@
     }
 
     .brand:active {
-      transform: scale3d(0.97, 0.97, 1);
+      transform: scale3d(0.965, 0.965, 1);
       opacity: 0.88;
     }
 
@@ -89,12 +143,12 @@
       object-fit: cover;
       flex-shrink: 0;
       box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14);
-      transition: transform 0.42s var(--ease-tactile), box-shadow 0.35s var(--ease-ios);
+      transition: transform 0.42s var(--ease-spring), box-shadow 0.34s var(--ease-ios);
       will-change: transform;
     }
 
     .brand:hover .brand-logo {
-      transform: scale3d(1.05, 1.05, 1);
+      transform: scale3d(1.06, 1.06, 1);
       box-shadow: 0 5px 12px rgba(225, 29, 72, 0.2);
     }
 
@@ -109,7 +163,7 @@
       cursor: pointer;
       display: grid;
       place-items: center;
-      transition: background 0.3s var(--ease-ios), border-color 0.3s var(--ease-ios), transform 0.38s var(--ease-tactile), box-shadow 0.3s var(--ease-ios);
+      transition: background 0.28s var(--ease-ios), border-color 0.28s var(--ease-ios), transform 0.36s var(--ease-spring), box-shadow 0.28s var(--ease-ios);
       will-change: transform;
     }
 
@@ -121,20 +175,20 @@
     }
 
     .menu-btn:active {
-      transform: scale3d(0.93, 0.93, 1);
+      transform: scale3d(0.92, 0.92, 1);
     }
 
     .drawer-scrim {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.28);
+      background: rgba(15, 23, 42, 0.34);
       z-index: 45;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
       backdrop-filter: blur(0px);
       -webkit-backdrop-filter: blur(0px);
-      transition: opacity 0.38s var(--ease-ios), backdrop-filter 0.42s var(--ease-ios), -webkit-backdrop-filter 0.42s var(--ease-ios), visibility 0s linear 0.42s;
+      transition: opacity 0.36s var(--ease-ios), backdrop-filter 0.36s var(--ease-ios), -webkit-backdrop-filter 0.36s var(--ease-ios), visibility 0s linear 0.36s;
       will-change: opacity, backdrop-filter;
     }
 
@@ -142,9 +196,9 @@
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
-      backdrop-filter: blur(10px) saturate(140%);
-      -webkit-backdrop-filter: blur(10px) saturate(140%);
-      transition: opacity 0.38s var(--ease-ios), backdrop-filter 0.42s var(--ease-ios), -webkit-backdrop-filter 0.42s var(--ease-ios), visibility 0s;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: opacity 0.36s var(--ease-ios), backdrop-filter 0.36s var(--ease-ios), -webkit-backdrop-filter 0.36s var(--ease-ios), visibility 0s;
     }
 
     .nav-drawer {
@@ -153,9 +207,9 @@
       right: 0;
       width: min(310px, 86vw);
       height: 100vh;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(22px) saturate(155%);
-      -webkit-backdrop-filter: blur(22px) saturate(155%);
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(16px) saturate(145%);
+      -webkit-backdrop-filter: blur(16px) saturate(145%);
       border-left: 1px solid var(--border);
       box-shadow: -16px 0 42px rgba(15, 23, 42, 0.15);
       z-index: 50;
@@ -166,7 +220,7 @@
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       transform: translate3d(100%, 0, 0);
-      transition: transform 0.46s var(--ease-sheet);
+      transition: transform 0.44s var(--ease-sheet);
       will-change: transform;
     }
 
@@ -194,7 +248,7 @@
       cursor: pointer;
       display: grid;
       place-items: center;
-      transition: background 0.28s var(--ease-ios), border-color 0.28s var(--ease-ios), transform 0.38s var(--ease-tactile);
+      transition: background 0.28s var(--ease-ios), border-color 0.28s var(--ease-ios), transform 0.38s var(--ease-spring);
       will-change: transform;
     }
 
@@ -235,7 +289,7 @@
       text-decoration: none;
       font-weight: 600;
       font-size: 14.5px;
-      transition: background 0.28s var(--ease-ios), color 0.28s var(--ease-ios), transform 0.34s var(--ease-tactile);
+      transition: background 0.26s var(--ease-ios), color 0.26s var(--ease-ios), transform 0.34s var(--ease-tactile);
       will-change: transform;
     }
 
@@ -285,7 +339,7 @@
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.32s var(--ease-ios), color 0.32s var(--ease-ios), border-color 0.32s var(--ease-ios), transform 0.38s var(--ease-tactile), box-shadow 0.32s var(--ease-ios);
+      transition: background 0.3s var(--ease-ios), color 0.3s var(--ease-ios), border-color 0.3s var(--ease-ios), transform 0.36s var(--ease-spring), box-shadow 0.3s var(--ease-ios);
       will-change: transform;
     }
 
@@ -296,7 +350,7 @@
     }
 
     .page-tab-btn:active {
-      transform: scale3d(0.95, 0.95, 1);
+      transform: scale3d(0.94, 0.94, 1);
     }
 
     .page-tab-btn.active {
@@ -306,24 +360,13 @@
       box-shadow: 0 6px 16px rgba(225, 29, 72, 0.25);
     }
 
-    @keyframes tabPanelIn {
-      from {
-        opacity: 0;
-        transform: translate3d(0, 10px, 0);
-      }
-      to {
-        opacity: 1;
-        transform: translate3d(0, 0, 0);
-      }
-    }
-
     .view-panel {
       display: none;
     }
 
     .view-panel.active {
       display: block;
-      animation: tabPanelIn 0.42s var(--ease-sheet) both;
+      animation: tabPanelIn 0.4s var(--ease-sheet) both;
       will-change: transform, opacity;
     }
 
@@ -372,7 +415,7 @@
       overflow: visible;
       box-shadow: var(--shadow);
       margin-bottom: 16px;
-      transition: box-shadow 0.36s var(--ease-ios), border-color 0.36s var(--ease-ios), transform 0.38s var(--ease-tactile);
+      transition: box-shadow 0.34s var(--ease-ios), border-color 0.34s var(--ease-ios);
     }
 
     .lead-banner {
@@ -439,6 +482,7 @@
       border: 1px solid var(--border);
       color: #334155;
       transition: transform 0.3s var(--ease-tactile), background 0.28s var(--ease-ios);
+      animation: tabPanelIn 0.34s var(--ease-sheet) both;
     }
 
     .insight-pill:hover {
@@ -471,7 +515,7 @@
       padding: 9px 10px;
       text-align: center;
       font-variant-numeric: tabular-nums;
-      transition: transform 0.34s var(--ease-tactile), border-color 0.3s var(--ease-ios), background 0.3s var(--ease-ios), box-shadow 0.3s var(--ease-ios);
+      transition: transform 0.34s var(--ease-spring), border-color 0.28s var(--ease-ios), background 0.28s var(--ease-ios), box-shadow 0.28s var(--ease-ios);
       will-change: transform;
     }
 
@@ -538,7 +582,7 @@
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.28s var(--ease-ios), color 0.28s var(--ease-ios), border-color 0.28s var(--ease-ios), transform 0.36s var(--ease-tactile), box-shadow 0.28s var(--ease-ios);
+      transition: background 0.28s var(--ease-ios), color 0.28s var(--ease-ios), border-color 0.28s var(--ease-ios), transform 0.34s var(--ease-spring), box-shadow 0.28s var(--ease-ios);
       will-change: transform;
     }
 
@@ -549,7 +593,7 @@
     }
 
     .live-mini-btn:active {
-      transform: scale3d(0.95, 0.95, 1);
+      transform: scale3d(0.94, 0.94, 1);
     }
 
     .live-mini-btn.active {
@@ -575,7 +619,7 @@
       padding: 8px 13px;
       border-radius: 12px;
       font-family: inherit;
-      transition: border-color 0.3s var(--ease-ios), box-shadow 0.3s var(--ease-ios), background 0.3s var(--ease-ios);
+      transition: border-color 0.28s var(--ease-ios), box-shadow 0.28s var(--ease-ios), background 0.28s var(--ease-ios);
     }
 
     .city-search-input:focus {
@@ -595,18 +639,25 @@
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       background: rgba(255, 255, 255, 0.98);
-      backdrop-filter: blur(16px) saturate(145%);
-      -webkit-backdrop-filter: blur(16px) saturate(145%);
       border: 1px solid var(--border);
       border-radius: 14px;
       box-shadow: 0 16px 36px rgba(15, 23, 42, 0.16);
       z-index: 40;
-      display: none;
-      animation: tabPanelIn 0.28s var(--ease-sheet) both;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate3d(0, -6px, 0) scale3d(0.985, 0.985, 1);
+      transform-origin: top center;
+      transition: opacity 0.24s var(--ease-ios), transform 0.32s var(--ease-sheet), visibility 0s linear 0.32s;
+      will-change: transform, opacity;
     }
 
     .city-results-dropdown.open {
-      display: block;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+      transition: opacity 0.24s var(--ease-ios), transform 0.32s var(--ease-sheet), visibility 0s;
     }
 
     .city-option-btn {
@@ -621,7 +672,7 @@
       gap: 1px;
       border-bottom: 1px solid var(--surface-soft);
       font-family: inherit;
-      transition: background 0.22s var(--ease-ios);
+      transition: background 0.22s var(--ease-ios), transform 0.26s var(--ease-tactile);
     }
 
     .city-option-btn:last-child {
@@ -630,6 +681,10 @@
 
     .city-option-btn:hover {
       background: var(--surface-soft);
+    }
+
+    .city-option-btn:active {
+      transform: scale3d(0.988, 0.988, 1);
     }
 
     .city-option-name {
@@ -667,11 +722,16 @@
       border-radius: 999px;
       overflow: hidden;
       transition: background 0.28s var(--ease-ios), border-color 0.28s var(--ease-ios), transform 0.32s var(--ease-tactile);
+      animation: tabPanelIn 0.28s var(--ease-sheet) both;
       will-change: transform;
     }
 
     .fav-chip-wrap:hover {
       transform: translate3d(0, -1px, 0);
+    }
+
+    .fav-chip-wrap:active {
+      transform: scale3d(0.95, 0.95, 1);
     }
 
     .fav-chip-wrap.active {
@@ -704,11 +764,15 @@
       cursor: pointer;
       line-height: 1;
       font-family: inherit;
-      transition: color 0.22s var(--ease-ios);
+      transition: color 0.22s var(--ease-ios), transform 0.24s var(--ease-tactile);
     }
 
     .fav-chip-del:hover {
       color: var(--accent-dark);
+    }
+
+    .fav-chip-del:active {
+      transform: scale3d(0.84, 0.84, 1);
     }
 
     .filter-row-wrap {
@@ -746,7 +810,7 @@
       padding: 7px 12px;
       border-radius: 999px;
       cursor: pointer;
-      transition: background 0.3s var(--ease-ios), color 0.3s var(--ease-ios), border-color 0.3s var(--ease-ios), transform 0.36s var(--ease-tactile), box-shadow 0.3s var(--ease-ios);
+      transition: background 0.28s var(--ease-ios), color 0.28s var(--ease-ios), border-color 0.28s var(--ease-ios), transform 0.34s var(--ease-spring), box-shadow 0.28s var(--ease-ios);
       will-change: transform;
     }
 
@@ -756,7 +820,7 @@
     }
 
     .filter-btn:active {
-      transform: scale3d(0.95, 0.95, 1);
+      transform: scale3d(0.94, 0.94, 1);
     }
 
     .filter-btn.active {
@@ -764,17 +828,6 @@
       border-color: var(--accent);
       color: #fff;
       box-shadow: 0 4px 12px rgba(225, 29, 72, 0.22);
-    }
-
-    @keyframes cardRise {
-      from {
-        opacity: 0;
-        transform: translate3d(0, 12px, 0);
-      }
-      to {
-        opacity: 1;
-        transform: translate3d(0, 0, 0);
-      }
     }
 
     .day-card {
@@ -790,8 +843,8 @@
       display: flex;
       align-items: center;
       gap: 14px;
-      transition: transform 0.38s var(--ease-tactile), box-shadow 0.34s var(--ease-ios), border-color 0.34s var(--ease-ios), background 0.3s var(--ease-ios), padding 0.28s var(--ease-ios);
-      animation: cardRise 0.42s var(--ease-sheet) both;
+      transition: transform 0.36s var(--ease-spring), box-shadow 0.32s var(--ease-ios), border-color 0.32s var(--ease-ios), background 0.28s var(--ease-ios), padding 0.26s var(--ease-ios);
+      animation: cardRise 0.4s var(--ease-sheet) both;
       will-change: transform;
     }
 
@@ -808,7 +861,7 @@
     }
 
     .day-card:active {
-      transform: scale3d(0.982, 0.982, 1);
+      transform: scale3d(0.98, 0.98, 1);
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
     }
 
@@ -820,7 +873,7 @@
       background: var(--surface-soft);
       border: 1px solid var(--border);
       flex-shrink: 0;
-      transition: background 0.3s var(--ease-ios), border-color 0.3s var(--ease-ios);
+      transition: background 0.28s var(--ease-ios), border-color 0.28s var(--ease-ios);
     }
 
     .day-card.compact .day-badge {
@@ -858,7 +911,7 @@
       display: grid;
       place-items: center;
       flex-shrink: 0;
-      transition: transform 0.4s var(--ease-tactile), background 0.3s var(--ease-ios);
+      transition: transform 0.38s var(--ease-spring), background 0.28s var(--ease-ios);
       will-change: transform;
     }
 
@@ -937,22 +990,13 @@
       margin: 2px 0 0;
     }
 
-    .day-mini-meta {
-      font-size: 11.5px;
-      color: #475569;
-      margin-top: 4px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-    }
-
     .day-outfit-note {
-      font-size: 11.5px;
+      font-size: 12px;
       color: #334155;
-      margin-top: 3px;
+      margin-top: 5px;
       font-weight: 600;
     }
 
-    .day-card.compact .day-mini-meta,
     .day-card.compact .day-outfit-note {
       display: none;
     }
@@ -982,7 +1026,7 @@
       font-size: 18px;
       font-weight: 700;
       flex-shrink: 0;
-      transition: transform 0.34s var(--ease-tactile), color 0.28s var(--ease-ios);
+      transition: transform 0.34s var(--ease-spring), color 0.26s var(--ease-ios);
       will-change: transform;
     }
 
@@ -1011,8 +1055,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 14px;
-      transition: transform 0.38s var(--ease-tactile), box-shadow 0.34s var(--ease-ios), border-color 0.34s var(--ease-ios);
-      animation: cardRise 0.42s var(--ease-sheet) both;
+      transition: transform 0.36s var(--ease-spring), box-shadow 0.32s var(--ease-ios), border-color 0.32s var(--ease-ios);
+      animation: cardRise 0.4s var(--ease-sheet) both;
       will-change: transform;
     }
 
@@ -1023,7 +1067,7 @@
     }
 
     .note-card:active {
-      transform: scale3d(0.982, 0.982, 1);
+      transform: scale3d(0.98, 0.98, 1);
     }
 
     .note-main {
@@ -1084,7 +1128,7 @@
       color: var(--text);
       font-size: 14px;
       font-family: inherit;
-      transition: border-color 0.3s var(--ease-ios), box-shadow 0.3s var(--ease-ios);
+      transition: border-color 0.28s var(--ease-ios), box-shadow 0.28s var(--ease-ios);
     }
 
     .search-input:focus {
@@ -1112,7 +1156,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      transition: transform 0.32s var(--ease-tactile), border-color 0.28s var(--ease-ios), background 0.28s var(--ease-ios);
+      transition: transform 0.32s var(--ease-spring), border-color 0.26s var(--ease-ios), background 0.26s var(--ease-ios);
+      animation: tabPanelIn 0.3s var(--ease-sheet) both;
       will-change: transform;
     }
 
@@ -1120,6 +1165,10 @@
       background: var(--surface-soft);
       border-color: #cbd5e1;
       transform: translate3d(2.5px, 0, 0);
+    }
+
+    .search-hit-btn:active {
+      transform: scale3d(0.985, 0.985, 1);
     }
 
     .fun-tabs-bar {
@@ -1148,7 +1197,7 @@
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.3s var(--ease-ios), color 0.3s var(--ease-ios), border-color 0.3s var(--ease-ios), transform 0.36s var(--ease-tactile), box-shadow 0.3s var(--ease-ios);
+      transition: background 0.28s var(--ease-ios), color 0.28s var(--ease-ios), border-color 0.28s var(--ease-ios), transform 0.34s var(--ease-spring), box-shadow 0.28s var(--ease-ios);
       will-change: transform;
     }
 
@@ -1158,7 +1207,7 @@
     }
 
     .fun-tab-btn:active {
-      transform: scale3d(0.95, 0.95, 1);
+      transform: scale3d(0.94, 0.94, 1);
     }
 
     .fun-tab-btn.active {
@@ -1174,7 +1223,7 @@
       border-radius: var(--radius);
       padding: 18px 20px;
       box-shadow: var(--shadow);
-      animation: tabPanelIn 0.38s var(--ease-sheet) both;
+      animation: tabPanelIn 0.36s var(--ease-sheet) both;
       will-change: transform, opacity;
     }
 
@@ -1219,7 +1268,7 @@
       border-radius: 10px;
       cursor: pointer;
       text-decoration: none;
-      transition: background 0.28s var(--ease-ios), border-color 0.28s var(--ease-ios), transform 0.34s var(--ease-tactile);
+      transition: background 0.26s var(--ease-ios), border-color 0.26s var(--ease-ios), transform 0.34s var(--ease-spring);
       will-change: transform;
     }
 
@@ -1230,7 +1279,7 @@
     }
 
     .fun-open-btn:active {
-      transform: scale3d(0.96, 0.96, 1);
+      transform: scale3d(0.95, 0.95, 1);
     }
 
     .quiz-options {
@@ -1251,7 +1300,7 @@
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.28s var(--ease-ios), border-color 0.28s var(--ease-ios), transform 0.32s var(--ease-tactile);
+      transition: background 0.26s var(--ease-ios), border-color 0.26s var(--ease-ios), transform 0.34s var(--ease-spring);
       will-change: transform;
     }
 
@@ -1261,19 +1310,21 @@
     }
 
     .quiz-opt-btn:active {
-      transform: scale3d(0.985, 0.985, 1);
+      transform: scale3d(0.982, 0.982, 1);
     }
 
     .quiz-opt-btn.correct {
       background: #dcfce7;
       border-color: #22c55e;
       color: #14532d;
+      animation: microPulse 0.38s var(--ease-spring) both;
     }
 
     .quiz-opt-btn.wrong {
       background: #fee2e2;
       border-color: #ef4444;
       color: #7f1d1d;
+      animation: microPulse 0.32s var(--ease-tactile) both;
     }
 
     .quiz-feedback {
@@ -1303,7 +1354,7 @@
       font-size: 13.5px;
       color: var(--text);
       resize: vertical;
-      transition: border-color 0.3s var(--ease-ios), box-shadow 0.3s var(--ease-ios);
+      transition: border-color 0.28s var(--ease-ios), box-shadow 0.28s var(--ease-ios);
     }
 
     .notes-textarea:focus {
@@ -1328,7 +1379,14 @@
       border-radius: 12px;
       background: var(--surface-soft);
       border: 1px solid var(--border);
-      animation: tabPanelIn 0.36s var(--ease-sheet) both;
+      transition: transform 0.32s var(--ease-sheet), opacity 0.26s var(--ease-ios);
+      animation: tabPanelIn 0.34s var(--ease-sheet) both;
+      will-change: transform, opacity;
+    }
+
+    .saved-note-item.removing {
+      opacity: 0;
+      transform: translate3d(18px, 0, 0) scale3d(0.97, 0.97, 1);
     }
 
     .saved-note-text {
@@ -1354,17 +1412,17 @@
       border-radius: 8px;
       cursor: pointer;
       flex-shrink: 0;
-      transition: background 0.26s var(--ease-ios), transform 0.28s var(--ease-tactile);
+      transition: background 0.24s var(--ease-ios), transform 0.28s var(--ease-spring);
     }
 
     .del-note-btn:active {
-      transform: scale3d(0.94, 0.94, 1);
+      transform: scale3d(0.92, 0.92, 1);
     }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.38);
+      background: rgba(15, 23, 42, 0.42);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -1373,9 +1431,9 @@
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      backdrop-filter: blur(0px) saturate(100%);
-      -webkit-backdrop-filter: blur(0px) saturate(100%);
-      transition: opacity 0.4s var(--ease-ios), backdrop-filter 0.44s var(--ease-ios), -webkit-backdrop-filter 0.44s var(--ease-ios), visibility 0s linear 0.44s;
+      backdrop-filter: blur(0px);
+      -webkit-backdrop-filter: blur(0px);
+      transition: opacity 0.36s var(--ease-ios), backdrop-filter 0.36s var(--ease-ios), -webkit-backdrop-filter 0.36s var(--ease-ios), visibility 0s linear 0.36s;
       will-change: opacity, backdrop-filter;
     }
 
@@ -1383,9 +1441,9 @@
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
-      backdrop-filter: blur(14px) saturate(150%);
-      -webkit-backdrop-filter: blur(14px) saturate(150%);
-      transition: opacity 0.4s var(--ease-ios), backdrop-filter 0.44s var(--ease-ios), -webkit-backdrop-filter 0.44s var(--ease-ios), visibility 0s;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: opacity 0.36s var(--ease-ios), backdrop-filter 0.36s var(--ease-ios), -webkit-backdrop-filter 0.36s var(--ease-ios), visibility 0s;
     }
 
     .modal-card {
@@ -1400,8 +1458,8 @@
       padding: 22px;
       box-shadow: 0 26px 64px rgba(15, 23, 42, 0.24);
       opacity: 0;
-      transform: translate3d(0, 26px, 0) scale3d(0.95, 0.95, 1);
-      transition: transform 0.48s var(--ease-sheet), opacity 0.36s var(--ease-ios);
+      transform: translate3d(0, 24px, 0) scale3d(0.955, 0.955, 1);
+      transition: transform 0.44s var(--ease-sheet), opacity 0.32s var(--ease-ios);
       will-change: transform, opacity;
     }
 
@@ -1491,6 +1549,7 @@
       background: var(--surface-soft);
       border-radius: 9px;
       padding: 5px 10px;
+      animation: tabPanelIn 0.3s var(--ease-sheet) both;
     }
 
     .meta-chip.aqi-good {
@@ -1540,6 +1599,17 @@
       height: 96px;
     }
 
+    .anim-temp-path {
+      animation: drawTempLine 0.72s var(--ease-sheet) forwards;
+    }
+
+    .anim-precip-bar {
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      animation: growPrecipBar 0.56s var(--ease-spring) both;
+      will-change: transform;
+    }
+
     .hourly-strip-box {
       margin-bottom: 14px;
       padding: 10px 12px;
@@ -1587,7 +1657,7 @@
       border: 1px solid var(--border);
       text-align: center;
       font-variant-numeric: tabular-nums;
-      transition: transform 0.3s var(--ease-tactile), border-color 0.26s var(--ease-ios);
+      transition: transform 0.3s var(--ease-spring), border-color 0.26s var(--ease-ios);
       will-change: transform;
     }
 
@@ -1663,7 +1733,7 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      transition: background 0.28s var(--ease-ios), border-color 0.28s var(--ease-ios), transform 0.32s var(--ease-tactile);
+      transition: background 0.26s var(--ease-ios), color 0.26s var(--ease-ios), border-color 0.26s var(--ease-ios), transform 0.34s var(--ease-spring);
       will-change: transform;
     }
 
@@ -1671,12 +1741,18 @@
       display: none;
     }
 
+    .modal-copy-btn.copied {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+
     .modal-copy-btn:hover {
       background: #e2e8f0;
     }
 
     .modal-copy-btn:active {
-      transform: scale3d(0.975, 0.975, 1);
+      transform: scale3d(0.97, 0.97, 1);
     }
 
     .modal-close-pill {
@@ -1692,7 +1768,7 @@
       letter-spacing: 0.06em;
       text-transform: uppercase;
       cursor: pointer;
-      transition: background 0.3s var(--ease-ios), border-color 0.3s var(--ease-ios), transform 0.34s var(--ease-tactile), box-shadow 0.3s var(--ease-ios);
+      transition: background 0.28s var(--ease-ios), border-color 0.28s var(--ease-ios), transform 0.34s var(--ease-spring), box-shadow 0.28s var(--ease-ios);
       will-change: transform;
     }
 
@@ -1704,7 +1780,7 @@
     }
 
     .modal-close-pill:active {
-      transform: scale3d(0.975, 0.975, 1);
+      transform: scale3d(0.97, 0.97, 1);
     }
 
     footer {
@@ -2421,6 +2497,13 @@
       }
     };
 
+    function triggerPulseOnEl(el) {
+      if (!el) return;
+      el.classList.remove("micro-pulse");
+      void el.offsetWidth;
+      el.classList.add("micro-pulse");
+    }
+
     function savePrefs() {
       try {
         localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({
@@ -2474,6 +2557,7 @@
       COMPACT_MODE = !COMPACT_MODE;
       savePrefs();
       syncCompactButtonUI();
+      triggerPulseOnEl(document.getElementById("btnCompactToggle"));
       renderDays();
     }
 
@@ -2517,7 +2601,12 @@
         if (!btn) return;
         const old = btn.textContent;
         btn.textContent = "Kopirano ✓";
-        setTimeout(() => { btn.textContent = old; }, 1600);
+        btn.classList.add("copied");
+        triggerPulseOnEl(btn);
+        setTimeout(() => {
+          btn.textContent = old;
+          btn.classList.remove("copied");
+        }, 1600);
       };
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -2894,7 +2983,12 @@
       const statusEl = document.getElementById("liveStatusText");
       const btnLive = document.getElementById("btnLiveMode");
       const btnLocal = document.getElementById("btnLocalMode");
-      if (statusEl) statusEl.textContent = text;
+      if (statusEl) {
+        statusEl.textContent = text;
+        statusEl.classList.remove("status-pulse");
+        void statusEl.offsetWidth;
+        statusEl.classList.add("status-pulse");
+      }
       if (btnLive) btnLive.classList.toggle("active", Boolean(isLive));
       if (btnLocal) btnLocal.classList.toggle("active", !isLive);
     }
@@ -3409,7 +3503,7 @@ Zanimljivost: ${zanimljivost}`;
 
       tSvg.innerHTML = `
         ${gridLines}
-        <path d="${linePath}" fill="none" stroke="#e11d48" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path id="tempLinePath" class="anim-temp-path" d="${linePath}" fill="none" stroke="#e11d48" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
         <circle cx="${tX(firstIdx).toFixed(1)}" cy="${tY(temps[firstIdx]).toFixed(1)}" r="2.8" fill="#e11d48"/>
         <circle cx="${tX(midIdx).toFixed(1)}" cy="${tY(temps[midIdx]).toFixed(1)}" r="2.8" fill="#e11d48"/>
         <circle cx="${tX(lastIdx).toFixed(1)}" cy="${tY(temps[lastIdx]).toFixed(1)}" r="2.8" fill="#e11d48"/>
@@ -3417,6 +3511,13 @@ Zanimljivost: ${zanimljivost}`;
         <text x="${tX(midIdx).toFixed(1)}" y="${tH - 3}" font-size="9" fill="#64748b" text-anchor="middle">${slots[midIdx].time}</text>
         <text x="${tX(lastIdx).toFixed(1)}" y="${tH - 3}" font-size="9" fill="#64748b" text-anchor="end">${slots[lastIdx].time}</text>
       `;
+
+      const tempPathEl = tSvg.querySelector("#tempLinePath");
+      if (tempPathEl && typeof tempPathEl.getTotalLength === "function") {
+        const len = Math.ceil(tempPathEl.getTotalLength());
+        tempPathEl.style.strokeDasharray = String(len);
+        tempPathEl.style.strokeDashoffset = String(len);
+      }
 
       if (tSub) {
         tSub.textContent = `min ${formatTemp(rawMin)} • max ${formatTemp(rawMax)} (osa 5°)`;
@@ -3431,13 +3532,16 @@ Zanimljivost: ${zanimljivost}`;
       const pMax = Math.max(2.5, ...precs);
       const barW = Math.max(4, Math.min(12, (plotW / slots.length) * 0.52));
 
+      let barOrder = 0;
       const barsHtml = precs.map((mm, idx) => {
         if (mm <= 0.05) return "";
         const hBar = Math.max(3, (mm / pMax) * pPlotH);
         const yBar = pTop + pPlotH - hBar;
         const lvl = getRainIntensityLabelSr(mm);
         const fill = lvl === "jako" ? "#1d4ed8" : (lvl === "umereno" ? "#3b82f6" : "#93c5fd");
-        return `<rect x="${(tX(idx) - barW / 2).toFixed(1)}" y="${yBar.toFixed(1)}" width="${barW.toFixed(1)}" height="${hBar.toFixed(1)}" rx="2" fill="${fill}"/>`;
+        const delayMs = Math.min(barOrder * 28, 220);
+        barOrder++;
+        return `<rect class="anim-precip-bar" style="animation-delay:${delayMs}ms" x="${(tX(idx) - barW / 2).toFixed(1)}" y="${yBar.toFixed(1)}" width="${barW.toFixed(1)}" height="${hBar.toFixed(1)}" rx="2" fill="${fill}"/>`;
       }).join("");
 
       const totalMm = precs.reduce((a, b) => a + b, 0);
@@ -3541,35 +3645,8 @@ Zanimljivost: ${zanimljivost}`;
       TRENUTNI_FILTER = filterName;
       savePrefs();
       syncFilterButtonsUI();
+      triggerPulseOnEl(btnEl);
       renderDays();
-    }
-
-    function getCardMiniMeta(opisText, item) {
-      const mmMatch = opisText.match(/Padavine:\s*([0-9]+(?:[.,][0-9]+)?\s*mm)/i);
-      const probMatch = opisText.match(/\((\d+)%\s*verovatnoća/i);
-      const probVal = (item && item.precipProb !== undefined && item.precipProb !== null && !isNaN(Number(item.precipProb)))
-        ? Number(item.precipProb)
-        : (probMatch ? Number(probMatch[1]) : null);
-      const snowCm = (item && item.snowGroundCm !== undefined && item.snowGroundCm !== null && !isNaN(Number(item.snowGroundCm)))
-        ? Number(item.snowGroundCm)
-        : 0;
-      const windMatch = opisText.match(/Vetar:\s*([^\n(]+)/i);
-      const parts = [];
-
-      if (mmMatch && probVal !== null) {
-        parts.push(`💧 ${mmMatch[1]} (${probVal}%)`);
-      } else if (probVal !== null) {
-        parts.push(`💧 ${probVal}%`);
-      } else if (mmMatch) {
-        parts.push(`💧 ${mmMatch[1]}`);
-      }
-
-      if (snowCm > 0) {
-        parts.push(`❄️ Sneg na tlu ${snowCm.toFixed(1)} cm`);
-      }
-      if (item && item.feelsMin) parts.push("🥶 Osećaj " + item.feelsMin);
-      if (windMatch) parts.push("💨 " + windMatch[1].trim());
-      return parts.join(" • ");
     }
 
     function extractMetaChips(opisText, item) {
@@ -3634,12 +3711,10 @@ Zanimljivost: ${zanimljivost}`;
           const bangHtml = item.hasRhmzAlert
             ? `<span class="rhmz-bang-badge" title="Aktivno RHMZ upozorenje">!</span>`
             : "";
-          const miniMeta = getCardMiniMeta(item.opis, item);
-          const miniHtml = miniMeta ? `<div class="day-mini-meta">${miniMeta}</div>` : "";
           const outfitHtml = `<div class="day-outfit-note">${escapeHtml(getOutfitRecommendation(item))}</div>`;
           const maxEmoji = getTempEmoji(item.max);
           return `
-            <button class="day-card ${COMPACT_MODE ? "compact" : ""}" style="animation-delay:${Math.min(idx * 32, 220)}ms" id="card-${item.uid}" type="button" onclick="openDay('${item.uid}')">
+            <button class="day-card ${COMPACT_MODE ? "compact" : ""}" style="animation-delay:${Math.min(idx * 30, 180)}ms" id="card-${item.uid}" type="button" onclick="openDay('${item.uid}')">
               <div class="day-badge">
                 <span class="short">${item.skraceno}</span>
                 <span class="d-num">${item.datumKratko}</span>
@@ -3652,7 +3727,6 @@ Zanimljivost: ${zanimljivost}`;
                   ${relHtml}
                 </div>
                 <p class="wx-label">${ik.naziv}</p>
-                ${miniHtml}
                 ${outfitHtml}
               </div>
               <div class="temp-box">
@@ -3813,7 +3887,7 @@ Zanimljivost: ${zanimljivost}`;
       hits.forEach(h => SEARCH_INDEX.push(h));
 
       listEl.innerHTML = hits.map((h, i) => `
-        <button class="search-hit-btn" type="button" onclick="SEARCH_INDEX[${i}].onOpen()">
+        <button class="search-hit-btn" style="animation-delay:${i * 25}ms" type="button" onclick="SEARCH_INDEX[${i}].onOpen()">
           <div>
             <div style="font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase">${escapeHtml(h.tag)}</div>
             <div style="font-size:14.5px;font-weight:700">${escapeHtml(h.title)}</div>
@@ -3834,7 +3908,7 @@ Zanimljivost: ${zanimljivost}`;
     function renderNotes() {
       const container = document.getElementById("notesContainer");
       container.innerHTML = PORTALI_I_DUGOROCNO.map((note, idx) => `
-        <button class="note-card" style="animation-delay:${Math.min(idx * 32, 180)}ms" type="button" onclick="openNote('${note.id}')">
+        <button class="note-card" style="animation-delay:${Math.min(idx * 30, 180)}ms" type="button" onclick="openNote('${note.id}')">
           <div class="note-main">
             <div class="note-top">
               <span class="source-pill">${note.izvor}</span>
@@ -3954,9 +4028,18 @@ Zanimljivost: ${zanimljivost}`;
     }
 
     function deleteUserNote(noteId) {
-      const list = getSavedUserNotes().filter(n => n.id !== noteId);
-      setSavedUserNotes(list);
-      renderTopicSection("archive");
+      const rowEl = document.getElementById("note-row-" + noteId);
+      const commitDelete = () => {
+        const list = getSavedUserNotes().filter(n => n.id !== noteId);
+        setSavedUserNotes(list);
+        renderTopicSection("archive");
+      };
+      if (rowEl && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        rowEl.classList.add("removing");
+        setTimeout(commitDelete, 220);
+      } else {
+        commitDelete();
+      }
     }
 
     function renderTopicSection(sectionKey) {
@@ -3990,7 +4073,7 @@ Zanimljivost: ${zanimljivost}`;
         const saved = getSavedUserNotes();
         const listHtml = saved.length
           ? `<div class="saved-notes-list">${saved.map(n => `
-              <div class="saved-note-item">
+              <div class="saved-note-item" id="note-row-${n.id}">
                 <div>
                   <p class="saved-note-text">${escapeHtml(n.text)}</p>
                   <div class="saved-note-meta">${escapeHtml(n.date)}</div>
@@ -4119,7 +4202,7 @@ Zanimljivost: ${zanimljivost}`;
     function renderGuides() {
       const container = document.getElementById("guidesContainer");
       container.innerHTML = METEO_VODIC.map((guide, idx) => `
-        <button class="note-card" style="animation-delay:${Math.min(idx * 32, 180)}ms" type="button" onclick="openGuide('${guide.id}')">
+        <button class="note-card" style="animation-delay:${Math.min(idx * 30, 180)}ms" type="button" onclick="openGuide('${guide.id}')">
           <div class="note-main">
             <div class="note-top">
               <span class="source-pill">${guide.izvor}</span>
@@ -4163,6 +4246,7 @@ Zanimljivost: ${zanimljivost}`;
       const copyBtn = document.getElementById("btnCopyDayReport");
       if (copyBtn) {
         copyBtn.textContent = "Kopiraj dnevni izveštaj";
+        copyBtn.classList.remove("copied");
         copyBtn.classList.remove("hidden");
       }
 
@@ -4170,7 +4254,7 @@ Zanimljivost: ${zanimljivost}`;
       if (item.hasRhmzAlert) chips.unshift({ text: "! RHMZ upozorenje", cls: "aqi-bad" });
       const chipsEl = document.getElementById("modalChips");
       if (chips.length > 0) {
-        chipsEl.innerHTML = chips.map(c => `<span class="meta-chip ${c.cls}">${c.text}</span>`).join("");
+        chipsEl.innerHTML = chips.map((c, idx) => `<span class="meta-chip ${c.cls}" style="animation-delay:${Math.min(idx * 24, 140)}ms">${c.text}</span>`).join("");
         chipsEl.classList.remove("hidden");
       } else {
         chipsEl.innerHTML = "";
@@ -4302,3 +4386,4 @@ Zanimljivost: ${zanimljivost}`;
   </script>
 </body>
 </html>
+
