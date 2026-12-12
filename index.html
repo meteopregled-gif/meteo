@@ -1621,12 +1621,94 @@
   </footer>
 
   <script>
+    const DANI_PUNO = ["Nedelja", "Ponedeljak", "Utorak", "Sreda", "Četvrtak", "Petak", "Subota"];
+    const DANI_KRATKO = ["Ned", "Pon", "Uto", "Sre", "Čet", "Pet", "Sub"];
+    const PREFS_STORAGE_KEY = "meteopregled_prefs_v1";
+    const NOTES_STORAGE_KEY = "meteopregled_user_notes_v1";
+
     const ACTIVE_LOCATION = {
       name: "",
       lat: 43.8481,
       lon: 20.3773,
       tz: "Europe/Belgrade"
     };
+
+    let USE_LIVE_MODE = true;
+    let LIVE_FORECAST_ITEMS = [];
+    let LIVE_HOURLY_BY_DAY = {};
+    let TRENUTNI_FILTER = "svi";
+    let TRENUTNI_VIEW = "prognoza";
+    let AKTIVNI_RHMZ_TAB = "rhmz-meteo";
+    let AKTIVNI_FUN_TAB = "fun-virga";
+    let QUIZ_INDEX = 0;
+    let QUIZ_SELECTED = null;
+    let QUIZ_SCORE = 0;
+
+    const SVG_SUN = `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="#f59e0b"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/></svg>`;
+    const SVG_CLOUD = `<svg viewBox="0 0 24 24" fill="none"><path d="M7 18h10a4 4 0 0 0 .6-7.96A5.5 5.5 0 0 0 7.1 8.8 3.5 3.5 0 0 0 7 18Z" fill="#94a3b8"/></svg>`;
+    const SVG_FOG = `<svg viewBox="0 0 24 24" fill="none"><path d="M7 13h10a3.5 3.5 0 0 0 .5-6.96A5 5 0 0 0 7.8 5.2 3 3 0 0 0 7 13Z" fill="#cbd5e1"/><path d="M4 16.5h16M6 19.5h12" stroke="#64748b" stroke-width="2" stroke-linecap="round"/></svg>`;
+    const SVG_RAIN = `<svg viewBox="0 0 24 24" fill="none"><path d="M7 15h10a3.5 3.5 0 0 0 .5-6.96A5 5 0 0 0 7.8 7.2 3 3 0 0 0 7 15Z" fill="#64748b"/><path d="M8.5 17.5l-1 2.5M12 17.5l-1 2.5M15.5 17.5l-1 2.5" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/></svg>`;
+    const SVG_SNOW = `<svg viewBox="0 0 24 24" fill="none"><path d="M7 15h10a3.5 3.5 0 0 0 .5-6.96A5 5 0 0 0 7.8 7.2 3 3 0 0 0 7 15Z" fill="#94a3b8"/><circle cx="8.5" cy="18.5" r="1.4" fill="#38bdf8"/><circle cx="12" cy="20" r="1.4" fill="#38bdf8"/><circle cx="15.5" cy="18.5" r="1.4" fill="#38bdf8"/></svg>`;
+    const SVG_ICE = `<svg viewBox="0 0 24 24" fill="none"><path d="M7 15h10a3.5 3.5 0 0 0 .5-6.96A5 5 0 0 0 7.8 7.2 3 3 0 0 0 7 15Z" fill="#64748b"/><path d="M9 17.5l-1 2.5M13 17.5l-1 2.5" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="19" r="1.4" fill="#38bdf8"/></svg>`;
+    const SVG_THUNDER = `<svg viewBox="0 0 24 24" fill="none"><path d="M7 14h10a3.5 3.5 0 0 0 .5-6.96A5 5 0 0 0 7.8 6.2 3 3 0 0 0 7 14Z" fill="#475569"/><path d="M12.5 14.5l-2 3.5h2.5l-1.5 3.5 4.5-4.5h-2.5l1.5-2.5Z" fill="#f59e0b"/></svg>`;
+
+    const IKONICE = {
+      sunce: { naziv: "Vedro i sunčano", svg: SVG_SUN },
+      oblacno: { naziv: "Oblačno", svg: SVG_CLOUD },
+      magla: { naziv: "Magla", svg: SVG_FOG },
+      "kisa-slaba": { naziv: "Slaba kiša", svg: SVG_RAIN },
+      "kisa-umerena": { naziv: "Kiša", svg: SVG_RAIN },
+      "kisa-jaka": { naziv: "Jaka kiša", svg: SVG_RAIN },
+      "sneg-slab": { naziv: "Slab sneg", svg: SVG_SNOW },
+      "sneg-umeren": { naziv: "Umeren sneg", svg: SVG_SNOW },
+      "sneg-jak": { naziv: "Jak sneg", svg: SVG_SNOW },
+      "ledena-slaba": { naziv: "Slaba ledena kiša", svg: SVG_ICE },
+      "ledena-umerena": { naziv: "Ledena kiša", svg: SVG_ICE },
+      "ledena-jaka": { naziv: "Jaka ledena kiša", svg: SVG_ICE },
+      "grmljavina-samo": { naziv: "Grmljavina", svg: SVG_THUNDER },
+      "grmljavina-slaba": { naziv: "Grmljavina i slaba kiša", svg: SVG_THUNDER },
+      "grmljavina-umerena": { naziv: "Grmljavina i kiša", svg: SVG_THUNDER },
+      "grmljavina-jaka": { naziv: "Grmljavina i jaka kiša", svg: SVG_THUNDER }
+    };
+
+    const PROGNOZA = [
+      {
+        id: "day-1",
+        isoDatum: "2026-12-12",
+        icon: "oblacno",
+        min: "-1°",
+        max: "+4°",
+        feelsMin: "-3°",
+        precipProb: 20,
+        snowGroundCm: 0,
+        aqi: 38,
+        opis: "Oblačno uz povremene sunčane intervale i slab severozapadni vetar. Padavine: 0.0 mm (20% verovatnoća). Vetar: slab do 3.0 m/s. Početak i kraj dana: 07:09–16:17, UV indeks 1."
+      },
+      {
+        id: "day-2",
+        isoDatum: "2026-12-13",
+        icon: "sneg-slab",
+        min: "-2°",
+        max: "+2°",
+        feelsMin: "-5°",
+        precipProb: 65,
+        snowGroundCm: 1.5,
+        aqi: 32,
+        opis: "Povremeni slab sneg ili susnežica uz zadržavanje tanjeg snežnog pokrivača na tlu. Padavine: 2.2 mm (65% verovatnoća). Vetar: umeren severni 4.2 m/s. Početak i kraj dana: 07:10–16:17, UV indeks 1."
+      },
+      {
+        id: "day-3",
+        isoDatum: "2026-12-14",
+        icon: "oblacno",
+        min: "-4°",
+        max: "+3°",
+        feelsMin: "-7°",
+        precipProb: 15,
+        snowGroundCm: 1.0,
+        aqi: 41,
+        opis: "Jutarnji mraz i mestimična magla, tokom dana suvo i umereno oblačno. Padavine: 0.0 mm (15% verovatnoća). Vetar: slab promenljiv 2.1 m/s. Početak i kraj dana: 07:11–16:18, UV indeks 2."
+      }
+    ];
 
     const SVETSKE_ZANIMLJIVOSTI = [
       "Svet (decembar 2026): Ekstremno jak El Niño u ekvatorijalnom Pacifiku podiže temperature okeana i menja raspored padavina i oluja širom planete.",
@@ -1646,9 +1728,7 @@
         naslov: "Meteorološka upozorenja RHMZ Srbije",
         aktivan: false,
         datumiUpozorenja: [],
-        tekst: `Prema zvaničnom pregledu RHMZ Srbije: trenutno nema aktuelnog meteorološkog upozorenja.
-
-Za praćenje eventualnih promena u realnom vremenu koristi zvaničnu stranicu RHMZ upozorenja ili Meteoalarm Srbija.`,
+        tekst: "Prema zvaničnom pregledu RHMZ Srbije: trenutno nema aktuelnog meteorološkog upozorenja.\n\nZa praćenje eventualnih promena u realnom vremenu koristi zvaničnu stranicu RHMZ upozorenja ili Meteoalarm Srbija.",
         linkLabel: "Otvori RHMZ upozorenja ↗",
         linkUrl: "https://www.hidmet.gov.rs/ciril/upozorenja/index.php"
       },
@@ -1659,9 +1739,7 @@ Za praćenje eventualnih promena u realnom vremenu koristi zvaničnu stranicu RH
         naslov: "Hitna meteorološka upozorenja RHMZ Srbije",
         aktivan: false,
         datumiUpozorenja: [],
-        tekst: `Prema zvaničnoj evidenciji RHMZ Srbije: trenutno nema hitnog upozorenja.
-
-Hitna upozorenja se objavljuju kada se očekuju nagli i opasni vremenski procesi kratkog trajanja.`,
+        tekst: "Prema zvaničnoj evidenciji RHMZ Srbije: trenutno nema hitnog upozorenja.\n\nHitna upozorenja se objavljuju kada se očekuju nagli i opasni vremenski procesi kratkog trajanja.",
         linkLabel: "Otvori hitna upozorenja ↗",
         linkUrl: "https://www.hidmet.gov.rs/ciril/upozorenja/index1.php"
       },
@@ -1672,9 +1750,7 @@ Hitna upozorenja se objavljuju kada se očekuju nagli i opasni vremenski procesi
         naslov: "Hidrološka i agrometeorološka napomena",
         aktivan: false,
         datumiUpozorenja: [],
-        tekst: `Prema zvaničnoj evidenciji RHMZ Srbije: trenutno nema aktuelnog agrometeorološkog upozorenja, dok se hidrološka upozorenja prate po pojedinim rečnim deonicama.
-
-Proveri detalje direktno na zvaničnim RHMZ stranicama.`,
+        tekst: "Prema zvaničnoj evidenciji RHMZ Srbije: trenutno nema aktuelnog agrometeorološkog upozorenja, dok se hidrološka upozorenja prate po pojedinim rečnim deonicama.\n\nProveri detalje direktno na zvaničnim RHMZ stranicama.",
         linkLabel: "Otvori agro / upozorenja ↗",
         linkUrl: "https://www.hidmet.gov.rs/latin/upozorenja/index.php"
       },
@@ -1685,13 +1761,245 @@ Proveri detalje direktno na zvaničnim RHMZ stranicama.`,
         naslov: "Nivoi opasnosti na Meteoalarmu",
         aktivan: false,
         datumiUpozorenja: [],
-        tekst: `Meteoalarm prikazuje stepen potencijalne opasnosti po regionima Srbije (zeleno — bez posebne pripravnosti, žuto — vreme može biti potencijalno opasno, narandžasto — opasno, crveno — veoma opasno).
-
-Klikni ispod za zvanični prikaz po datumima i regionima.`,
+        tekst: "Meteoalarm prikazuje stepen potencijalne opasnosti po regionima Srbije (zeleno — bez posebne pripravnosti, žuto — vreme može biti potencijalno opasno, narandžasto — opasno, crveno — veoma opasno).\n\nKlikni ispod za zvanični prikaz po datumima i regionima.",
         linkLabel: "Otvori Meteoalarm Srbija ↗",
         linkUrl: "https://www.meteoalarm.rs/ciril/meteo_alarm.php"
       }
     ];
+
+    const ZANIMLJIVOSTI = [
+      {
+        id: "fun-virga",
+        tabNaziv: "Virga",
+        kategorija: "Oblaci i padavine",
+        naslov: "Virga — padavine koje ispare pre tla",
+        tekst: "Virga su pruge kiše ili snega koje padaju iz donje baze oblaka, ali potpuno ispare ili sublimiraju u suvom i toplijem sloju vazduha pre nego što stignu do zemlje."
+      },
+      {
+        id: "fun-inverzija",
+        tabNaziv: "Inverzija",
+        kategorija: "Mikroklima",
+        naslov: "Temperaturna inverzija u kotlinama",
+        tekst: "U mirnim i vedrim zimskim noćima hladniji, gušći vazduh spušta se u kotline i doline dok iznad njega ostaje topliji sloj, što pogoduje magli i zadržavanju zagađujućih čestica."
+      },
+      {
+        id: "fun-kosava",
+        tabNaziv: "Košava",
+        kategorija: "Vetrovi Srbije",
+        naslov: "Košava — jugoistočni vetar u Podunavlju i Pomoravlju",
+        tekst: "Košava je jak, često mahovit jugoistočni i istočni vetar uslovljen razlikom pritiska između Karpatskog basena i nižih predela, najizraženiji u južnom Banatu, Podunavlju i delu Pomoravlja."
+      },
+      {
+        id: "fun-ledena-kisa",
+        tabNaziv: "Ledena kiša",
+        kategorija: "Zimske pojave",
+        naslov: "Kako nastaje ledena kiša",
+        tekst: "Nastaje kada pahulje prođu kroz topliji sloj vazduha iznad nule i otope se u kapi kiše, a zatim padnu u tanak sloj vazduha i podloge ispod 0°C gde se lede u kontaktu sa površinom."
+      }
+    ];
+
+    const PORTALI_I_DUGOROCNO = [
+      {
+        id: "portal-rhmz",
+        izvor: "RHMZ Srbije",
+        datum: "Zvanični servis",
+        naslov: "Republički hidrometeorološki zavod — osmotreni podaci i najave",
+        tekst: "Za zvanične podatke sa automatskih i glavnih stanica, radarsku sliku, hidrološke izveštaje i upozorenja u Srbiji koristi zvanični portal RHMZ (hidmet.gov.rs)."
+      },
+      {
+        id: "portal-openmeteo",
+        izvor: "Open-Meteo",
+        datum: "Numerički modeli",
+        naslov: "Dnevni i satni model prognoze i kvalitet vazduha",
+        tekst: "Aplikacija koristi Open-Meteo servise za 7-dnevne dnevne i satne nizove temperature, padavina, vetra, UV indeksa i evropskog indeksa kvaliteta vazduha (AQI)."
+      }
+    ];
+
+    const METEO_KVIZ = [
+      {
+        question: "Šta je virga?",
+        options: [
+          "Padavine koje ispare pre nego što dotaknu tlo",
+          "Vrsta zimskog olujnog vetra na Jadranu",
+          "Merni instrument za pritisak vazduha"
+        ],
+        correct: 0,
+        explain: "Virga su padavine (kiša ili sneg) koje ispare ili sublimiraju u suvom vazduhu ispod oblaka pre dolaska do površine."
+      },
+      {
+        question: "Zašto se u kotlinama zimi često zadržava magla?",
+        options: [
+          "Zbog temperaturne inverzije i slabog mešanja vazduha",
+          "Zbog visokog UV indeksa u popodnevnim satima",
+          "Zbog stalnog jakog severnog vetra"
+        ],
+        correct: 0,
+        explain: "Hladniji vazduh je gušći i sleže se u niže predele, dok topliji sloj iznad njega deluje kao poklopac."
+      },
+      {
+        question: "Kada nastaje ledena kiša?",
+        options: [
+          "Kada tečne kapi kiše padnu na podlogu ili sloj vazduha ispod 0°C i zalede se",
+          "Kada sneg pada na +10°C",
+          "Samo tokom letnjih pljuskova"
+        ],
+        correct: 0,
+        explain: "Ledena kiša stvara klizav sloj leda na putevima, granama i žicama kada padne na površine ispod tačke mržnjenja."
+      }
+    ];
+
+    const METEO_VODIC = [
+      {
+        id: "vodic-sneg",
+        izvor: "Vodič",
+        datum: "Akumulacija",
+        naslov: "Kako se računa procena snega na tlu (cm)",
+        tekst: "Aplikacija čita podatke modela za sneg i padavine, usklađuje fazu sa temperaturom tog sata i procenjuje zadržavanje snega na tlu. Pri temperaturama oko 0°C do +1°C sneg je vlažniji i delimično se topi, dok iznad +2°C ne dolazi do akumulacije na tlu."
+      },
+      {
+        id: "vodic-emoji",
+        izvor: "Vodič",
+        datum: "Prikaz",
+        naslov: "Pragovi emojija po temperaturi",
+        tekst: "Ispod -10°: 🥶 | -10° do -1°: ❄️ | 0° do +4°: 🧥 | +5° do +14°: 🌤️ | +15° do +22°: 🙂 | +23° do +29°: ☀️ | ≥ +30°: 🔥. Na kartici i u modalu prati dnevni maksimum, a u satnom pregledu temperaturu svakog sata."
+      }
+    ];
+
+    const TAB_SECTIONS = {
+      records: {
+        viewName: "rekordi",
+        barId: "recordsTabsBar",
+        panelId: "recordsPanel",
+        activeId: "rek-temp",
+        items: [
+          {
+            id: "rek-temp",
+            tabNaziv: "Temperature",
+            kategorija: "Ekstremi Srbije",
+            naslov: "Temperaturni kontrasti u Srbiji",
+            tekst: "Klima u Srbiji kombinuje umereno-kontinentalni uticaj na severu i u dolinama sa planinskom klimom na višim nadmorskim visinama, uz izražene razlike između leta i zime."
+          },
+          {
+            id: "rek-vetar",
+            tabNaziv: "Vetar i padavine",
+            kategorija: "Ekstremi Srbije",
+            naslov: "Udari vetra i lokalni pljuskovi",
+            tekst: "Najjači udari vetra javljaju se u košavskom području i na planinama, dok najintenzivnije padavine mogu biti i lokalne i vezane za prodore frontova i ciklona."
+          }
+        ]
+      },
+      clouds: {
+        viewName: "oblaci",
+        barId: "cloudsTabsBar",
+        panelId: "cloudsPanel",
+        activeId: "obl-sneg",
+        items: [
+          {
+            id: "obl-sneg",
+            tabNaziv: "Sneg i susnežica",
+            kategorija: "Oblaci i padavine",
+            naslov: "Sneg, susnežica i prelazne temperature",
+            tekst: "Oko 0°C do +1.5°C često dolazi do mešanja kiše, susnežice i mokrog snega. Što je temperatura niža i vazduh suvlji, pahulje su suvlje i lakše se zadržavaju na tlu."
+          },
+          {
+            id: "obl-kisa",
+            tabNaziv: "Kiša i pljuskovi",
+            kategorija: "Oblaci i padavine",
+            naslov: "Ravnomerna kiša i konvektivni pljuskovi",
+            tekst: "Nimbostratus donosi dugotrajnije, ravnomernije padavine, dok kumulonimbus donosi kratkotrajne, jače pljuskove i ponekad grmljavinu."
+          }
+        ]
+      },
+      bio: {
+        viewName: "saveti",
+        barId: "bioTabsBar",
+        panelId: "bioPanel",
+        activeId: "bio-nedelja-pregled",
+        items: [
+          {
+            id: "bio-nedelja-pregled",
+            tabNaziv: "7-dnevni pregled",
+            kategorija: "Biometeorologija",
+            naslov: "Sažetak uslova za tekući 7-dnevni niz",
+            tekst: "Pregled ključnih dnevnih uslova iz aktivnog 7-dnevnog niza (mraz, padavine, sneg na tlu i kvalitet vazduha):"
+          },
+          {
+            id: "bio-hladnoca",
+            tabNaziv: "Hladnoća i vetar",
+            kategorija: "Saveti",
+            naslov: "Oblačenje po osećaju hladnoće",
+            tekst: "Kada duva vetar, subjektivni osećaj hladnoće može biti osetno niži od izmerene temperature vazduha. Slojevita garderoba i zaštita od vetra i vlage čine najveću razliku."
+          }
+        ]
+      },
+      glossary: {
+        viewName: "recnik",
+        barId: "glossaryTabsBar",
+        panelId: "glossaryPanel",
+        activeId: "rec-aqi",
+        items: [
+          {
+            id: "rec-aqi",
+            tabNaziv: "AQI",
+            kategorija: "Rečnik",
+            naslov: "Evropski indeks kvaliteta vazduha (AQI)",
+            tekst: "Pokazatelj kvaliteta vazduha zasnovan na koncentraciji zagađujućih materija (poput PM2.5, PM10, NO2 i O3). Niže vrednosti znače čistiji vazduh."
+          },
+          {
+            id: "rec-uv",
+            tabNaziv: "UV indeks",
+            kategorija: "Rečnik",
+            naslov: "UV indeks",
+            tekst: "Međunarodna skala jačine ultraljubičastog zračenja koje dopire do površine; zimi je uglavnom nizak, ali sneg i vedro nebo mogu povećati refleksiju."
+          }
+        ]
+      },
+      archive: {
+        viewName: "beleske",
+        barId: "archiveTabsBar",
+        panelId: "archivePanel",
+        activeId: "arhiva-licne-beleske",
+        items: [
+          {
+            id: "arhiva-licne-beleske",
+            tabNaziv: "Moje beleške",
+            kategorija: "Arhiva i beleške",
+            naslov: "Lične beleške i zapažanja",
+            tekst: "Sačuvaj sopstvena zapažanja o vremenu, snegu ili temperaturama — čuvaju se lokalno u pregledaču."
+          },
+          {
+            id: "arhiva-sistem",
+            tabNaziv: "Automatski ciklus",
+            kategorija: "Arhiva i beleške",
+            naslov: "Automatski 7-dnevni ciklus",
+            tekst: "Lista se automatski oslanja na trenutni datum uređaja i osvežava podatke iz Open-Meteo servisa uz rezervni lokalni niz ako mreža nije dostupna."
+          }
+        ]
+      }
+    };
+
+    function savePrefs() {
+      try {
+        localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({
+          filter: TRENUTNI_FILTER,
+          view: TRENUTNI_VIEW
+        }));
+      } catch (e) {}
+    }
+
+    function loadSavedPrefs() {
+      try {
+        const raw = localStorage.getItem(PREFS_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.filter === "string") {
+          TRENUTNI_FILTER = parsed.filter;
+        }
+        if (parsed && typeof parsed.view === "string" && document.getElementById("view-" + parsed.view)) {
+          TRENUTNI_VIEW = parsed.view;
+        }
+      } catch (e) {}
+    }
 
     function getRhmzAlertsForDate(isoDate) {
       return RHMZ_UPOZORENJA.filter(item => {
@@ -2060,7 +2368,8 @@ Klikni ispod za zvanični prikaz po datumima i regionima.`,
           const snowGroundCm = computeDailySnowAccumulationCm(dayHours, { snowOnGroundCm: modelDailySnow });
 
           const aqiStats = getDailyAqiStats(isoDate);
-          const aqiNum = aqiStats ? aqiStats.avgAqi : 42;
+          const fallbackMatch = PROGNOZA.find(p => p.isoDatum === isoDate);
+          const aqiNum = aqiStats ? aqiStats.avgAqi : (fallbackMatch && fallbackMatch.aqi ? fallbackMatch.aqi : 42);
           const aqiInfo = describeAqiValue(aqiNum);
           const pmSuffix = aqiStats && aqiStats.avgPm25 ? `, PM2.5 oko ${aqiStats.avgPm25} µg/m³` : "";
 
@@ -2269,7 +2578,7 @@ Zanimljivost: ${zanimljivost}`;
     function getAktivniDani() {
       const izvorNiz = (USE_LIVE_MODE && Array.isArray(LIVE_FORECAST_ITEMS) && LIVE_FORECAST_ITEMS.length > 0)
         ? LIVE_FORECAST_ITEMS
-        : [];
+        : PROGNOZA;
 
       const targetCount = 7;
       const now = new Date();
@@ -2324,6 +2633,34 @@ Zanimljivost: ${zanimljivost}`;
             icon: resolved.icon
           };
         });
+      } else {
+        const minN = parseTempNum(item.min) ?? 0;
+        const maxN = parseTempNum(item.max) ?? 5;
+        const mmMatch = (item.opis || "").match(/Padavine:\s*([0-9]+(?:[.,][0-9]+)?)\s*mm/i);
+        const totalMm = mmMatch ? Number(mmMatch[1].replace(",", ".")) : 0;
+        const isWetDay = isWetIcon(item.icon) || totalMm > 0;
+        const perHourPrecip = isWetDay ? Number((totalMm / 6).toFixed(1)) : 0;
+
+        for (let h = 0; h < 24; h++) {
+          const phase = Math.sin(((h - 7) / 24) * Math.PI * 2);
+          const norm = (phase + 1) / 2;
+          const temp = Math.round(minN + (maxN - minN) * norm);
+          const feels = calcFeelsLikeC(temp, 2.2);
+          const hPrecip = (isWetDay && h >= 6 && h <= 11) ? perHourPrecip : 0;
+          const res = resolveHourPhaseAndIcon(isWetDay ? 71 : 3, hPrecip, temp);
+          rawSlots.push({
+            hour: h,
+            time: `${String(h).padStart(2, "0")}:00`,
+            temp,
+            feels,
+            precip: hPrecip,
+            pop: dayProb,
+            modelSnowfall: null,
+            code: isWetDay ? 71 : 3,
+            phase: res.phase,
+            icon: res.icon
+          });
+        }
       }
 
       rawSlots.sort((a, b) => a.hour - b.hour);
@@ -3088,4 +3425,3 @@ Zanimljivost: ${zanimljivost}`;
   </script>
 </body>
 </html>
-
