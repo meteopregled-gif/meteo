@@ -1421,7 +1421,6 @@
       "Svet (mikroklima i reljef): Temperaturna inverzija zarobi hladan vazduh u kotlinama i dolinama dok iznad njih ostaje topliji sloj vazduha."
     ];
 
-    // Kada RHMZ izda upozorenje za određeni dan, postavi aktivan: true ili dodaj ISO datum u datumiUpozorenja (npr. "2026-12-13")
     const RHMZ_UPOZORENJA = [
       {
         id: "rhmz-meteo",
@@ -1765,12 +1764,12 @@ Početak i kraj dana: početak dana 07:08, kraj dana 16:03, UV indeks 0 (nizak).
     const CLOUD_STORM = '<path d="M9.5 16.5h13a4.4 4.4 0 0 0 .4-8.78A5.9 5.9 0 0 0 9.9 6.7 4.4 4.4 0 0 0 9.5 16.5Z" fill="#64748b"/>';
 
     function dropSvg(x, y, scale = 1) {
-      return `<path d="M${x} ${y}c-${1.6 * scale} ${2.1 * scale}-${2.1 * scale} ${3.3 * scale}-${2.1 * scale} ${4.3 * scale}a${2.1 * scale} ${2.1 * scale} 0 0 0 ${4.2 * scale} 0c0-${1 * scale}-${0.5 * scale}-${2.2 * scale}-${2.1 * scale}-${4.3 * scale}Z" fill="#e11d48"/>`;
+      return `<path d="M${x} ${y}c-${1.6 * scale} ${2.1 * scale}-${2.1 * scale} ${3.3 * scale}-${2.1 * scale} ${4.3 * scale}a${2.1 * scale} ${2.1 * scale} 0 0 0 ${4.2 * scale} 0c0-${1 * scale}-${0.5 * scale}-${2.2 * scale}-${2.1 * scale}-${4.3 * scale}Z" fill="#3b82f6"/>`;
     }
 
     function flakeSvg(cx, cy, r = 2.6) {
       const d = r * 0.85;
-      return `<path d="M${cx} ${cy - r}v${r * 2}M${cx - d} ${cy - d * 0.58}l${d * 2} ${d * 1.16}M${cx + d} ${cy - d * 0.58}l-${d * 2} ${d * 1.16}" stroke="#e11d48" stroke-width="1.45" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="0.95" fill="#e11d48"/>`;
+      return `<path d="M${cx} ${cy - r}v${r * 2}M${cx - d} ${cy - d * 0.58}l${d * 2} ${d * 1.16}M${cx + d} ${cy - d * 0.58}l-${d * 2} ${d * 1.16}" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round"/><path d="M${cx} ${cy - r}v${r * 2}M${cx - d} ${cy - d * 0.58}l${d * 2} ${d * 1.16}M${cx + d} ${cy - d * 0.58}l-${d * 2} ${d * 1.16}" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="1" fill="#ffffff"/>`;
     }
 
     function boltSvg(x, y) {
@@ -1778,7 +1777,7 @@ Početak i kraj dana: početak dana 07:08, kraj dana 16:03, UV indeks 0 (nizak).
     }
 
     function iceDiamondSvg(cx, cy) {
-      return `<path d="M${cx} ${cy - 2.7}l2.2 2.7-2.2 2.7-2.2-2.7 2.2-2.7Z" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.2" stroke-linejoin="round"/>`;
+      return `<path d="M${cx} ${cy - 2.7}l2.2 2.7-2.2 2.7-2.2-2.7 2.2-2.7Z" fill="#ffffff" stroke="#3b82f6" stroke-width="1.2" stroke-linejoin="round"/>`;
     }
 
     const IKONICE = {
