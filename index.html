@@ -559,7 +559,7 @@
       </div>
       <div class="lead-body">
         <h2>Pregled vremena po danima</h2>
-        <p>Lista uvek čuva 7 dana — kad neki dan prođe, skloni se i na dnu se automatski doda sledeći dan.</p>
+        <p>Lista uvek čuva 7 dana — kad neki dan prođe, skloni se i na dnu se automatski doda sledeći dan. Klikni na dan za detalje.</p>
       </div>
     </article>
 
@@ -610,82 +610,110 @@
   </footer>
 
   <script>
-    /* ============================================================
-       1. NEDELJNA PROGNOZA (7 DANA)
-       isoDatum u formatu "GGGG-MM-DD".
-       Kad neki dan prođe, sklanja se i na dno se dodaje sledeći
-       dan (+1 dan iza poslednjeg u listi), tako da lista uvek ima 7 dana.
-       Ikonice: "oblacno" | "kisa" | "sneg" | "susnezica" | "ledena" | "sunce"
-       ============================================================ */
     const PROGNOZA = [
       {
         id: "ponedeljak",
         isoDatum: "2026-12-14",
         icon: "kisa",
         min: "-2°",
-        max: "5°",
-        opis: "Ovde upiši detaljno objašnjenje vremena za ponedeljak."
+        max: "7°",
+        opis: `U ponedeljak ujutru biće mestimične slabe kiše, a popodne će nebo ostati sasvim oblačno. Maksimalna temperatura oko 7 °C.
+
+Tokom dana: 80% verovatnoća padavina, 2–5 mm, 3 h sunca.
+Uveče / noću: 80% verovatnoća padavina, 1–2 mm, 2 h.
+Delovi dana: prepodne 1° (50%), popodne 7° (40%), uveče 4° (80%), noću 3° (40%).
+Vetar: slab vetar sa Z (3 m/s), udari do 7 m/s.
+Sunce i UV: izlazak 07:04, zalazak 16:01, UV indeks 0 (nizak).`
       },
       {
         id: "utorak",
         isoDatum: "2026-12-15",
         icon: "oblacno",
         min: "3°",
-        max: "5°",
-        opis: "Ovde upiši detaljno objašnjenje vremena za utorak."
+        max: "6°",
+        opis: `U utorak će biti potpuno oblačno, ali će se zadržati suvo vreme. Maksimalna temperatura oko 6 °C.
+
+Padavine: 20% verovatnoća, 0 h sunca.
+Delovi dana: prepodne 4° (20%), popodne 6° (20%), uveče 4° (20%), noću -1° (20%).
+Vetar: umeren vetar sa SZ (4 m/s), udari do 8 m/s.
+Sunce i UV: izlazak 07:05, zalazak 16:01, UV indeks 0 (nizak).`
       },
       {
         id: "sreda",
         isoDatum: "2026-12-16",
         icon: "sunce",
-        min: "1°",
-        max: "8°",
-        opis: "Ovde upiši detaljno objašnjenje vremena za sredu."
+        min: "-1°",
+        max: "7°",
+        opis: `U sredu će biti promenljivo oblačno sa sunčanim intervalima, ali će ostati suvo. Maksimalna temperatura oko 7 °C.
+
+Padavine: 20% verovatnoća, 3 h sunca.
+Delovi dana: prepodne 2° (20%), popodne 7° (10%), uveče -1° (10%), noću -3° (10%).
+Vetar: slab vetar sa JZ (1 m/s), udari do 4 m/s.
+Sunce i UV: izlazak 07:06, zalazak 16:01, UV indeks 1 (nizak).`
       },
       {
         id: "cetvrtak",
         isoDatum: "2026-12-17",
         icon: "sunce",
-        min: "-4°",
-        max: "4°",
-        opis: "Ovde upiši detaljno objašnjenje vremena za četvrtak."
+        min: "-3°",
+        max: "7°",
+        opis: `U četvrtak (17. 12.) biće promenljivo oblačno sa sunčanim intervalima, ali će ostati suvo. Maksimalna temperatura oko 7 °C.
+
+Padavine: 10% verovatnoća, 6 h sunca.
+Delovi dana: prepodne 0° (10%), popodne 7° (10%), uveče 0° (10%), noću -3° (10%).
+Vetar: slab vetar sa JZ (1 m/s), udari do 4 m/s.
+Sunce i UV: izlazak 07:07, zalazak 16:01, UV indeks 2 (nizak).`
       },
       {
         id: "petak",
         isoDatum: "2026-12-18",
-        icon: "oblacno",
-        min: "-5°",
-        max: "2°",
-        opis: "Ovde upiši detaljno objašnjenje vremena za petak."
+        icon: "sunce",
+        min: "-3°",
+        max: "5°",
+        opis: `U petak (18. 12.) biće promenljivo oblačno sa sunčanim intervalima, ali će ostati suvo. Maksimalna temperatura oko 5 °C.
+
+Padavine: 20% verovatnoća, 4 h sunca.
+Delovi dana: prepodne 1° (20%), popodne 5° (20%), uveče 0° (20%), noću -1° (20%).
+Vetar: slab vetar sa J (2 m/s), udari do 5 m/s.
+Sunce i UV: izlazak 07:07, zalazak 16:02, UV indeks 2 (nizak).`
       },
       {
         id: "subota",
         isoDatum: "2026-12-19",
-        icon: "susnezica",
-        min: "-2°",
-        max: "5°",
-        opis: "Ovde upiši detaljno objašnjenje vremena za subotu."
+        icon: "oblacno",
+        min: "-1°",
+        max: "7°",
+        opis: `U subotu će biti pretežno oblačno. Maksimalna temperatura oko 7 °C.
+
+Tokom dana: 20% verovatnoća padavina, uglavnom suvo, 2 h sunca.
+Uveče / noću: 60% verovatnoća padavina, 0–1 mm, 0–1 h.
+Delovi dana: prepodne 2° (20%), popodne 7° (20%), uveče 4° (20%), noću 1° (50%).
+Vetar: slab vetar sa JI (2 m/s), udari do 6 m/s.
+Sunce i UV: izlazak 07:08, zalazak 16:02, UV indeks 1 (nizak).`
       },
       {
         id: "nedelja",
         isoDatum: "2026-12-20",
         icon: "kisa",
-        min: "0°",
-        max: "7°",
-        opis: "Ovde upiši detaljno objašnjenje vremena za nedelju."
+        min: "1°",
+        max: "8°",
+        opis: `U nedelju se očekuje pljusak. Maksimalna temperatura oko 8 °C.
+
+Tokom dana: 60% verovatnoća padavina, 1–2 mm, 0–1 h, 1 h sunca.
+Uveče / noću: 50% verovatnoća padavina, 0–1 mm, <1 h.
+Delovi dana: prepodne 5° (60%), popodne 8° (40%), uveče 4° (30%), noću 2° (50%).
+Vetar: slab vetar sa JI (2 m/s), udari do 5 m/s.
+Sunce i UV: izlazak 07:08, zalazak 16:03, UV indeks 0 (nizak).`
       }
     ];
 
-    /* ============================================================
-       2. TEKSTOVI SA DRUGIH PORTALA I DUGOROČNA PROGNOZA
-       ============================================================ */
     const PORTALI_I_DUGOROCNO = [
       {
         id: "dugorocna-1",
-        izvor: "Dugoročna prognoza",
+        izvor: "Dugoročna prognoza • Marko Čubrilo",
         datum: "Decembar 2026.",
-        naslov: "Duži izgledi vremena za naredne nedelje",
-        tekst: "ZA VIKEND UGLAVNOM SUVO I MALO SVEŽIJE UZ SLAB, JUTARNJI, MRAZ. U NEDELJU UVEČE NAOBLAČENJE SA KIŠOM NA SEVEROZAPADU REGIONA.
+        naslov: "Duži izgledi vremena i pregled modela (Marko Čubrilo)",
+        tekst: `ZA VIKEND UGLAVNOM SUVO I MALO SVEŽIJE UZ SLAB, JUTARNJI, MRAZ. U NEDELJU UVEČE NAOBLAČENJE SA KIŠOM NA SEVEROZAPADU REGIONA.
 
 POČETKOM SLEDEĆE NEDELJE OBLAČNO SA KIŠOM I NIŽIM I SNEGOM PREKO 800mnv. OD SREDINE SLEDEĆE NEDELJE OSETNO TOPLIJE U UGLAVNOM SUVO MADA BI SLABE KIŠE MOGLO POVREMENO BITI UZ OBALU JADRANA. JAČE POGORŠANJE SA KIŠOM SE OČEKUJE OKO 22.12. VEROVATNOĆA POJAVE SNEGA U NIZIJAMA JE ZA SADA VRLO MALA.
 
@@ -700,22 +728,22 @@ Mogućnost početka promene sinoptike uz moguć građenje anticiklona nad Skandn
 Još nekoliko dana umereno hladnog vremena, zatim otopljenje.
 
 Kao što sam toliko puta do sada napomenuo……. Svi izneti podaci i procene su rezultat moje obrade i tumačenja numeričkih modela, za zvanične informacije pratite državne prognostičke zavode
- 
-Svako dobro-Marko Čubrilo."
+
+Svako dobro - Marko Čubrilo.`
       },
       {
         id: "portal-hailz-srbija",
         izvor: "Hailz Srbija",
         datum: "12. 12. 2026.",
         naslov: "Pregled i napomene sa portala Hailz Srbija",
-        tekst: "Ovde upiši svoj pregled ili prenetu analizu sa portala Hailz Srbija."
+        tekst: `Prognoza nije dostupna.`
       },
       {
         id: "portal-meteo-srbija",
         izvor: "Meteo Srbija",
         datum: "12. 12. 2026.",
         naslov: "Pregled i napomene sa portala Meteo Srbija",
-        tekst: "Ovde upiši svoj pregled ili prognozu sa portala Meteo Srbija."
+        tekst: `Prognoza nije dostupna.`
       }
     ];
 
@@ -779,8 +807,6 @@ Svako dobro-Marko Čubrilo."
       };
     }
 
-    /* Uvek vraća 7 dana: izbacuje dane čiji je datum prošao
-       i na dno dodaje nove uzastopne dane (+1 dan iza poslednjeg) */
     function getAktivniDani() {
       const targetCount = Math.max(7, PROGNOZA.length);
       const now = new Date();
@@ -811,7 +837,7 @@ Svako dobro-Marko Čubrilo."
           icon: "oblacno",
           min: "—",
           max: "—",
-          opis: "Prognoza za ovaj dan još nije uneta."
+          opis: `Prognoza za ovaj dan još nije uneta.`
         };
         aktivni.push(buildDayObject(sablon, cursor, `next-${dodatih}`));
         cursor = addDays(cursor, 1);
