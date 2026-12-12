@@ -1395,7 +1395,7 @@
         </div>
         <div class="lead-body">
           <h2 id="locationHeading">Pregled vremena po danima</h2>
-          <p id="leadIntroText">Lista uvek čuva 7 dana — kad neki dan prođe, skloni se i na dnu se automatski doda sledeći dan sa prosečnom vrednošću niza dok ne stignu novi podaci. Klikni na dan za satni pregled (prva 3 dana), AQI i pun opis.</p>
+          <p id="leadIntroText">Lista uvek čuva 7 dana — kad neki dan prođe, skloni se i na dnu se automatski doda sledeći dan sa prosečnom vrednošću niza dok ne stignu novi podaci. Klikni na dan za satni pregled (prva 3 dana), sneg na tlu, AQI i pun opis.</p>
 
           <div class="week-stats" id="weekStats">
             <div class="stat-box"><span class="s-lbl">Najniža min</span><span class="s-val" id="statMin">—</span></div>
@@ -1721,505 +1721,28 @@ Klikni ispod za zvanični prikaz po datumima i regionima.`,
       return Math.round(t);
     }
 
-    const PROGNOZA = [
-      {
-        id: "subota-danas",
-        isoDatum: "2026-12-12",
-        icon: "sneg-slab",
-        min: "0°",
-        max: "5°",
-        feelsMin: "-3°",
-        precipProb: 55,
-        aqi: 48,
-        zanimljivost: SVETSKE_ZANIMLJIVOSTI[0],
-        opis: `U subotu promenljivo i hladno uz povremeni slab sneg ili susnežicu. Maksimalna temperatura oko 5 °C.
-
-Padavine: 0.6 mm (55% verovatnoća, 1 h sunca) — ujutru oko 0° uz slab sneg, popodne do 5°, uveče pad na 1°.
-Delovi dana: prepodne 1° (55%), popodne 5° (30%), uveče 1° (25%), noću -1° (20%).
-Vetar: maksimalno 5.0 m/s sa Z, udari do 9.0 m/s.
-Osećaj hladnoće: ujutru i uveče oko -3° uz vetar.
-Početak i kraj dana: 07:03–16:00, UV indeks 0 (nizak).
-Indeks zagađenosti vazduha: 48 (umereno zagađen, PM2.5 oko 19 µg/m³).`
-      },
-      {
-        id: "nedelja-sutra",
-        isoDatum: "2026-12-13",
-        icon: "oblacno",
-        min: "-1°",
-        max: "6°",
-        feelsMin: "-2°",
-        precipProb: 15,
-        aqi: 54,
-        zanimljivost: SVETSKE_ZANIMLJIVOSTI[1],
-        opis: `U nedelju pretežno oblačno i suvo vreme uz hladno jutro. Maksimalna temperatura oko 6 °C.
-
-Padavine: 0.0 mm (15% verovatnoća, 1 h sunca) — ujutru slab mraz oko -1°, popodne suvo i oblačno do 6°, uveče oko 2°.
-Delovi dana: prepodne 1° (15%), popodne 6° (15%), uveče 2° (20%), noću 0° (25%).
-Vetar: maksimalno 2.3 m/s sa JZ, udari do 4.5 m/s.
-Osećaj hladnoće: jutarnji mraz oko -2°.
-Početak i kraj dana: 07:04–16:01, UV indeks 1 (nizak).
-Indeks zagađenosti vazduha: 54 (umereno zagađen, slabiji vetar zadržava čestice u kotlini).`
-      },
-      {
-        id: "ponedeljak",
-        isoDatum: "2026-12-14",
-        icon: "kisa-umerena",
-        min: "0°",
-        max: "8°",
-        feelsMin: "0°",
-        precipProb: 80,
-        aqi: 34,
-        zanimljivost: SVETSKE_ZANIMLJIVOSTI[2],
-        opis: `U ponedeljak oblačno sa kišom, naročito u prvom delu dana i uveče. Maksimalna temperatura oko 8 °C.
-
-Padavine: 3.7 mm (80% verovatnoća, 2 h sunca) — ujutru oko 1° uz kišu, popodne do 8°, uveče povremena kiša i pad na 4°.
-Delovi dana: prepodne 2° (70%), popodne 8° (45%), uveče 4° (80%), noću 3° (40%).
-Vetar: maksimalno 2.3 m/s sa JZ, udari do 4.5 m/s.
-Osećaj hladnoće: oko 0° ujutru, bez jačeg rashlađivanja vetrom.
-Početak i kraj dana: 07:04–16:01, UV indeks 0 (nizak).
-Indeks zagađenosti vazduha: 34 (dobar kvalitet vazduha — padavine ispiraju čestice).`
-      },
-      {
-        id: "utorak",
-        isoDatum: "2026-12-15",
-        icon: "kisa-slaba",
-        min: "0°",
-        max: "4°",
-        feelsMin: "-1°",
-        precipProb: 50,
-        aqi: 38,
-        zanimljivost: SVETSKE_ZANIMLJIVOSTI[3],
-        opis: `U utorak oblačno i svežije uz povremenu slabu kišu. Maksimalna temperatura oko 4 °C.
-
-Padavine: 0.6 mm (50% verovatnoća, 0 h sunca) — ujutru oko 2°, popodne do 4° uz slabu kišu, uveče pad na 1° i suvlje tokom noći.
-Delovi dana: prepodne 2° (45%), popodne 4° (50%), uveče 1° (25%), noću -1° (20%).
-Vetar: maksimalno 2.0 m/s sa SZ, udari do 3.8 m/s.
-Osećaj hladnoće: oko -1° kasno uveče i ujutru.
-Početak i kraj dana: 07:05–16:01, UV indeks 0 (nizak).
-Indeks zagađenosti vazduha: 38 (dobar kvalitet vazduha).`
-      },
-      {
-        id: "sreda",
-        isoDatum: "2026-12-16",
-        icon: "sunce",
-        min: "-1°",
-        max: "7°",
-        feelsMin: "-2°",
-        precipProb: 20,
-        aqi: 58,
-        zanimljivost: SVETSKE_ZANIMLJIVOSTI[4],
-        opis: `U sredu promenljivo oblačno sa sunčanim intervalima i suvo. Maksimalna temperatura oko 7 °C.
-
-Padavine: 0.0 mm (20% verovatnoća, 3 h sunca) — prohladno jutro uz oko 2°, popodne sunčani intervali i vrh do 7°, uveče brže zahlađenje na -1°.
-Delovi dana: prepodne 2° (20%), popodne 7° (10%), uveče -1° (10%), noću -3° (10%).
-Vetar: slab vetar sa JZ (1.0 m/s), udari do 4.0 m/s.
-Osećaj hladnoće: jutarnji i večernji mraz oko -2° do -3°.
-Početak i kraj dana: 07:06–16:01, UV indeks 1 (nizak).
-Indeks zagađenosti vazduha: 58 (umereno zagađen, moguća večernja magla i dim).`
-      },
-      {
-        id: "cetvrtak",
-        isoDatum: "2026-12-17",
-        icon: "sunce",
-        min: "-3°",
-        max: "7°",
-        feelsMin: "-4°",
-        precipProb: 10,
-        aqi: 64,
-        zanimljivost: SVETSKE_ZANIMLJIVOSTI[5],
-        opis: `U četvrtak promenljivo oblačno sa sunčanim intervalima i suvo. Maksimalna temperatura oko 7 °C.
-
-Padavine: 0.0 mm (10% verovatnoća, 6 h sunca) — hladno jutro oko -3° (uz mraz), popodne najviše sunca i prijatnih 7°, uveče ponovo oko 0°.
-Delovi dana: prepodne 0° (10%), popodne 7° (10%), uveče 0° (10%), noću -3° (10%).
-Vetar: slab vetar sa JZ (1.0 m/s), udari do 4.0 m/s.
-Osećaj hladnoće: izražen jutarnji mraz oko -4°.
-Početak i kraj dana: 07:07–16:01, UV indeks 2 (nizak).
-Indeks zagađenosti vazduha: 64 (zagađen — temperaturna inverzija u jutarnjim i večernjim satima).`
-      },
-      {
-        id: "petak",
-        isoDatum: "2026-12-18",
-        icon: "sunce",
-        min: "-3°",
-        max: "5°",
-        feelsMin: "-4°",
-        precipProb: 20,
-        aqi: 52,
-        zanimljivost: SVETSKE_ZANIMLJIVOSTI[6],
-        opis: `U petak promenljivo oblačno sa sunčanim intervalima i suvo. Maksimalna temperatura oko 5 °C.
-
-Padavine: 0.0 mm (20% verovatnoća, 4 h sunca) — hladno jutro oko -3° uz smenu oblaka i sunca, popodne umeren porast do 5°, uveče oko 0°.
-Delovi dana: prepodne 1° (20%), popodne 5° (20%), uveče 0° (20%), noću -1° (20%).
-Vetar: slab vetar sa J (2.0 m/s), udari do 5.0 m/s.
-Osećaj hladnoće: jutarnji mraz oko -4°.
-Početak i kraj dana: 07:07–16:02, UV indeks 2 (nizak).
-Indeks zagađenosti vazduha: 52 (umereno zagađen).`
-      }
-    ];
-
-    const PORTALI_I_DUGOROCNO = [
-      {
-        id: "dugorocna-meteo-srbija-zima",
-        izvor: "Dugoročna prognoza • Meteo Srbija",
-        datum: "Zima 2026/2027.",
-        naslov: "METEO ANALIZA ZA ZIMU: ISTORIJSKI EL NINO, ISTORIJSKI RANO SLABLJENJE, ZAGREVANJE, RASPAD POLARNOG VRTLOGA I NJIHOVA KOMBINACIJA, KAKVA BI ZIMA MOGLA BITI",
-        tekst: `Dok meteorološki modeli imaju svoje dugoročne klasične mape toplije atlantske zime i zonalnog strujanja, u višim slojevima atmosfere odvija se istorijski, nezabeleženi, ali zanimljivi događaj koji potpuno demantuje njihove mape.
-
-U nastavku donosimo našu sezonsku prognozu i detaljnu analizu kakva bi zima mogla biti, glavne atmosferske i meteorološke faktore ove sezone i zašto mislimo da bi moglo biti tako.
-
-KAKVA BI ZIMA MOGLA BITI
-Ova zima neće ličiti na zonalne, tople i monotone atlantske sezone na koje smo navikli, pred nama je režim visoke dinamike, velikih kontrasta i dominantno meridionalno strujanje. Sezona će se kretati i kao što smo rekli imati velike kontraste, od kraćih toplotnih talasa i jakih južina do brutalnih, jakih i dužih meridionalnih prodora arktičkog i kontinentalnog vazduha koji donose ozbiljnije ledene talase, mrazeve i sneg, kao što će biti sad temperature znatno iznad proseka južina i onda znatno hladnije, ali normalno malo slabija varijanta jer je i dalje jesen.
-
-ZAŠTO MISLIMO DA BI TAKO MOGLO BITI
-Meteorološki modeli u dužem ali i srednjem periodu na svojim mapama imaju zonalno projektovanje ne zato što je to realno stanje u atmosferi, nego zato što ako je atmosfera dinamična kao što i jeste, onda meteorološki modeli ne znaju kako će se ponašati sinoptika i onda se oni oslanjaju na klimatološku statistiku i prosek. Oni su napravljeni u periodu gde je u većini sezona polarni vrtlog pretežno bio jak i stabilan, pa na duge i srednje staze automatski vraćaju sistem u prosek. Međutim, kada se fizički temelji atmosfere odnosno stratosfera sruše u samom startu a to je slabljenje, zagrevanje i raspad polarnog vrtloga, kompjuterski modeli i njihove projekcije u ovakvim atmosferskih faktorima fizički nemaju smisla.
-
-ISTORIJSKI EL NINO I NJEGOVA ULOGA
-Ove sezone uključen je i istorijski jak El Nino, koji deluje kao moćan globalni faktor. Istorijski snažan El Nino drastično menja raspored konvekcije u tropskim područjima Tihog okeana i lansira gigantske planetarne Rossbyjeve talase visoko u troposferu, a odatle direktno u stratosferu. Ovi tropski signali deluju tako što udaraju u temelje ionako osetljivog i znatno oslabljenog polarnog vrtloga, onemogućavajući mu da se stabilizuje.
-
-ISTORIJSKO SLABLJENJE I ZAGREVANJE POLARNOG VRTLOGA
-Polarni vrtlog ima istorijski rano slabljenje, zagrevanje i raspad, sa temperaturnom anomalijom od oko 30°C na 30 km visine u novembru. Mi ne svedočimo običnom sezonskom hlađenju, već istorijskom slabljenju, zagrevanju i raspadu polarnog vrtloga koji nije zabeležen u istoriji meteorologije.
-
-Kada se temelj stratosfere ovako rano uništi, vrtlog ne može odmah ponovo biti jak. Za ponovno uspostavljanje stabilnih, jakih zapadnih vetrova i zadržavanje hladnoće u polarnim delovima, odnosno da polarni vrtlog bude jak, treba veliki vremenski period najmanje 6 do 8 nedelja, pa i do 3 meseca ili praktično do kraja zime. Stalni talasni pritisak iz troposfere i istorijski jakog El Nino nastaviće da razbija svaki pokušaj jačanja polarnog vrtloga, tako da ove sezone praktično nećemo imati jak polarni vrtlog koji uslovljava zonalno strujanje.
-
-ZONALNI VETROVI I ZABLUDA O NJIHOVOM BRZOM JAČANJU
-Meteorološki modeli u svojim ažuriranjima projektuju prelazak u istočne vetrove što označava totalni kolaps polarnog vrtloga, a zatim intenzivno jačanje u intenzivne, natprosečno jake zonalne vetrove.
-
-Međutim, to je fizički neizvodljivo i predstavlja klasično ponašanje meteoroloških modela da vrati sistem u prosek i zonalno strujanje koje je normalno u ovim delovima. U stvarnoj atmosferi, stratosfera ima ogromnu inercijsku memoriju — sistem koji je imao istorijsko slabljenje, zagrevanje i raspad polarnog vrtloga već u novembru nema energiju niti je fizički moguće da se katapultira u zonalni režim gde su zonalni vetrovi znatno iznad proseka.
-
-SINERGIJA ISTORIJSKOG EL NINO I ISTORIJSKOG RASPADA POLARNOG VRTLOGA: ŠTA USLOVLJAVA OVA KOMBINACIJA
-Kombinacija tropskog motora, istorijski jak El Nino i vansezonskog stratosferskog zagrevanja, istorijski raspad polarnog vrtloga, stvara idealan mehanizam za hladnoću i sneg:
-• Atlantik je blokiran i ne može uslovljavati otopljenja i zonalno strujanje.
-• Anticikloni se penju visoko ka Evropi i Atlantiku ili se formiraju stabilni visoki blokovi.
-• Otvara se koridor za spuštanje hladnog arktičkog i kontinentalnog vazduha direktno ka Evropi i našim delovima.
-
-ZAŠTO NE TREBA POSMATRATI SAMO EL NINO ZIME
-Analize koje se oslanjaju isključivo na standardne El Nino godine često znaju da promaše jer posmatraju samo donje slojeve i tropske uticaje, ignorišući stanje stratosfere. Kada se na istorijski jak El Nino nadoveže ovako brutalan istorijski novembarski raspad i zagrevanje polarnog vrtloga, mi izlazimo iz okvira standardnih i klasičnih klimatoloških faktora i ulazimo u zonu istorijskih i neistraženih ekstrema.
-
-ISTORIJSKI EKVIVALENTI: DA LI JE IKADA BILO OVAKO RANIJE SLABLJENJE, ZAGREVANJE I RASPAD POLARNOG VRTLOGA
-U prošlosti smo imali legendarne zime gde je bilo ranije slabljenje, zagrevanje i raspad polarnog vrtloga početkom decembra praćeno jakim El Nino, kao što je bilo čuvenih zima 2009/2010 i 1984/1985, koje su donele brutalne i jake ledene talase, mrazeve i mnogo snega.
-
-Međutim, ključna razlika je u tome što se ovaj raspad i zagrevanje polarnog vrtloga dešava još ranije nego u tim istorijskim godinama — već u novembru. To znači da sezona startuje sa potpuno uništenom strukturom pre nego što je zima uopšte počela, a još imamo i istorijski jak El Nino, što znači da je potencijal identičan ako ne i veći u odnosu na ove napisane zimske sezone.
-
-EFEKAT KASNOG JAČANJA: DA LI NAS ČEKA PRODUŽENA ZIMA I HLADNO PROLEĆE
-S obzirom na to da za ponovno formiranje jakog polarnog vrtloga treba veliki vremenski period nekoliko meseci, njegovo eventualno kasno i sporo jačanje ne stiže da ove sezone bude ponovo jak, već se može preliti na kraj zime i proleće, a onda bi trebalo klasični raspad polarnog vrtloga. To otvara realnu opasnost da nam proleće donese produženu zimu, kasne mrazeve i prodore hladnog vazduha u periodu kada bismo trebali da osetimo otopljenje.
-
-ZAKLJUČAK: KAKVA BI ZIMA MOGLA BITI
-S obzirom na sve navedene faktore — istorijski jak El Nino, istorijski novembarski kolaps stratosfere odnosno polarnog vrtloga, oko +30°C iznad proseka na 30 km visine, uništenu strukturu polarnog vrtloga i prelazak vetrova u istočne — ova zima ima sve uslove da bude bar identična onim najjačim, istorijskim dinamičnim sezonama koje su imale identično ovakve faktore, a to znači periode jakih južina temperatura znatno iznad proseka i potencijalno brutalnih ledenih talasa, mrazeva i mnogo snega.`
-      },
-      {
-        id: "dugorocna-1",
-        izvor: "Dugoročna prognoza • Marko Čubrilo",
-        datum: "Decembar 2026.",
-        naslov: "Duži izgledi vremena i pregled modela (Marko Čubrilo)",
-        tekst: `Svi izneti podaci i procene su rezultat obrade i tumačenja numeričkih modela; za zvanične informacije pratite državne prognostičke zavode.`
-      },
-      {
-        id: "portal-hailz-srbija",
-        izvor: "Hailz Srbija",
-        datum: "12. 12. 2026.",
-        naslov: "Pregled i napomene sa portala Hailz Srbija",
-        tekst: `Prognoza nije dostupna.`
-      },
-      {
-        id: "portal-meteo-srbija",
-        izvor: "Meteo Srbija",
-        datum: "12. 12. 2026.",
-        naslov: "Pregled i napomene sa portala Meteo Srbija",
-        tekst: `Prognoza nije dostupna.`
-      }
-    ];
-
-    const ZANIMLJIVOSTI = [
-      {
-        id: "virga",
-        tabNaziv: "Virga (kiša u vazduhu)",
-        kategorija: "Padavine",
-        naslov: "Virga — padavine koje ispare pre nego što dotaknu tlo",
-        tekst: `Virga izgleda kao tamne ili svetle zavese kiše ili snega koje vise ispod oblaka, ali nestaju pre nego što stignu do zemlje.`
-      },
-      {
-        id: "halo",
-        tabNaziv: "Halo oko Sunca",
-        kategorija: "Optika u atmosferi",
-        naslov: "Zašto se ponekad pojavljuje svetlosni prsten oko Sunca ili Meseca",
-        tekst: `Halo nastaje kada sunčeva ili mesečeva svetlost prolazi kroz visoke ledene kristale u tankim cirusnim oblacima.`
-      },
-      {
-        id: "inverzija",
-        tabNaziv: "Temperaturna inverzija",
-        kategorija: "Temperatura i magla",
-        naslov: "Temperaturna inverzija — kada je na brdu toplije nego u dolini",
-        tekst: `Tokom temperaturne inverzije hladan vazduh ostane zarobljen u kotlinama i dolinama, dok je iznad njega topliji sloj.`
-      },
-      {
-        id: "magla-vrste",
-        tabNaziv: "Magla i sumaglica",
-        kategorija: "Vidljivost",
-        naslov: "Radijaciona i advekciona magla — kako nastaju",
-        tekst: `Magla je oblak u kontaktu sa tlom kada vidljivost padne ispod 1 km.`
-      }
-    ];
-
-    const REKORDI_EKSTREMI = [
-      {
-        id: "rekord-temp",
-        tabNaziv: "Temperaturni rekordi",
-        kategorija: "Rekordi u Srbiji",
-        naslov: "Najviša i najniža izmerena temperatura u Srbiji",
-        tekst: `Najviša izmerena temperatura u Srbiji iznosi 44,9 °C (Smederevska Palanka, 24. jul 2007), a najniža -39,5 °C (Karajukića Bunari, januar 1985).`
-      },
-      {
-        id: "rekord-padavine",
-        tabNaziv: "Padavinski rekordi",
-        kategorija: "Rekordi u Srbiji (RHMZ)",
-        naslov: "Rekordne padavine i najsušnije godine u Srbiji",
-        tekst: `Najveća dnevna količina padavina izmerena je u Negotinu (211,1 mm, 10. oktobar 1955), a najveća mesečna u Donjoj Orovici (487,3 mm, maj 2014).`
-      },
-      {
-        id: "rekord-vetar",
-        tabNaziv: "Rekordi vetra (košava)",
-        kategorija: "Rekordi u Srbiji",
-        naslov: "Ekstremni udari košave u Vršcu",
-        tekst: `U Vršcu su zabeleženi udari košave od 173 km/h (januar 1987) i 170 km/h (februar 2014).`
-      }
-    ];
-
-    const OBLACI_PADAVINE = [
-      {
-        id: "oblaci-visoki-srednji",
-        tabNaziv: "Visoki i srednji oblaci",
-        kategorija: "Oblaci i padavine",
-        naslov: "Cirusi, cirostratusi i altostratusi",
-        tekst: `Visoki i srednji oblaci često najavljuju promenu vremena i približavanje frontalnog sistema.`
-      },
-      {
-        id: "vrste-padavina",
-        tabNaziv: "Vrste padavina",
-        kategorija: "Oblaci i padavine",
-        naslov: "Kiša, pljusak, susnežica, sneg i ledena kiša",
-        tekst: `Razlika između vrsta padavina zavisi od vertikalnog rasporeda temperature i vlage u atmosferi.`
-      }
-    ];
-
-    const BIOMETEOROLOGIJA_SAVETI = [
-      {
-        id: "bio-hladnoca",
-        tabNaziv: "Hladnoća i mraz",
-        kategorija: "Biometeorologija i saveti",
-        naslov: "Jutarnji mraz i slojevito oblačenje",
-        tekst: `Kod temperatura oko ili ispod 0 °C prilagodi slojeve odeće i računaj na klizave površine ujutru.`
-      },
-      {
-        id: "bio-nedelja-pregled",
-        tabNaziv: "Pregled tekuće nedelje",
-        kategorija: "Biometeorologija i saveti",
-        naslov: "Pregled mraza i padavina za 7-dnevni niz",
-        tekst: `Pregled se automatski osvežava iz aktivnog 7-dnevnog niza prognoze.`
-      }
-    ];
-
-    const RECNIK_POJMOVA = [
-      {
-        id: "recnik-sinoptika",
-        tabNaziv: "Sinoptika i frontovi",
-        kategorija: "Rečnik pojmova",
-        naslov: "Anticiklon, ciklon i atmosferski front",
-        tekst: `Anticiklon označava oblast povišenog pritiska, ciklon sniženog, a front prelaznu zonu između različitih vazdušnih masa.`
-      },
-      {
-        id: "recnik-vetar-uv",
-        tabNaziv: "Vetar, UV i merenje",
-        kategorija: "Rečnik pojmova",
-        naslov: "Smer vetra, m/s i UV indeks",
-        tekst: `Brzina vetra u m/s množi se sa 3,6 za km/h; UV indeks 0–2 predstavlja nizak nivo zračenja.`
-      }
-    ];
-
-    const ARHIVA_BELESKE = [
-      {
-        id: "arhiva-licne-beleske",
-        tabNaziv: "Moje beleške",
-        kategorija: "Arhiva i beleške",
-        naslov: "Sačuvane beleške u pregledaču",
-        tekst: `Upiši kratku belešku ispod i klikni „Sačuvaj belešku“ — ostaje sačuvana u pregledaču.`
-      }
-    ];
-
-    const METEO_KVIZ = [
-      {
-        question: "Šta je virga?",
-        options: [
-          "Padavine koje ispare pre nego što dotaknu tlo",
-          "Svetlosni prsten oko Sunca zbog ledenih kristala",
-          "Hladan vetar koji duva sa severa Vojvodine"
-        ],
-        correct: 0,
-        explain: "Virga su padavine koje ispare pre nego što stignu do tla."
-      },
-      {
-        question: "Koliko iznosi rekordno niska temperatura izmerena u Srbiji?",
-        options: ["-22,0 °C", "-31,4 °C", "-39,5 °C"],
-        correct: 2,
-        explain: "Najniža izmerena temperatura u Srbiji iznosi -39,5 °C."
-      }
-    ];
-
-    const METEO_VODIC = [
-      {
-        id: "vodic-uzivo-lokacija",
-        izvor: "Meteo vodič",
-        datum: "Decembar 2026.",
-        naslov: "Satni pregled (3 dana), verovatnoća padavina, AQI i GPS lokacija",
-        tekst: `Satni prikaz ide sat po sat isključivo za prva 3 dana kada su modeli najpouzdaniji, uz verovatnoću padavina po satu i na glavnoj kartici dana, dok za tekući dan automatski izbacuje prošle sate.`
-      }
-    ];
-
-    const CLOUD_TOP = '<path d="M9.5 17.5h13a4.6 4.6 0 0 0 .4-9.18A6.1 6.1 0 0 0 9.8 7.2 4.6 4.6 0 0 0 9.5 17.5Z" fill="#94a3b8"/>';
-    const CLOUD_STORM = '<path d="M9.5 16.5h13a4.4 4.4 0 0 0 .4-8.78A5.9 5.9 0 0 0 9.9 6.7 4.4 4.4 0 0 0 9.5 16.5Z" fill="#64748b"/>';
-
-    function dropSvg(x, y, scale = 1) {
-      return `<path d="M${x} ${y}c-${1.6 * scale} ${2.1 * scale}-${2.1 * scale} ${3.3 * scale}-${2.1 * scale} ${4.3 * scale}a${2.1 * scale} ${2.1 * scale} 0 0 0 ${4.2 * scale} 0c0-${1 * scale}-${0.5 * scale}-${2.2 * scale}-${2.1 * scale}-${4.3 * scale}Z" fill="#3b82f6"/>`;
+    function getTempEmoji(tempInput) {
+      const t = typeof tempInput === "number" ? tempInput : parseTempNum(tempInput);
+      if (t === null || isNaN(t)) return "";
+      if (t < -10) return "🥶";
+      if (t <= -1) return "❄️";
+      if (t <= 4) return "🧥";
+      if (t <= 14) return "🌤️";
+      if (t <= 22) return "🙂";
+      if (t <= 29) return "☀️";
+      return "🔥";
     }
 
-    function flakeSvg(cx, cy, r = 2.35) {
-      const d = r * 0.866;
-      const h = r * 0.5;
-      const b1 = r * 0.56;
-      const b2 = r * 0.82;
-      const s = r * 0.24;
-      const strokes = `
-        M${cx} ${cy - r}v${r * 2}
-        M${cx - d} ${cy - h}L${cx + d} ${cy + h}
-        M${cx + d} ${cy - h}L${cx - d} ${cy + h}
-        M${cx - s} ${cy - b2}L${cx} ${cy - b1}L${cx + s} ${cy - b2}
-        M${cx - s} ${cy + b2}L${cx} ${cy + b1}L${cx + s} ${cy + b2}
-      `;
-      return `
-        <path d="${strokes}" stroke="#64748b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="${strokes}" stroke="#ffffff" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="${cx}" cy="${cy}" r="0.9" fill="#ffffff" stroke="#94a3b8" stroke-width="0.4"/>
-      `;
+    function isSnowWmoCode(code) {
+      return [71, 73, 75, 77, 85, 86].includes(Number(code));
     }
 
-    function boltSvg(x, y) {
-      return `<path d="M${x} ${y}l-3.1 4.6h2.7l-1.4 4.8 4.4-5.9h-2.7l1.1-3.5Z" fill="#f59e0b"/>`;
+    function isIceWmoCode(code) {
+      return [56, 57, 66, 67].includes(Number(code));
     }
 
-    function iceDiamondSvg(cx, cy) {
-      return `<path d="M${cx} ${cy - 2.3}l1.9 2.3-1.9 2.3-1.9-2.3 1.9-2.3Z" fill="#ffffff" stroke="#3b82f6" stroke-width="1.1" stroke-linejoin="round"/>`;
-    }
-
-    const IKONICE = {
-      oblacno: {
-        naziv: "Oblačno",
-        svg: '<svg viewBox="0 0 32 32" fill="none"><path d="M9.5 23h13a5.5 5.5 0 0 0 .6-10.97A7 7 0 0 0 9.4 10.6 5.5 5.5 0 0 0 9.5 23Z" fill="#94a3b8"/></svg>'
-      },
-      magla: {
-        naziv: "Magla",
-        svg: '<svg viewBox="0 0 32 32" fill="none"><path d="M9.5 16.2h13a4.3 4.3 0 0 0 .4-8.58A5.9 5.9 0 0 0 9.9 6.5 4.3 4.3 0 0 0 9.5 16.2Z" fill="#cbd5e1"/><path d="M7.5 19.6h17M9 22.8h14M10.5 26h11" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/></svg>'
-      },
-      sunce: {
-        naziv: "Promenljivo / sunčano",
-        svg: '<svg viewBox="0 0 32 32" fill="none"><circle cx="12.5" cy="12.5" r="5" fill="#f59e0b"/><path d="M12.5 4.5v2M12.5 18.5v2M4.5 12.5h2M18.5 12.5h2M6.8 6.8l1.4 1.4M16.8 16.8l1.4 1.4M18.2 6.8l-1.4 1.4M8.2 16.8l-1.4 1.4" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/><path d="M13 23.5h10.5a4.2 4.2 0 0 0 .4-8.38A5.4 5.4 0 0 0 13.3 14a4.2 4.2 0 0 0-.3 9.5Z" fill="#cbd5e1"/></svg>'
-      },
-      "kisa-slaba": {
-        naziv: "Slaba kiša",
-        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${dropSvg(16, 19.5, 1.05)}</svg>`
-      },
-      "kisa-umerena": {
-        naziv: "Kiša",
-        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${dropSvg(12.2, 19.5, 1.0)}${dropSvg(19.8, 19.5, 1.0)}</svg>`
-      },
-      "kisa-jaka": {
-        naziv: "Jaka kiša",
-        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${dropSvg(9.5, 19.5, 0.95)}${dropSvg(16, 19.5, 0.95)}${dropSvg(22.5, 19.5, 0.95)}</svg>`
-      },
-      "sneg-slab": {
-        naziv: "Slab sneg",
-        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${flakeSvg(16, 22.8, 2.45)}</svg>`
-      },
-      "sneg-umeren": {
-        naziv: "Umeren sneg",
-        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${flakeSvg(12.4, 22.8, 2.25)}${flakeSvg(19.6, 22.8, 2.25)}</svg>`
-      },
-      "sneg-jak": {
-        naziv: "Jak sneg",
-        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${flakeSvg(10.0, 22.8, 2.05)}${flakeSvg(16, 22.8, 2.05)}${flakeSvg(22.0, 22.8, 2.05)}</svg>`
-      },
-      "grmljavina-samo": {
-        naziv: "Grmljavina",
-        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_STORM}${boltSvg(17.5, 16.5)}</svg>`
-      },
-      "grmljavina-slaba": {
-        naziv: "Grmljavina i slaba kiša",
-        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_STORM}${boltSvg(13.5, 16.5)}${dropSvg(20.5, 19.5, 0.95)}</svg>`
-      },
-      "grmljavina-umerena": {
-        naziv: "Grmljavina i kiša",
-        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_STORM}${boltSvg(11.5, 16.5)}${dropSvg(18, 19.5, 0.9)}${dropSvg(23, 19.5, 0.9)}</svg>`
-      },
-      "grmljavina-jaka": {
-        naziv: "Grmljavina i jaka kiša",
-        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_STORM}${boltSvg(9.5, 16.5)}${dropSvg(15.2, 19.5, 0.85)}${dropSvg(19.6, 19.5, 0.85)}${dropSvg(24, 19.5, 0.85)}</svg>`
-      },
-      "ledena-slaba": {
-        naziv: "Slaba ledena kiša",
-        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${dropSvg(12.5, 19.5, 0.95)}${iceDiamondSvg(20.2, 22.8)}</svg>`
-      },
-      "ledena-umerena": {
-        naziv: "Umerena ledena kiša",
-        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${dropSvg(10, 19.5, 0.9)}${dropSvg(15.5, 19.5, 0.9)}${iceDiamondSvg(22, 22.8)}</svg>`
-      },
-      "ledena-jaka": {
-        naziv: "Jaka ledena kiša",
-        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${dropSvg(8.5, 19.5, 0.85)}${dropSvg(13, 19.5, 0.85)}${dropSvg(17.5, 19.5, 0.85)}${iceDiamondSvg(23.5, 22.8)}</svg>`
-      }
-    };
-
-    const DANI_PUNO = ["Nedelja", "Ponedeljak", "Utorak", "Sreda", "Četvrtak", "Petak", "Subota"];
-    const DANI_KRATKO = ["Ned", "Pon", "Uto", "Sre", "Čet", "Pet", "Sub"];
-    const NOTES_STORAGE_KEY = "meteopregled_saved_notes_v1";
-    const PREFS_STORAGE_KEY = "meteopregled_prefs_v1";
-
-    let LIVE_FORECAST_ITEMS = null;
-    let LIVE_HOURLY_BY_DAY = {};
-    let USE_LIVE_MODE = true;
-    let TRENUTNI_VIEW = "prognoza";
-    let TRENUTNI_FILTER = "svi";
-    let AKTIVNI_FUN_TAB = ZANIMLJIVOSTI[0] ? ZANIMLJIVOSTI[0].id : "";
-    let AKTIVNI_RHMZ_TAB = RHMZ_UPOZORENJA[0] ? RHMZ_UPOZORENJA[0].id : "";
-    let QUIZ_INDEX = 0;
-    let QUIZ_SELECTED = null;
-    let QUIZ_SCORE = 0;
-
-    const TAB_SECTIONS = {
-      records: { items: REKORDI_EKSTREMI, barId: "recordsTabsBar", panelId: "recordsPanel", viewName: "rekordi", activeId: REKORDI_EKSTREMI[0].id },
-      clouds: { items: OBLACI_PADAVINE, barId: "cloudsTabsBar", panelId: "cloudsPanel", viewName: "oblaci", activeId: OBLACI_PADAVINE[0].id },
-      bio: { items: BIOMETEOROLOGIJA_SAVETI, barId: "bioTabsBar", panelId: "bioPanel", viewName: "saveti", activeId: BIOMETEOROLOGIJA_SAVETI[0].id },
-      glossary: { items: RECNIK_POJMOVA, barId: "glossaryTabsBar", panelId: "glossaryPanel", viewName: "recnik", activeId: RECNIK_POJMOVA[0].id },
-      archive: { items: ARHIVA_BELESKE, barId: "archiveTabsBar", panelId: "archivePanel", viewName: "beleske", activeId: ARHIVA_BELESKE[0].id }
-    };
-
-    function loadSavedPrefs() {
-      try {
-        const raw = localStorage.getItem(PREFS_STORAGE_KEY);
-        const p = JSON.parse(raw || "{}");
-        if (p && typeof p.view === "string" && document.getElementById("view-" + p.view)) {
-          TRENUTNI_VIEW = p.view;
-        }
-        if (p && typeof p.filter === "string" && ["svi", "padavine", "suvo", "mraz"].includes(p.filter)) {
-          TRENUTNI_FILTER = p.filter;
-        }
-      } catch (e) {}
-    }
-
-    function savePrefs() {
-      try {
-        localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({
-          view: TRENUTNI_VIEW,
-          filter: TRENUTNI_FILTER
-        }));
-      } catch (e) {}
+    function isRainWmoCode(code) {
+      return [51, 53, 55, 61, 63, 65, 80, 81, 82].includes(Number(code));
     }
 
     function getIntensityLevelByMm(mm) {
@@ -2229,34 +1752,124 @@ S obzirom na sve navedene faktore — istorijski jak El Nino, istorijski novemba
       return "slaba";
     }
 
-    function mapWmoAndMmToIcon(code, precipSum) {
-      const mm = Number(precipSum || 0);
+    function resolveHourPhaseAndIcon(code, precipMm, tempC) {
+      const mm = Number(precipMm || 0);
+      const t = Number(tempC);
+      const hasTemp = !isNaN(t);
+      const hasPrecip = mm > 0.05 || isSnowWmoCode(code) || isIceWmoCode(code) || isRainWmoCode(code);
       const lvl = getIntensityLevelByMm(mm);
 
-      if ([95, 96, 99].includes(code)) return mm <= 0.05 ? "grmljavina-samo" : "grmljavina-" + lvl;
-      if ([56, 57, 66, 67].includes(code)) return "ledena-" + lvl;
-      if ([71, 73, 75, 77, 85, 86].includes(code)) {
-        const snowLvl = lvl === "jaka" ? "jak" : (lvl === "umerena" ? "umeren" : "slab");
-        return "sneg-" + snowLvl;
+      if ([95, 96, 99].includes(code)) {
+        return {
+          phase: mm <= 0.05 ? "grmljavina" : "grmljavina-kisa",
+          icon: mm <= 0.05 ? "grmljavina-samo" : "grmljavina-" + lvl
+        };
       }
-      if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) return "kisa-" + lvl;
-      if ([45, 48].includes(code)) return "magla";
-      if (mm >= 8) return "kisa-jaka";
-      if (mm >= 2.5) return "kisa-umerena";
-      if (mm > 0.2) return "kisa-slaba";
-      if ([0, 1, 2].includes(code)) return "sunce";
-      return "oblacno";
+
+      if (!hasPrecip) {
+        if ([45, 48].includes(code)) return { phase: "magla", icon: "magla" };
+        if ([0, 1, 2].includes(code)) return { phase: "sunce", icon: "sunce" };
+        return { phase: "oblacno", icon: "oblacno" };
+      }
+
+      if (isIceWmoCode(code) || (isRainWmoCode(code) && hasTemp && t <= 0)) {
+        return { phase: "ledena", icon: "ledena-" + lvl };
+      }
+
+      if (isSnowWmoCode(code)) {
+        if (hasTemp && t > 2.0) {
+          return { phase: "kisa", icon: "kisa-" + lvl };
+        }
+        const snowLvl = lvl === "jaka" ? "jak" : (lvl === "umerena" ? "umeren" : "slab");
+        return { phase: "sneg", icon: "sneg-" + snowLvl };
+      }
+
+      if (hasTemp && t <= 1.2 && mm > 0.05) {
+        const snowLvl = lvl === "jaka" ? "jak" : (lvl === "umerena" ? "umeren" : "slab");
+        return { phase: "sneg", icon: "sneg-" + snowLvl };
+      }
+
+      return { phase: "kisa", icon: "kisa-" + lvl };
     }
 
-    function describeWmoCode(code, precipSum) {
+    function calcHourGroundSnowCm(hourItem) {
+      const t = Number(hourItem.temp);
+      const mm = Number(hourItem.precip || 0);
+      const modelSnowCm = (hourItem.modelSnowfall !== null && hourItem.modelSnowfall !== undefined && !isNaN(Number(hourItem.modelSnowfall)))
+        ? Number(hourItem.modelSnowfall)
+        : null;
+      const isSnow = hourItem.phase === "sneg" || isSnowWmoCode(hourItem.code) || (modelSnowCm !== null && modelSnowCm > 0);
+
+      if (!isSnow) return 0;
+      if (!isNaN(t) && t > 2.0) return 0;
+
+      let baseCm = 0;
+      if (modelSnowCm !== null && modelSnowCm > 0) {
+        baseCm = modelSnowCm;
+      } else if (mm > 0.05) {
+        const ratio = (!isNaN(t) && t <= -1) ? 1.0 : ((!isNaN(t) && t <= 0.5) ? 0.75 : 0.45);
+        baseCm = mm * ratio;
+      }
+
+      if (baseCm <= 0) return 0;
+
+      let retention = 1.0;
+      if (!isNaN(t)) {
+        if (t > 1.0) retention = 0.45;
+        else if (t > 0.0) retention = 0.75;
+      }
+
+      return Number((baseCm * retention).toFixed(1));
+    }
+
+    function computeDailySnowAccumulationCm(hourlySlots, item) {
+      let sumSlots = 0;
+      if (Array.isArray(hourlySlots) && hourlySlots.length > 0) {
+        hourlySlots.forEach(s => {
+          sumSlots += calcHourGroundSnowCm(s);
+        });
+      }
+
+      const explicitSnow = (item && item.snowOnGroundCm !== undefined && item.snowOnGroundCm !== null && !isNaN(Number(item.snowOnGroundCm)))
+        ? Number(item.snowOnGroundCm)
+        : null;
+
+      if (sumSlots > 0.05) {
+        return Number(sumSlots.toFixed(1));
+      }
+      if (explicitSnow !== null && explicitSnow > 0.05) {
+        return Number(explicitSnow.toFixed(1));
+      }
+      return 0;
+    }
+
+    function mapWmoAndMmToIcon(code, precipSum, tempC = null) {
+      return resolveHourPhaseAndIcon(code, precipSum, tempC).icon;
+    }
+
+    function describeWmoCode(code, precipSum, minC = null, maxC = null) {
       const mm = Number(precipSum || 0);
       const lvl = getIntensityLevelByMm(mm);
+      const refTemp = (maxC !== null && !isNaN(Number(maxC))) ? Number(maxC) : ((minC !== null && !isNaN(Number(minC))) ? Number(minC) : null);
+
       if ([95, 96, 99].includes(code)) {
         return mm <= 0.05 ? "grmljavina" : `grmljavina i ${lvl === "jaka" ? "jaka kiša" : lvl === "umerena" ? "kiša" : "slaba kiša"}`;
       }
-      if ([56, 57, 66, 67].includes(code)) return `${lvl === "jaka" ? "jaka" : lvl === "umerena" ? "umerena" : "slaba"} ledena kiša`;
-      if ([71, 73, 75, 77, 85, 86].includes(code)) return `${lvl === "jaka" ? "jak" : lvl === "umerena" ? "umeren" : "slab"} sneg`;
-      if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) return `${lvl === "jaka" ? "jaka" : lvl === "umerena" ? "umerena" : "slaba"} kiša`;
+      if (isIceWmoCode(code) || (isRainWmoCode(code) && refTemp !== null && refTemp <= 0)) {
+        return `${lvl === "jaka" ? "jaka" : lvl === "umerena" ? "umerena" : "slaba"} ledena kiša`;
+      }
+      if (isSnowWmoCode(code)) {
+        if (refTemp !== null && refTemp > 2.5) {
+          return `promenljivo uz padavine i ${lvl === "jaka" ? "jaku kišu" : lvl === "umerena" ? "kišu" : "slabiju kišu"}`;
+        }
+        return `${lvl === "jaka" ? "jak" : lvl === "umerena" ? "umeren" : "slab"} sneg`;
+      }
+      if (isRainWmoCode(code)) {
+        if (refTemp !== null && refTemp <= 1.0 && mm > 0.05) {
+          return `${lvl === "jaka" ? "jak" : lvl === "umerena" ? "umeren" : "slab"} sneg ili susnežica`;
+        }
+        return `${lvl === "jaka" ? "jaka" : lvl === "umerena" ? "umerena" : "slaba"} kiša`;
+      }
 
       const map = {
         0: "vedro uz sunčane intervale",
@@ -2341,7 +1954,7 @@ S obzirom na sve navedene faktore — istorijski jak El Nino, istorijski novemba
         setLiveStatusUI("Osvežavam uživo...", true);
       }
 
-      const wxUrl = `https://api.open-meteo.com/v1/forecast?latitude=${ACTIVE_LOCATION.lat}&longitude=${ACTIVE_LOCATION.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_min,precipitation_sum,precipitation_probability_max,sunshine_duration,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunrise,sunset,uv_index_max&hourly=temperature_2m,apparent_temperature,precipitation,precipitation_probability,weather_code,wind_speed_10m&wind_speed_unit=ms&timezone=${encodeURIComponent(ACTIVE_LOCATION.tz)}&forecast_days=7`;
+      const wxUrl = `https://api.open-meteo.com/v1/forecast?latitude=${ACTIVE_LOCATION.lat}&longitude=${ACTIVE_LOCATION.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_min,precipitation_sum,snowfall_sum,precipitation_probability_max,sunshine_duration,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunrise,sunset,uv_index_max&hourly=temperature_2m,apparent_temperature,precipitation,precipitation_probability,snowfall,weather_code,wind_speed_10m&wind_speed_unit=ms&timezone=${encodeURIComponent(ACTIVE_LOCATION.tz)}&forecast_days=7`;
       const aqiUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${ACTIVE_LOCATION.lat}&longitude=${ACTIVE_LOCATION.lon}&hourly=european_aqi,pm2_5,pm10&timezone=${encodeURIComponent(ACTIVE_LOCATION.tz)}&forecast_days=7`;
 
       try {
@@ -2369,6 +1982,7 @@ S obzirom na sve navedene faktore — istorijski jak El Nino, istorijski novemba
             const hourNum = Number(hh);
             if (isNaN(hourNum) || hourNum < 0 || hourNum > 23) return;
             if (!hourlyMap[dayStr]) hourlyMap[dayStr] = [];
+
             const tVal = Array.isArray(h.temperature_2m) ? Math.round(Number(h.temperature_2m[idx] ?? 0)) : 0;
             const wVal = Array.isArray(h.wind_speed_10m) ? Number(h.wind_speed_10m[idx] ?? 0) : 0;
             const appVal = (Array.isArray(h.apparent_temperature) && h.apparent_temperature[idx] !== null && h.apparent_temperature[idx] !== undefined)
@@ -2378,7 +1992,12 @@ S obzirom na sve navedene faktore — istorijski jak El Nino, istorijski novemba
             const popVal = (Array.isArray(h.precipitation_probability) && h.precipitation_probability[idx] !== null && h.precipitation_probability[idx] !== undefined)
               ? Math.round(Number(h.precipitation_probability[idx]))
               : null;
+            const snowVal = (Array.isArray(h.snowfall) && h.snowfall[idx] !== null && h.snowfall[idx] !== undefined)
+              ? Number(h.snowfall[idx])
+              : null;
             const cVal = Array.isArray(h.weather_code) ? Number(h.weather_code[idx] ?? 3) : 3;
+            const resolved = resolveHourPhaseAndIcon(cVal, pVal, tVal);
+
             hourlyMap[dayStr].push({
               hour: hourNum,
               time: `${hh}:00`,
@@ -2386,7 +2005,10 @@ S obzirom na sve navedene faktore — istorijski jak El Nino, istorijski novemba
               feels: appVal,
               precip: pVal,
               pop: popVal,
-              icon: mapWmoAndMmToIcon(cVal, pVal)
+              modelSnowfall: snowVal,
+              code: cVal,
+              phase: resolved.phase,
+              icon: resolved.icon
             });
           });
         }
@@ -2428,12 +2050,17 @@ S obzirom na sve navedene faktore — istorijski jak El Nino, istorijski novemba
           const sunriseStr = formatHhMm(d.sunrise[idx]);
           const sunsetStr = formatHhMm(d.sunset[idx]);
           const uvMax = Number(d.uv_index_max[idx] ?? 0).toFixed(0);
-          const desc = describeWmoCode(code, precipSum);
+          const desc = describeWmoCode(code, precipSum, minNum, maxNum);
           const zanimljivost = SVETSKE_ZANIMLJIVOSTI[idx % SVETSKE_ZANIMLJIVOSTI.length];
 
+          const dayHours = hourlyMap[isoDate] || [];
+          const modelDailySnow = (Array.isArray(d.snowfall_sum) && d.snowfall_sum[idx] !== null && d.snowfall_sum[idx] !== undefined)
+            ? Number(d.snowfall_sum[idx])
+            : null;
+          const snowGroundCm = computeDailySnowAccumulationCm(dayHours, { snowOnGroundCm: modelDailySnow });
+
           const aqiStats = getDailyAqiStats(isoDate);
-          const fallbackMatch = PROGNOZA.find(p => p.isoDatum === isoDate);
-          const aqiNum = aqiStats ? aqiStats.avgAqi : (fallbackMatch && fallbackMatch.aqi ? fallbackMatch.aqi : 42);
+          const aqiNum = aqiStats ? aqiStats.avgAqi : 42;
           const aqiInfo = describeAqiValue(aqiNum);
           const pmSuffix = aqiStats && aqiStats.avgPm25 ? `, PM2.5 oko ${aqiStats.avgPm25} µg/m³` : "";
 
@@ -2451,10 +2078,14 @@ S obzirom na sve navedene faktore — istorijski jak El Nino, istorijski novemba
           const tUve = getHourTemp(20);
           const tNoc = getHourTemp(23);
 
+          const snowLine = snowGroundCm > 0
+            ? `\nSneg na tlu: oko ${snowGroundCm.toFixed(1)} cm (prema temperaturi i modelu).`
+            : "";
+
           const prefixPlace = ACTIVE_LOCATION.name ? `${ACTIVE_LOCATION.name} • ` : "";
           const opis = `${prefixPlace}${isoDate}: očekuje se ${desc}. Maksimalna temperatura oko ${maxNum} °C, minimalna oko ${minNum} °C (osećaj hladnoće do ${feelsMinNum}°).
 
-Padavine: ${precipSum.toFixed(1)} mm (${precipProb}% verovatnoća, oko ${sunHours} h sunca).
+Padavine: ${precipSum.toFixed(1)} mm (${precipProb}% verovatnoća, oko ${sunHours} h sunca).${snowLine}
 Delovi dana: prepodne ${tPre}, popodne ${tPop}, uveče ${tUve}, noću ${tNoc}.
 Vetar: maksimalno ${windMs} m/s sa ${windDir}, udari do ${gustMs} m/s.
 Početak i kraj dana: ${sunriseStr}–${sunsetStr}, UV indeks ${uvMax}.
@@ -2464,11 +2095,12 @@ Zanimljivost: ${zanimljivost}`;
           return {
             id: "live-" + isoDate,
             isoDatum: isoDate,
-            icon: mapWmoAndMmToIcon(code, precipSum),
+            icon: mapWmoAndMmToIcon(code, precipSum, maxNum),
             min: formatTemp(minNum),
             max: formatTemp(maxNum),
             feelsMin: formatTemp(feelsMinNum),
             precipProb,
+            snowGroundCm,
             aqi: aqiNum,
             zanimljivost,
             opis
@@ -2558,7 +2190,19 @@ Zanimljivost: ${zanimljivost}`;
         ? Number(baseItem.precipProb)
         : (probMatch ? Number(probMatch[1]) : null);
 
+      const tempObj = {
+        ...baseItem,
+        uid,
+        dayOffset,
+        isoDatum: isoStr
+      };
+      const hourlyPreview = getHourlySlotsForDay(tempObj);
+      const snowGroundCm = computeDailySnowAccumulationCm(hourlyPreview, baseItem);
+
       let fullDesc = baseItem.opis || "";
+      if (snowGroundCm > 0 && !/Sneg na tlu:/i.test(fullDesc)) {
+        fullDesc = `${fullDesc}\nSneg na tlu: oko ${snowGroundCm.toFixed(1)} cm.`;
+      }
       if (!/Indeks zagađenosti vazduha:/i.test(fullDesc)) {
         fullDesc = `${fullDesc}\nIndeks zagađenosti vazduha: ${aqiInfo.text}.`;
       }
@@ -2577,6 +2221,7 @@ Zanimljivost: ${zanimljivost}`;
         isoDatum: isoStr,
         feelsMin: feelsMinVal,
         precipProb: precipProbVal,
+        snowGroundCm,
         aqi: aqiVal,
         hasRhmzAlert,
         rhmzAlerts: alerts,
@@ -2614,6 +2259,7 @@ Zanimljivost: ${zanimljivost}`;
         max: avgMax !== null ? formatTemp(avgMax) : "—",
         feelsMin: avgMin !== null ? formatTemp(avgMin - 1) : "—",
         precipProb: avgProb,
+        snowGroundCm: 0,
         aqi: avgAqi,
         zanimljivost,
         opis: `Prosečna vrednost trenutnog niza (min ${avgMin !== null ? formatTemp(avgMin) : "—"}, max ${avgMax !== null ? formatTemp(avgMax) : "—"}). Padavine: 0.0 mm (${avgProb}% verovatnoća). Vetar: slab promenljiv. Početak i kraj dana: zavisi od datuma.\nIndeks zagađenosti vazduha: ${aqiInfo.text}.\nZanimljivost: ${zanimljivost}`
@@ -2623,7 +2269,7 @@ Zanimljivost: ${zanimljivost}`;
     function getAktivniDani() {
       const izvorNiz = (USE_LIVE_MODE && Array.isArray(LIVE_FORECAST_ITEMS) && LIVE_FORECAST_ITEMS.length > 0)
         ? LIVE_FORECAST_ITEMS
-        : PROGNOZA;
+        : [];
 
       const targetCount = 7;
       const now = new Date();
@@ -2669,28 +2315,15 @@ Zanimljivost: ${zanimljivost}`;
 
       let rawSlots = [];
       if (USE_LIVE_MODE && LIVE_HOURLY_BY_DAY[item.isoDatum] && LIVE_HOURLY_BY_DAY[item.isoDatum].length > 0) {
-        rawSlots = LIVE_HOURLY_BY_DAY[item.isoDatum].map(s => ({
-          ...s,
-          pop: (s.pop !== null && s.pop !== undefined && !isNaN(Number(s.pop))) ? Number(s.pop) : dayProb
-        }));
-      } else {
-        const minN = parseTempNum(item.min) ?? 0;
-        const maxN = parseTempNum(item.max) ?? 5;
-        for (let h = 0; h < 24; h++) {
-          const phase = Math.sin(((h - 7) / 24) * Math.PI * 2);
-          const norm = (phase + 1) / 2;
-          const temp = Math.round(minN + (maxN - minN) * norm);
-          const feels = calcFeelsLikeC(temp, 2.2);
-          rawSlots.push({
-            hour: h,
-            time: `${String(h).padStart(2, "0")}:00`,
-            temp,
-            feels,
-            precip: 0,
-            pop: dayProb,
-            icon: item.icon
-          });
-        }
+        rawSlots = LIVE_HOURLY_BY_DAY[item.isoDatum].map(s => {
+          const resolved = resolveHourPhaseAndIcon(s.code, s.precip, s.temp);
+          return {
+            ...s,
+            pop: (s.pop !== null && s.pop !== undefined && !isNaN(Number(s.pop))) ? Number(s.pop) : dayProb,
+            phase: resolved.phase,
+            icon: resolved.icon
+          };
+        });
       }
 
       rawSlots.sort((a, b) => a.hour - b.hour);
@@ -2750,6 +2383,9 @@ Zanimljivost: ${zanimljivost}`;
       const probVal = (item && item.precipProb !== undefined && item.precipProb !== null && !isNaN(Number(item.precipProb)))
         ? Number(item.precipProb)
         : (probMatch ? Number(probMatch[1]) : null);
+      const snowCm = (item && item.snowGroundCm !== undefined && item.snowGroundCm !== null && !isNaN(Number(item.snowGroundCm)))
+        ? Number(item.snowGroundCm)
+        : 0;
       const windMatch = opisText.match(/Vetar:\s*([^\n(]+)/i);
       const parts = [];
 
@@ -2761,6 +2397,9 @@ Zanimljivost: ${zanimljivost}`;
         parts.push(`💧 ${mmMatch[1]}`);
       }
 
+      if (snowCm > 0) {
+        parts.push(`❄️ Sneg na tlu ${snowCm.toFixed(1)} cm`);
+      }
       if (item && item.feelsMin) parts.push("🥶 Osećaj " + item.feelsMin);
       if (windMatch) parts.push("💨 " + windMatch[1].trim());
       return parts.join(" • ");
@@ -2773,6 +2412,9 @@ Zanimljivost: ${zanimljivost}`;
       const probVal = (item && item.precipProb !== undefined && item.precipProb !== null && !isNaN(Number(item.precipProb)))
         ? Number(item.precipProb)
         : (probMatch ? Number(probMatch[1]) : null);
+      const snowCm = (item && item.snowGroundCm !== undefined && item.snowGroundCm !== null && !isNaN(Number(item.snowGroundCm)))
+        ? Number(item.snowGroundCm)
+        : 0;
       const windMatch = opisText.match(/Vetar:\s*([^\n.]+)/i);
       const dayBounds = opisText.match(/(\d{2}:\d{2})–(\d{2}:\d{2})/);
       const uvMatch = opisText.match(/(UV indeks\s*\d+[^.\n]*)/i);
@@ -2784,6 +2426,9 @@ Zanimljivost: ${zanimljivost}`;
         chips.push({ text: `💧 Verovatnoća padavina: ${probVal}%`, cls: "" });
       } else if (mmMatch) {
         chips.push({ text: "💧 Padavine: " + mmMatch[1], cls: "" });
+      }
+      if (snowCm > 0) {
+        chips.push({ text: `❄️ Sneg na tlu: ${snowCm.toFixed(1)} cm`, cls: "" });
       }
       if (windMatch) chips.push({ text: "💨 Vetar: " + windMatch[1].trim(), cls: "" });
       if (dayBounds) chips.push({ text: `🌅 Dan: ${dayBounds[1]}–${dayBounds[2]}`, cls: "" });
@@ -2823,6 +2468,7 @@ Zanimljivost: ${zanimljivost}`;
             : "";
           const miniMeta = getCardMiniMeta(item.opis, item);
           const miniHtml = miniMeta ? `<div class="day-mini-meta">${miniMeta}</div>` : "";
+          const maxEmoji = getTempEmoji(item.max);
           return `
             <button class="day-card" style="animation-delay:${Math.min(idx * 28, 200)}ms" id="card-${item.uid}" type="button" onclick="openDay('${item.uid}')">
               <div class="day-badge">
@@ -2841,7 +2487,7 @@ Zanimljivost: ${zanimljivost}`;
               </div>
               <div class="temp-box">
                 <span class="t-min">${item.min}</span>
-                <span class="t-max">${item.max}</span>
+                <span class="t-max">${item.max}${maxEmoji ? " " + maxEmoji : ""}</span>
               </div>
               <span class="chev">›</span>
             </button>
@@ -3090,11 +2736,13 @@ Zanimljivost: ${zanimljivost}`;
         return m !== null && m <= 0;
       });
       const wetDays = AKTIVNI_DANI.filter(d => isWetIcon(d.icon));
+      const snowDays = AKTIVNI_DANI.filter(d => Number(d.snowGroundCm) > 0);
       const pollutedDays = AKTIVNI_DANI.filter(d => Number(d.aqi) > 50);
       const frostList = frostDays.length ? frostDays.map(d => `${d.dan} (${d.datumKratko}, min ${d.min})`).join(", ") : "nema dana sa min ≤ 0°";
       const wetList = wetDays.length ? wetDays.map(d => `${d.dan} (${d.datumKratko})`).join(", ") : "nema dana sa padavinama";
+      const snowList = snowDays.length ? snowDays.map(d => `${d.dan} (${Number(d.snowGroundCm).toFixed(1)} cm na tlu)`).join(", ") : "nema očekivanog snega na tlu";
       const aqiList = pollutedDays.length ? pollutedDays.map(d => `${d.dan} (AQI ${d.aqi})`).join(", ") : "kvalitet vazduha uglavnom dobar";
-      return `${item.tekst}\n\n• Dani sa mrazom (min ≤ 0°): ${frostList}.\n• Dani sa padavinama: ${wetList}.\n• Kvalitet vazduha (AQI > 50): ${aqiList}.`;
+      return `${item.tekst}\n\n• Dani sa mrazom (min ≤ 0°): ${frostList}.\n• Dani sa padavinama: ${wetList}.\n• Sneg na tlu: ${snowList}.\n• Kvalitet vazduha (AQI > 50): ${aqiList}.`;
     }
 
     function getSavedUserNotes() {
@@ -3314,13 +2962,14 @@ Zanimljivost: ${zanimljivost}`;
       const item = AKTIVNI_DANI.find(d => d.uid === uid);
       if (!item) return;
       const ik = IKONICE[item.icon] || IKONICE.oblacno;
+      const maxEmoji = getTempEmoji(item.max);
       document.getElementById("modalDate").textContent = item.datumPun;
       document.getElementById("modalTitle").textContent = item.hasRhmzAlert ? `${item.dan} !` : item.dan;
       document.getElementById("modalSummary").classList.remove("hidden");
       document.getElementById("modalIcon").innerHTML = ik.svg;
       document.getElementById("modalCondition").textContent = ik.naziv;
       document.getElementById("modalMin").textContent = "Min " + item.min;
-      document.getElementById("modalMax").textContent = "Max " + item.max;
+      document.getElementById("modalMax").textContent = "Max " + item.max + (maxEmoji ? " " + maxEmoji : "");
 
       const chips = extractMetaChips(item.opis, item);
       if (item.hasRhmzAlert) chips.unshift({ text: "! RHMZ upozorenje", cls: "aqi-bad" });
@@ -3345,12 +2994,16 @@ Zanimljivost: ${zanimljivost}`;
           const slotIco = IKONICE[s.icon] || ik;
           const pNum = Number(s.precip || 0);
           const popLabel = (s.pop !== null && s.pop !== undefined && !isNaN(Number(s.pop))) ? `💧 ${Number(s.pop)}%` : "";
-          const subText = pNum > 0.05 ? `${pNum.toFixed(1)} mm` : `🥶 ${formatTemp(s.feels)}`;
+          const hourSnowCm = calcHourGroundSnowCm(s);
+          const hourEmoji = getTempEmoji(s.temp);
+          const subText = hourSnowCm > 0.05
+            ? `❄️ ${hourSnowCm.toFixed(1)} cm`
+            : (pNum > 0.05 ? `${pNum.toFixed(1)} mm` : `🥶 ${formatTemp(s.feels)}`);
           return `
             <div class="hour-slot">
               <span class="h-time">${s.time}</span>
               <span class="h-ico" aria-hidden="true">${slotIco.svg}</span>
-              <span class="h-temp">${formatTemp(s.temp)}</span>
+              <span class="h-temp">${formatTemp(s.temp)}${hourEmoji ? " " + hourEmoji : ""}</span>
               ${popLabel ? `<span class="h-pop">${popLabel}</span>` : ""}
               <span class="h-sub">${subText}</span>
             </div>
