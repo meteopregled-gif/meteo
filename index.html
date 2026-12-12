@@ -1235,7 +1235,7 @@
 
     .hour-slot {
       flex: 0 0 auto;
-      min-width: 62px;
+      min-width: 66px;
       padding: 8px 7px;
       border-radius: 12px;
       background: var(--surface);
@@ -1277,12 +1277,20 @@
       color: var(--text);
     }
 
+    .hour-slot .h-pop {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #2563eb;
+      margin-top: 2px;
+    }
+
     .hour-slot .h-sub {
       display: block;
       font-size: 10.5px;
       font-weight: 700;
       color: #475569;
-      margin-top: 2px;
+      margin-top: 1px;
     }
 
     .modal-desc {
@@ -1721,6 +1729,7 @@ Klikni ispod za zvanični prikaz po datumima i regionima.`,
         min: "0°",
         max: "5°",
         feelsMin: "-3°",
+        precipProb: 55,
         aqi: 48,
         zanimljivost: SVETSKE_ZANIMLJIVOSTI[0],
         opis: `U subotu promenljivo i hladno uz povremeni slab sneg ili susnežicu. Maksimalna temperatura oko 5 °C.
@@ -1739,6 +1748,7 @@ Indeks zagađenosti vazduha: 48 (umereno zagađen, PM2.5 oko 19 µg/m³).`
         min: "-1°",
         max: "6°",
         feelsMin: "-2°",
+        precipProb: 15,
         aqi: 54,
         zanimljivost: SVETSKE_ZANIMLJIVOSTI[1],
         opis: `U nedelju pretežno oblačno i suvo vreme uz hladno jutro. Maksimalna temperatura oko 6 °C.
@@ -1757,6 +1767,7 @@ Indeks zagađenosti vazduha: 54 (umereno zagađen, slabiji vetar zadržava čest
         min: "0°",
         max: "8°",
         feelsMin: "0°",
+        precipProb: 80,
         aqi: 34,
         zanimljivost: SVETSKE_ZANIMLJIVOSTI[2],
         opis: `U ponedeljak oblačno sa kišom, naročito u prvom delu dana i uveče. Maksimalna temperatura oko 8 °C.
@@ -1775,6 +1786,7 @@ Indeks zagađenosti vazduha: 34 (dobar kvalitet vazduha — padavine ispiraju č
         min: "0°",
         max: "4°",
         feelsMin: "-1°",
+        precipProb: 50,
         aqi: 38,
         zanimljivost: SVETSKE_ZANIMLJIVOSTI[3],
         opis: `U utorak oblačno i svežije uz povremenu slabu kišu. Maksimalna temperatura oko 4 °C.
@@ -1793,6 +1805,7 @@ Indeks zagađenosti vazduha: 38 (dobar kvalitet vazduha).`
         min: "-1°",
         max: "7°",
         feelsMin: "-2°",
+        precipProb: 20,
         aqi: 58,
         zanimljivost: SVETSKE_ZANIMLJIVOSTI[4],
         opis: `U sredu promenljivo oblačno sa sunčanim intervalima i suvo. Maksimalna temperatura oko 7 °C.
@@ -1811,6 +1824,7 @@ Indeks zagađenosti vazduha: 58 (umereno zagađen, moguća večernja magla i dim
         min: "-3°",
         max: "7°",
         feelsMin: "-4°",
+        precipProb: 10,
         aqi: 64,
         zanimljivost: SVETSKE_ZANIMLJIVOSTI[5],
         opis: `U četvrtak promenljivo oblačno sa sunčanim intervalima i suvo. Maksimalna temperatura oko 7 °C.
@@ -1829,6 +1843,7 @@ Indeks zagađenosti vazduha: 64 (zagađen — temperaturna inverzija u jutarnjim
         min: "-3°",
         max: "5°",
         feelsMin: "-4°",
+        precipProb: 20,
         aqi: 52,
         zanimljivost: SVETSKE_ZANIMLJIVOSTI[6],
         opis: `U petak promenljivo oblačno sa sunčanim intervalima i suvo. Maksimalna temperatura oko 5 °C.
@@ -2054,8 +2069,8 @@ S obzirom na sve navedene faktore — istorijski jak El Nino, istorijski novemba
         id: "vodic-uzivo-lokacija",
         izvor: "Meteo vodič",
         datum: "Decembar 2026.",
-        naslov: "Satni pregled (3 dana), osećaj hladnoće, AQI i GPS lokacija",
-        tekst: `Satni prikaz ide sat po sat isključivo za prva 3 dana kada su modeli najpouzdaniji, dok za tekući dan automatski izbacuje prošle sate. Poslednji izabrani tab i filter automatski se pamte.`
+        naslov: "Satni pregled (3 dana), verovatnoća padavina, AQI i GPS lokacija",
+        tekst: `Satni prikaz ide sat po sat isključivo za prva 3 dana kada su modeli najpouzdaniji, uz verovatnoću padavina po satu i na glavnoj kartici dana, dok za tekući dan automatski izbacuje prošle sate.`
       }
     ];
 
@@ -2326,7 +2341,7 @@ S obzirom na sve navedene faktore — istorijski jak El Nino, istorijski novemba
         setLiveStatusUI("Osvežavam uživo...", true);
       }
 
-      const wxUrl = `https://api.open-meteo.com/v1/forecast?latitude=${ACTIVE_LOCATION.lat}&longitude=${ACTIVE_LOCATION.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_min,precipitation_sum,precipitation_probability_max,sunshine_duration,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunrise,sunset,uv_index_max&hourly=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&wind_speed_unit=ms&timezone=${encodeURIComponent(ACTIVE_LOCATION.tz)}&forecast_days=7`;
+      const wxUrl = `https://api.open-meteo.com/v1/forecast?latitude=${ACTIVE_LOCATION.lat}&longitude=${ACTIVE_LOCATION.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_min,precipitation_sum,precipitation_probability_max,sunshine_duration,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunrise,sunset,uv_index_max&hourly=temperature_2m,apparent_temperature,precipitation,precipitation_probability,weather_code,wind_speed_10m&wind_speed_unit=ms&timezone=${encodeURIComponent(ACTIVE_LOCATION.tz)}&forecast_days=7`;
       const aqiUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${ACTIVE_LOCATION.lat}&longitude=${ACTIVE_LOCATION.lon}&hourly=european_aqi,pm2_5,pm10&timezone=${encodeURIComponent(ACTIVE_LOCATION.tz)}&forecast_days=7`;
 
       try {
@@ -2360,6 +2375,9 @@ S obzirom na sve navedene faktore — istorijski jak El Nino, istorijski novemba
               ? Math.round(Number(h.apparent_temperature[idx]))
               : calcFeelsLikeC(tVal, wVal);
             const pVal = Array.isArray(h.precipitation) ? Number(h.precipitation[idx] ?? 0) : 0;
+            const popVal = (Array.isArray(h.precipitation_probability) && h.precipitation_probability[idx] !== null && h.precipitation_probability[idx] !== undefined)
+              ? Math.round(Number(h.precipitation_probability[idx]))
+              : null;
             const cVal = Array.isArray(h.weather_code) ? Number(h.weather_code[idx] ?? 3) : 3;
             hourlyMap[dayStr].push({
               hour: hourNum,
@@ -2367,6 +2385,7 @@ S obzirom na sve navedene faktore — istorijski jak El Nino, istorijski novemba
               temp: tVal,
               feels: appVal,
               precip: pVal,
+              pop: popVal,
               icon: mapWmoAndMmToIcon(cVal, pVal)
             });
           });
@@ -2449,6 +2468,7 @@ Zanimljivost: ${zanimljivost}`;
             min: formatTemp(minNum),
             max: formatTemp(maxNum),
             feelsMin: formatTemp(feelsMinNum),
+            precipProb,
             aqi: aqiNum,
             zanimljivost,
             opis
@@ -2533,6 +2553,10 @@ Zanimljivost: ${zanimljivost}`;
       const aqiInfo = describeAqiValue(aqiVal);
       const minNum = parseTempNum(baseItem.min);
       const feelsMinVal = baseItem.feelsMin || (minNum !== null ? formatTemp(minNum - 1) : "—");
+      const probMatch = (baseItem.opis || "").match(/\((\d+)%\s*verovatnoća/i);
+      const precipProbVal = baseItem.precipProb !== undefined && baseItem.precipProb !== null
+        ? Number(baseItem.precipProb)
+        : (probMatch ? Number(probMatch[1]) : null);
 
       let fullDesc = baseItem.opis || "";
       if (!/Indeks zagađenosti vazduha:/i.test(fullDesc)) {
@@ -2552,6 +2576,7 @@ Zanimljivost: ${zanimljivost}`;
         dayOffset,
         isoDatum: isoStr,
         feelsMin: feelsMinVal,
+        precipProb: precipProbVal,
         aqi: aqiVal,
         hasRhmzAlert,
         rhmzAlerts: alerts,
@@ -2569,10 +2594,16 @@ Zanimljivost: ${zanimljivost}`;
       const mins = stavke.map(s => parseTempNum(s.min)).filter(n => n !== null);
       const maxs = stavke.map(s => parseTempNum(s.max)).filter(n => n !== null);
       const aqis = stavke.map(s => Number(s.aqi)).filter(n => !isNaN(n));
+      const probs = stavke.map(s => {
+        if (s.precipProb !== undefined && s.precipProb !== null && !isNaN(Number(s.precipProb))) return Number(s.precipProb);
+        const m = (s.opis || "").match(/\((\d+)%\s*verovatnoća/i);
+        return m ? Number(m[1]) : null;
+      }).filter(n => n !== null);
 
       const avgMin = mins.length ? Math.round(mins.reduce((a, b) => a + b, 0) / mins.length) : null;
       const avgMax = maxs.length ? Math.round(maxs.reduce((a, b) => a + b, 0) / maxs.length) : null;
       const avgAqi = aqis.length ? Math.round(aqis.reduce((a, b) => a + b, 0) / aqis.length) : 45;
+      const avgProb = probs.length ? Math.round(probs.reduce((a, b) => a + b, 0) / probs.length) : 20;
       const zanimljivost = SVETSKE_ZANIMLJIVOSTI[dayIndex % SVETSKE_ZANIMLJIVOSTI.length];
       const aqiInfo = describeAqiValue(avgAqi);
 
@@ -2582,9 +2613,10 @@ Zanimljivost: ${zanimljivost}`;
         min: avgMin !== null ? formatTemp(avgMin) : "—",
         max: avgMax !== null ? formatTemp(avgMax) : "—",
         feelsMin: avgMin !== null ? formatTemp(avgMin - 1) : "—",
+        precipProb: avgProb,
         aqi: avgAqi,
         zanimljivost,
-        opis: `Prosečna vrednost trenutnog niza (min ${avgMin !== null ? formatTemp(avgMin) : "—"}, max ${avgMax !== null ? formatTemp(avgMax) : "—"}). Padavine: 0.0 mm. Vetar: slab promenljiv. Početak i kraj dana: zavisi od datuma.\nIndeks zagađenosti vazduha: ${aqiInfo.text}.\nZanimljivost: ${zanimljivost}`
+        opis: `Prosečna vrednost trenutnog niza (min ${avgMin !== null ? formatTemp(avgMin) : "—"}, max ${avgMax !== null ? formatTemp(avgMax) : "—"}). Padavine: 0.0 mm (${avgProb}% verovatnoća). Vetar: slab promenljiv. Početak i kraj dana: zavisi od datuma.\nIndeks zagađenosti vazduha: ${aqiInfo.text}.\nZanimljivost: ${zanimljivost}`
       };
     }
 
@@ -2631,10 +2663,16 @@ Zanimljivost: ${zanimljivost}`;
       const now = new Date();
       const isToday = item.dayOffset === 0;
       const currentHour = now.getHours();
+      const dayProb = (item.precipProb !== undefined && item.precipProb !== null && !isNaN(Number(item.precipProb)))
+        ? Number(item.precipProb)
+        : 15;
 
       let rawSlots = [];
       if (USE_LIVE_MODE && LIVE_HOURLY_BY_DAY[item.isoDatum] && LIVE_HOURLY_BY_DAY[item.isoDatum].length > 0) {
-        rawSlots = LIVE_HOURLY_BY_DAY[item.isoDatum].slice();
+        rawSlots = LIVE_HOURLY_BY_DAY[item.isoDatum].map(s => ({
+          ...s,
+          pop: (s.pop !== null && s.pop !== undefined && !isNaN(Number(s.pop))) ? Number(s.pop) : dayProb
+        }));
       } else {
         const minN = parseTempNum(item.min) ?? 0;
         const maxN = parseTempNum(item.max) ?? 5;
@@ -2649,6 +2687,7 @@ Zanimljivost: ${zanimljivost}`;
             temp,
             feels,
             precip: 0,
+            pop: dayProb,
             icon: item.icon
           });
         }
@@ -2707,9 +2746,21 @@ Zanimljivost: ${zanimljivost}`;
 
     function getCardMiniMeta(opisText, item) {
       const mmMatch = opisText.match(/Padavine:\s*([0-9]+(?:[.,][0-9]+)?\s*mm)/i);
+      const probMatch = opisText.match(/\((\d+)%\s*verovatnoća/i);
+      const probVal = (item && item.precipProb !== undefined && item.precipProb !== null && !isNaN(Number(item.precipProb)))
+        ? Number(item.precipProb)
+        : (probMatch ? Number(probMatch[1]) : null);
       const windMatch = opisText.match(/Vetar:\s*([^\n(]+)/i);
       const parts = [];
-      if (mmMatch) parts.push("💧 " + mmMatch[1]);
+
+      if (mmMatch && probVal !== null) {
+        parts.push(`💧 ${mmMatch[1]} (${probVal}%)`);
+      } else if (probVal !== null) {
+        parts.push(`💧 ${probVal}%`);
+      } else if (mmMatch) {
+        parts.push(`💧 ${mmMatch[1]}`);
+      }
+
       if (item && item.feelsMin) parts.push("🥶 Osećaj " + item.feelsMin);
       if (windMatch) parts.push("💨 " + windMatch[1].trim());
       return parts.join(" • ");
@@ -2718,12 +2769,22 @@ Zanimljivost: ${zanimljivost}`;
     function extractMetaChips(opisText, item) {
       const chips = [];
       const mmMatch = opisText.match(/Padavine:\s*([0-9]+(?:[.,][0-9]+)?\s*mm)/i);
+      const probMatch = opisText.match(/\((\d+)%\s*verovatnoća/i);
+      const probVal = (item && item.precipProb !== undefined && item.precipProb !== null && !isNaN(Number(item.precipProb)))
+        ? Number(item.precipProb)
+        : (probMatch ? Number(probMatch[1]) : null);
       const windMatch = opisText.match(/Vetar:\s*([^\n.]+)/i);
       const dayBounds = opisText.match(/(\d{2}:\d{2})–(\d{2}:\d{2})/);
       const uvMatch = opisText.match(/(UV indeks\s*\d+[^.\n]*)/i);
 
       if (item && item.feelsMin) chips.push({ text: "🥶 Osećaj hladnoće: " + item.feelsMin, cls: "" });
-      if (mmMatch) chips.push({ text: "💧 Padavine: " + mmMatch[1], cls: "" });
+      if (mmMatch && probVal !== null) {
+        chips.push({ text: `💧 Padavine: ${mmMatch[1]} (${probVal}%)`, cls: "" });
+      } else if (probVal !== null) {
+        chips.push({ text: `💧 Verovatnoća padavina: ${probVal}%`, cls: "" });
+      } else if (mmMatch) {
+        chips.push({ text: "💧 Padavine: " + mmMatch[1], cls: "" });
+      }
       if (windMatch) chips.push({ text: "💨 Vetar: " + windMatch[1].trim(), cls: "" });
       if (dayBounds) chips.push({ text: `🌅 Dan: ${dayBounds[1]}–${dayBounds[2]}`, cls: "" });
       if (uvMatch) chips.push({ text: "🔆 " + uvMatch[1].trim(), cls: "" });
@@ -3283,12 +3344,14 @@ Zanimljivost: ${zanimljivost}`;
         stripEl.innerHTML = slots.map(s => {
           const slotIco = IKONICE[s.icon] || ik;
           const pNum = Number(s.precip || 0);
-          const subText = pNum > 0.05 ? `💧 ${pNum.toFixed(1)}` : `🥶 ${formatTemp(s.feels)}`;
+          const popLabel = (s.pop !== null && s.pop !== undefined && !isNaN(Number(s.pop))) ? `💧 ${Number(s.pop)}%` : "";
+          const subText = pNum > 0.05 ? `${pNum.toFixed(1)} mm` : `🥶 ${formatTemp(s.feels)}`;
           return `
             <div class="hour-slot">
               <span class="h-time">${s.time}</span>
               <span class="h-ico" aria-hidden="true">${slotIco.svg}</span>
               <span class="h-temp">${formatTemp(s.temp)}</span>
+              ${popLabel ? `<span class="h-pop">${popLabel}</span>` : ""}
               <span class="h-sub">${subText}</span>
             </div>
           `;
@@ -3372,3 +3435,4 @@ Zanimljivost: ${zanimljivost}`;
   </script>
 </body>
 </html>
+
