@@ -1,52 +1,28 @@
 <!DOCTYPE html>
 <html lang="sr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MeteoPregled — 7-dnevna prognoza</title>
   <style>
     :root {
-      --bg: #f8fafc;
+      --bg: #f4f6f9;
       --surface: #ffffff;
-      --surface-soft: #f1f5f9;
+      --surface-soft: #f8fafc;
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
       --accent: #e11d48;
       --accent-dark: #be123c;
-      --accent-soft: #ffe4e6;
-      --banner-bg: #1e293b;
-      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --accent-soft: #fff1f2;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
       --radius: 16px;
-      --ease-silk: cubic-bezier(0.16, 1, 0.3, 1);
-      --ease-spring: cubic-bezier(0.22, 1.15, 0.36, 1);
-    }
-
-    @keyframes fadeSlideUp {
-      from {
-        opacity: 0;
-        transform: translate3d(0, 12px, 0) scale(0.992);
-      }
-      to {
-        opacity: 1;
-        transform: translate3d(0, 0, 0) scale(1);
-      }
-    }
-
-    @keyframes tabPanelIn {
-      from {
-        opacity: 0;
-        transform: translate3d(0, 9px, 0);
-      }
-      to {
-        opacity: 1;
-        transform: translate3d(0, 0, 0);
-      }
+      --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     * {
       box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
     }
 
     html {
@@ -55,12 +31,12 @@
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
-      text-rendering: optimizeLegibility;
+      -moz-osx-font-smoothing: grayscale;
     }
 
     .topbar {
@@ -70,86 +46,82 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 20px;
+      padding: 12px 18px;
       background: rgba(255, 255, 255, 0.86);
-      backdrop-filter: blur(16px) saturate(140%);
-      -webkit-backdrop-filter: blur(16px) saturate(140%);
-      border-bottom: 1px solid rgba(226, 232, 40, 0.85);
-      border-bottom-color: rgba(226, 232, 240, 0.85);
-      transition: background 0.35s var(--ease-silk), box-shadow 0.35s var(--ease-silk);
+      backdrop-filter: blur(16px) saturate(150%);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+      transition: background 0.32s var(--ease-silk), border-color 0.32s var(--ease-silk);
     }
 
     .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 20px;
       font-weight: 800;
-      font-size: 18px;
       letter-spacing: -0.02em;
       color: var(--text);
       text-decoration: none;
-      transition: opacity 0.25s var(--ease-silk);
-    }
-
-    .brand:active {
-      opacity: 0.75;
     }
 
     .brand span {
       color: var(--accent);
     }
 
-    .menu-btn,
-    .close-btn {
-      width: 40px;
-      height: 40px;
+    .menu-btn {
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 18px;
+      font-size: 20px;
       cursor: pointer;
       display: grid;
       place-items: center;
       transition: background 0.28s var(--ease-silk), border-color 0.28s var(--ease-silk), transform 0.32s var(--ease-spring), box-shadow 0.28s var(--ease-silk);
     }
 
-    .menu-btn:hover,
-    .close-btn:hover {
+    .menu-btn:hover {
       background: var(--surface-soft);
       border-color: #cbd5e1;
       transform: translate3d(0, -1px, 0);
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
     }
 
-    .menu-btn:active,
-    .close-btn:active {
-      transform: scale(0.92);
+    .menu-btn:active {
+      transform: scale(0.94);
     }
 
     .drawer-scrim {
       position: fixed;
       inset: 0;
-      z-index: 45;
       background: rgba(15, 23, 42, 0.28);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      z-index: 45;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transition: opacity 0.38s var(--ease-silk), visibility 0s linear 0.38s;
+      backdrop-filter: blur(0px);
+      -webkit-backdrop-filter: blur(0px);
+      transition: opacity 0.36s var(--ease-silk), backdrop-filter 0.4s var(--ease-silk), -webkit-backdrop-filter 0.4s var(--ease-silk), visibility 0s linear 0.4s;
     }
 
     .drawer-scrim.open {
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
-      transition: opacity 0.38s var(--ease-silk), visibility 0s;
+      backdrop-filter: blur(8px) saturate(125%);
+      -webkit-backdrop-filter: blur(8px) saturate(125%);
+      transition: opacity 0.36s var(--ease-silk), backdrop-filter 0.4s var(--ease-silk), -webkit-backdrop-filter 0.4s var(--ease-silk), visibility 0s;
     }
 
     .nav-drawer {
       position: fixed;
       top: 0;
       right: 0;
-      bottom: 0;
-      width: min(305px, 84vw);
+      width: min(310px, 86vw);
+      height: 100vh;
       background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(18px) saturate(140%);
       -webkit-backdrop-filter: blur(18px) saturate(140%);
@@ -159,19 +131,15 @@
       padding: 20px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      transform: translate3d(104%, 0, 0);
-      visibility: hidden;
-      pointer-events: none;
-      transition: transform 0.44s var(--ease-silk), visibility 0s linear 0.44s;
+      gap: 8px;
+      overflow-y: auto;
+      transform: translate3d(100%, 0, 0);
+      transition: transform 0.42s var(--ease-silk);
       will-change: transform;
     }
 
     .nav-drawer.open {
       transform: translate3d(0, 0, 0);
-      visibility: visible;
-      pointer-events: auto;
-      transition: transform 0.44s var(--ease-silk), visibility 0s;
     }
 
     .nav-top {
@@ -180,6 +148,30 @@
       justify-content: space-between;
       padding-bottom: 12px;
       border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
+    }
+
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.26s var(--ease-silk), border-color 0.26s var(--ease-silk), transform 0.3s var(--ease-spring);
+    }
+
+    .close-btn:hover {
+      background: #e2e8f0;
+      transform: rotate(90deg) scale(1.04);
+    }
+
+    .close-btn:active {
+      transform: rotate(90deg) scale(0.93);
     }
 
     .nav-list {
@@ -188,35 +180,7 @@
       padding: 0;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      overflow-y: auto;
-    }
-
-    .nav-list a {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      text-decoration: none;
-      color: var(--text);
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-weight: 600;
-      font-size: 14.5px;
-      transition: background 0.25s var(--ease-silk), color 0.25s var(--ease-silk), transform 0.3s var(--ease-silk);
-    }
-
-    .nav-list a:hover {
-      background: var(--surface-soft);
-      transform: translate3d(3px, 0, 0);
-    }
-
-    .nav-list a:active {
-      transform: scale(0.98);
-    }
-
-    .nav-list a.active {
-      background: var(--accent-soft);
-      color: var(--accent-dark);
+      gap: 4px;
     }
 
     .nav-divider {
@@ -225,13 +189,36 @@
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--muted);
-      padding: 10px 12px 4px;
+      padding: 10px 14px 4px;
+    }
+
+    .nav-list a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-radius: 12px;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14.5px;
+      transition: background 0.26s var(--ease-silk), color 0.26s var(--ease-silk), transform 0.28s var(--ease-silk);
+    }
+
+    .nav-list a:hover {
+      background: var(--surface-soft);
+      transform: translate3d(2px, 0, 0);
+    }
+
+    .nav-list a.active {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
     }
 
     .container {
       max-width: 760px;
       margin: 0 auto;
-      padding: 20px 16px 56px;
+      padding: 20px 16px 48px;
     }
 
     .page-switch-bar {
@@ -241,7 +228,7 @@
       scrollbar-width: none;
       -ms-overflow-style: none;
       margin-bottom: 18px;
-      padding: 2px 1px 6px;
+      padding: 4px 2px 6px;
       -webkit-overflow-scrolling: touch;
     }
 
@@ -254,13 +241,13 @@
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
-      padding: 9px 15px;
+      padding: 8px 14px;
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.3s var(--ease-silk), color 0.3s var(--ease-silk), border-color 0.3s var(--ease-silk), transform 0.32s var(--ease-spring), box-shadow 0.3s var(--ease-silk);
+      transition: background 0.28s var(--ease-silk), color 0.28s var(--ease-silk), border-color 0.28s var(--ease-silk), transform 0.32s var(--ease-spring), box-shadow 0.28s var(--ease-silk);
     }
 
     .page-tab-btn:hover {
@@ -269,14 +256,25 @@
     }
 
     .page-tab-btn:active {
-      transform: scale(0.95);
+      transform: scale(0.96);
     }
 
     .page-tab-btn.active {
       background: var(--accent);
-      color: #ffffff;
       border-color: var(--accent);
-      box-shadow: 0 6px 16px rgba(225, 29, 72, 0.24);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.22);
+    }
+
+    @keyframes tabPanelIn {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 8px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
     }
 
     .view-panel {
@@ -285,196 +283,195 @@
 
     .view-panel.active {
       display: block;
-      animation: tabPanelIn 0.38s var(--ease-silk) both;
+      animation: tabPanelIn 0.36s var(--ease-silk) both;
     }
 
     .section-title {
-      margin: 26px 0 14px;
-      text-align: center;
-    }
-
-    .section-title:first-child {
-      margin-top: 4px;
+      margin-bottom: 18px;
     }
 
     .section-title h1,
     .section-title h2 {
-      margin: 0;
-      font-size: clamp(24px, 4.5vw, 32px);
-      letter-spacing: -0.025em;
-      line-height: 1.2;
+      margin: 0 0 8px;
+      font-size: clamp(22px, 4vw, 28px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
     }
 
     .section-sub {
-      margin: 6px 0 0;
+      margin: 8px 0 0;
       color: var(--muted);
-      font-size: 14.5px;
+      font-size: 14px;
     }
 
     .section-bars {
       display: flex;
       align-items: center;
-      justify-content: center;
       gap: 6px;
-      margin-top: 10px;
     }
 
     .section-bars .line {
-      height: 3.5px;
-      width: 36px;
+      height: 4px;
+      width: 44px;
       border-radius: 999px;
       background: var(--accent);
     }
 
     .section-bars .dot {
       height: 4px;
-      width: 4px;
+      width: 10px;
       border-radius: 999px;
-      background: var(--accent);
+      background: #cbd5e1;
     }
 
     .lead-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
+      overflow: visible;
       box-shadow: var(--shadow);
-      overflow: hidden;
-      margin-bottom: 14px;
-      animation: fadeSlideUp 0.44s var(--ease-silk) both;
+      margin-bottom: 16px;
+      transition: box-shadow 0.32s var(--ease-silk), border-color 0.32s var(--ease-silk);
     }
 
     .lead-banner {
-      background: var(--banner-bg);
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
       color: #fff;
-      padding: 16px 20px;
+      padding: 18px 20px;
+      border-radius: var(--radius) var(--radius) 0 0;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
     }
 
     .lead-banner .tag {
+      background: rgba(255, 255, 255, 0.14);
+      padding: 5px 11px;
+      border-radius: 999px;
       font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.06em;
+      font-weight: 700;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-      opacity: 0.92;
     }
 
     .lead-banner .range {
-      font-size: 13.5px;
+      font-size: 13px;
+      color: #cbd5e1;
       font-weight: 600;
-      opacity: 0.95;
     }
 
     .lead-body {
-      padding: 20px;
+      padding: 18px 20px 20px;
     }
 
     .lead-body h2 {
-      margin: 0 0 8px;
-      font-size: 20px;
-      letter-spacing: -0.015em;
+      margin: 0 0 6px;
+      font-size: 19px;
+      letter-spacing: -0.01em;
     }
 
     .lead-body p {
       margin: 0;
-      color: #475569;
-      font-size: 15px;
+      color: var(--muted);
+      font-size: 14.5px;
     }
 
     .insight-strip {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
       margin-top: 12px;
+    }
+
+    .insight-strip:empty {
+      display: none;
     }
 
     .insight-pill {
       font-size: 12px;
       font-weight: 700;
-      color: #334155;
+      padding: 5px 10px;
+      border-radius: 999px;
       background: var(--surface-soft);
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 11px;
-    }
-
-    .insight-pill.alert {
-      background: #fee2e2;
-      border-color: #fecaca;
-      color: #991b1b;
+      color: #334155;
     }
 
     .insight-pill.winter {
-      background: #e0f2fe;
-      border-color: #bae6fd;
-      color: #075985;
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1e40af;
+    }
+
+    .insight-pill.alert {
+      background: var(--accent-soft);
+      border-color: #fecdd3;
+      color: var(--accent-dark);
     }
 
     .week-stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 16px;
+      gap: 8px;
+      margin-top: 14px;
     }
 
     .stat-box {
-      background: var(--surface);
+      background: var(--surface-soft);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 10px;
+      border-radius: 12px;
+      padding: 9px 10px;
       text-align: center;
-      transition: transform 0.32s var(--ease-silk), border-color 0.32s var(--ease-silk), box-shadow 0.32s var(--ease-silk);
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.28s var(--ease-silk), border-color 0.28s var(--ease-silk), background 0.28s var(--ease-silk);
     }
 
     .stat-box:hover {
       transform: translate3d(0, -1px, 0);
       border-color: #cbd5e1;
-      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.04);
     }
 
     .stat-box .s-lbl {
       display: block;
       font-size: 11px;
-      font-weight: 800;
-      color: var(--muted);
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
+      color: var(--muted);
     }
 
     .stat-box .s-val {
       display: block;
-      font-size: 18px;
+      font-size: 15px;
       font-weight: 800;
-      margin-top: 4px;
+      margin-top: 2px;
       color: var(--text);
-      font-variant-numeric: tabular-nums;
     }
 
     .live-toolbar {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
+      flex-wrap: wrap;
       margin-top: 14px;
       padding-top: 12px;
       border-top: 1px solid var(--border);
     }
 
     .live-status-text {
-      font-size: 12.5px;
-      font-weight: 700;
+      font-size: 12px;
+      font-weight: 600;
       color: var(--muted);
     }
 
     .live-btns {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .live-mini-btn {
@@ -483,10 +480,10 @@
       color: var(--text);
       font-size: 12px;
       font-weight: 700;
-      padding: 6px 11px;
+      padding: 5px 10px;
       border-radius: 999px;
       cursor: pointer;
-      transition: background 0.28s var(--ease-silk), color 0.28s var(--ease-silk), border-color 0.28s var(--ease-silk), transform 0.3s var(--ease-spring);
+      transition: background 0.26s var(--ease-silk), color 0.26s var(--ease-silk), border-color 0.26s var(--ease-silk), transform 0.3s var(--ease-spring);
     }
 
     .live-mini-btn:hover {
@@ -500,32 +497,33 @@
 
     .live-mini-btn.active {
       background: var(--accent);
-      color: #fff;
       border-color: var(--accent);
+      color: #fff;
     }
 
     .city-search-wrap {
       position: relative;
-      display: inline-flex;
-      align-items: center;
+      display: inline-block;
+      max-width: 100%;
     }
 
     .city-search-input {
-      width: 176px;
-      padding: 6px 11px;
-      border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
       font-size: 12px;
       font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      width: 150px;
+      max-width: 100%;
       font-family: inherit;
       transition: width 0.28s var(--ease-silk), border-color 0.28s var(--ease-silk), box-shadow 0.28s var(--ease-silk);
     }
 
     .city-search-input:focus {
-      width: 215px;
       outline: none;
+      width: 185px;
       border-color: var(--accent);
       box-shadow: 0 0 0 3px var(--accent-soft);
     }
@@ -533,9 +531,12 @@
     .city-results-dropdown {
       position: absolute;
       top: calc(100% + 6px);
+      left: 0;
       right: 0;
-      width: 265px;
-      max-height: 240px;
+      width: auto;
+      min-width: 190px;
+      max-width: 100%;
+      max-height: 220px;
       overflow-y: auto;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -547,20 +548,20 @@
 
     .city-results-dropdown.open {
       display: block;
-      animation: tabPanelIn 0.22s var(--ease-silk) both;
     }
 
     .city-option-btn {
       width: 100%;
       text-align: left;
-      background: transparent;
       border: none;
-      border-bottom: 1px solid var(--surface-soft);
-      padding: 9px 12px;
+      background: transparent;
+      padding: 8px 12px;
       cursor: pointer;
-      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      border-bottom: 1px solid var(--surface-soft);
       font-family: inherit;
-      transition: background 0.2s var(--ease-silk);
     }
 
     .city-option-btn:last-child {
@@ -572,72 +573,105 @@
     }
 
     .city-option-name {
-      display: block;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
+      color: var(--text);
     }
 
     .city-option-sub {
-      display: block;
       font-size: 11px;
       color: var(--muted);
     }
 
     .favorites-row {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
       margin-top: 10px;
     }
 
     .favorites-label {
-      font-size: 11.5px;
-      font-weight: 700;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
       color: var(--muted);
+      margin-right: 2px;
+    }
+
+    .fav-chip-wrap {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      transition: background 0.24s var(--ease-silk), border-color 0.24s var(--ease-silk);
+    }
+
+    .fav-chip-wrap.active {
+      background: var(--accent-soft);
+      border-color: #fecdd3;
     }
 
     .fav-chip-btn {
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
+      border: none;
+      background: transparent;
       color: var(--text);
       font-size: 11.5px;
       font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
+      padding: 4px 8px 4px 10px;
       cursor: pointer;
-      transition: background 0.24s var(--ease-silk), color 0.24s var(--ease-silk), border-color 0.24s var(--ease-silk);
+      font-family: inherit;
     }
 
-    .fav-chip-btn:hover {
-      background: #e2e8f0;
-    }
-
-    .fav-chip-btn.active {
-      background: var(--accent-soft);
+    .fav-chip-wrap.active .fav-chip-btn {
       color: var(--accent-dark);
-      border-color: #fecdd3;
+    }
+
+    .fav-chip-del {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 8px 4px 2px;
+      cursor: pointer;
+      line-height: 1;
+      font-family: inherit;
+    }
+
+    .fav-chip-del:hover {
+      color: var(--accent-dark);
     }
 
     .filter-bar {
       display: flex;
-      flex-wrap: wrap;
       gap: 8px;
-      margin: 14px 0 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .filter-bar::-webkit-scrollbar {
+      display: none;
     }
 
     .filter-btn {
+      flex: 0 0 auto;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
       font-size: 13px;
       font-weight: 700;
-      padding: 8px 15px;
+      padding: 7px 13px;
       border-radius: 999px;
       cursor: pointer;
-      white-space: nowrap;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
-      transition: background 0.28s var(--ease-silk), color 0.28s var(--ease-silk), border-color 0.28s var(--ease-silk), transform 0.3s var(--ease-spring), box-shadow 0.28s var(--ease-silk);
+      transition: background 0.28s var(--ease-silk), color 0.28s var(--ease-silk), border-color 0.28s var(--ease-silk), transform 0.3s var(--ease-spring);
     }
 
     .filter-btn:hover {
@@ -651,15 +685,20 @@
 
     .filter-btn.active {
       background: var(--accent);
-      color: #ffffff;
       border-color: var(--accent);
-      box-shadow: 0 5px 14px rgba(225, 29, 72, 0.2);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.2);
     }
 
-    #daysContainer {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    @keyframes cardRise {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
     }
 
     .day-card {
@@ -669,40 +708,41 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 14px 16px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
       display: flex;
       align-items: center;
       gap: 14px;
-      cursor: pointer;
-      box-shadow: var(--shadow);
-      color: var(--text);
-      transition: transform 0.36s var(--ease-silk), box-shadow 0.36s var(--ease-silk), border-color 0.3s var(--ease-silk), background 0.3s var(--ease-silk);
-      will-change: transform;
-      animation: fadeSlideUp 0.42s var(--ease-silk) both;
+      transition: transform 0.34s var(--ease-spring), box-shadow 0.32s var(--ease-silk), border-color 0.32s var(--ease-silk), background 0.28s var(--ease-silk);
+      animation: cardRise 0.38s var(--ease-silk) both;
     }
 
     .day-card:hover {
-      transform: translate3d(0, -2.5px, 0);
+      transform: translate3d(0, -2px, 0);
       border-color: #cbd5e1;
-      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
     }
 
     .day-card:active {
       transform: scale(0.985);
-      transition-duration: 0.14s;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
     }
 
     .day-badge {
-      min-width: 62px;
+      min-width: 58px;
+      text-align: center;
       padding: 8px 6px;
       border-radius: 12px;
       background: var(--surface-soft);
-      text-align: center;
+      border: 1px solid var(--border);
       flex-shrink: 0;
-      transition: background 0.3s var(--ease-silk);
+      transition: background 0.28s var(--ease-silk), border-color 0.28s var(--ease-silk);
     }
 
     .day-card:hover .day-badge {
-      background: #e2e8f0;
+      background: #f1f5f9;
+      border-color: #cbd5e1;
     }
 
     .day-badge .short {
@@ -723,24 +763,24 @@
     }
 
     .wx-icon {
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       border-radius: 12px;
       background: var(--surface-soft);
       display: grid;
       place-items: center;
       flex-shrink: 0;
-      transition: transform 0.36s var(--ease-spring), background 0.3s var(--ease-silk);
+      transition: transform 0.36s var(--ease-spring), background 0.28s var(--ease-silk);
     }
 
     .day-card:hover .wx-icon {
       transform: scale(1.06);
-      background: #e2e8f0;
+      background: #f1f5f9;
     }
 
     .wx-icon svg {
-      width: 30px;
-      height: 30px;
+      width: 28px;
+      height: 28px;
     }
 
     .day-info {
@@ -756,24 +796,9 @@
     }
 
     .day-name {
+      font-size: 16px;
       font-weight: 700;
-      font-size: 16.5px;
-      line-height: 1.25;
-    }
-
-    .rhmz-bang-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 22px;
-      height: 22px;
-      padding: 0 6px;
-      border-radius: 999px;
-      background: var(--accent);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 900;
-      line-height: 1;
+      color: var(--text);
     }
 
     .rel-badge {
@@ -781,15 +806,31 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
       background: var(--surface-soft);
       color: var(--muted);
+      border: 1px solid var(--border);
     }
 
     .rel-badge.today {
       background: var(--accent-soft);
       color: var(--accent-dark);
+      border-color: #fecdd3;
+    }
+
+    .rhmz-bang-badge {
+      display: inline-grid;
+      place-items: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 900;
+      line-height: 1;
+      flex-shrink: 0;
     }
 
     .wx-label {
@@ -799,57 +840,50 @@
     }
 
     .day-mini-meta {
-      font-size: 12.5px;
+      font-size: 11.5px;
       color: #475569;
       margin-top: 4px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      line-height: 1.4;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
     }
 
     .temp-box {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
+      text-align: right;
       flex-shrink: 0;
       font-variant-numeric: tabular-nums;
     }
 
-    .t-min {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: #2563eb;
-    }
-
     .t-max {
-      font-size: 18px;
+      display: block;
+      font-size: 17px;
       font-weight: 800;
       color: var(--text);
+    }
+
+    .t-min {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
     }
 
     .chev {
       color: #94a3b8;
       font-size: 18px;
+      font-weight: 700;
       flex-shrink: 0;
-      transition: transform 0.34s var(--ease-silk), color 0.3s var(--ease-silk);
+      transition: transform 0.3s var(--ease-silk), color 0.26s var(--ease-silk);
     }
 
     .day-card:hover .chev,
     .note-card:hover .chev {
-      transform: translate3d(4px, 0, 0);
-      color: var(--text);
+      transform: translate3d(3px, 0, 0);
+      color: var(--accent);
     }
 
     .extra-section {
       margin-top: 34px;
-    }
-
-    #notesContainer,
-    #guidesContainer {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      padding-top: 8px;
     }
 
     .note-card {
@@ -859,27 +893,25 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 16px 18px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
-      cursor: pointer;
-      box-shadow: var(--shadow);
-      color: var(--text);
-      transition: transform 0.36s var(--ease-silk), box-shadow 0.36s var(--ease-silk), border-color 0.3s var(--ease-silk);
-      will-change: transform;
-      animation: fadeSlideUp 0.42s var(--ease-silk) both;
+      transition: transform 0.34s var(--ease-spring), box-shadow 0.32s var(--ease-silk), border-color 0.32s var(--ease-silk);
+      animation: cardRise 0.38s var(--ease-silk) both;
     }
 
     .note-card:hover {
-      transform: translate3d(0, -2.5px, 0);
+      transform: translate3d(0, -2px, 0);
       border-color: #cbd5e1;
-      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
     }
 
     .note-card:active {
       transform: scale(0.985);
-      transition-duration: 0.14s;
     }
 
     .note-main {
@@ -896,10 +928,8 @@
     }
 
     .source-pill {
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
       color: var(--accent-dark);
       background: var(--accent-soft);
       padding: 3px 9px;
@@ -907,16 +937,16 @@
     }
 
     .note-date {
-      font-size: 12.5px;
-      color: var(--muted);
+      font-size: 12px;
       font-weight: 600;
+      color: var(--muted);
     }
 
     .note-title {
       margin: 0 0 4px;
       font-size: 16px;
       font-weight: 700;
-      line-height: 1.3;
+      color: var(--text);
     }
 
     .note-preview {
@@ -930,13 +960,13 @@
     }
 
     .search-box-wrap {
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .search-input {
       width: 100%;
       padding: 11px 14px;
-      border-radius: 12px;
+      border-radius: 14px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
@@ -947,8 +977,8 @@
 
     .search-input:focus {
       outline: none;
-      box-shadow: 0 0 0 3px var(--accent-soft);
       border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
     .search-results-list {
@@ -964,19 +994,19 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 11px 14px;
+      padding: 10px 14px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      color: var(--text);
-      transition: background 0.25s var(--ease-silk), transform 0.3s var(--ease-silk);
+      transition: transform 0.28s var(--ease-silk), border-color 0.28s var(--ease-silk), background 0.28s var(--ease-silk);
     }
 
     .search-hit-btn:hover {
       background: var(--surface-soft);
-      transform: translate3d(0, -1px, 0);
+      border-color: #cbd5e1;
+      transform: translate3d(2px, 0, 0);
     }
 
     .fun-tabs-bar {
@@ -985,7 +1015,7 @@
       overflow-x: auto;
       scrollbar-width: none;
       -ms-overflow-style: none;
-      padding: 2px 1px 6px;
+      padding-bottom: 6px;
       margin-bottom: 12px;
       -webkit-overflow-scrolling: touch;
     }
@@ -1005,7 +1035,7 @@
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.28s var(--ease-silk), color 0.28s var(--ease-silk), border-color 0.28s var(--ease-silk), transform 0.3s var(--ease-spring), box-shadow 0.28s var(--ease-silk);
+      transition: background 0.28s var(--ease-silk), color 0.28s var(--ease-silk), border-color 0.28s var(--ease-silk), transform 0.3s var(--ease-spring);
     }
 
     .fun-tab-btn:hover {
@@ -1019,9 +1049,9 @@
 
     .fun-tab-btn.active {
       background: var(--accent);
-      color: #ffffff;
       border-color: var(--accent);
-      box-shadow: 0 5px 14px rgba(225, 29, 72, 0.22);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.2);
     }
 
     .fun-panel {
@@ -1030,7 +1060,7 @@
       border-radius: var(--radius);
       padding: 18px 20px;
       box-shadow: var(--shadow);
-      animation: tabPanelIn 0.36s var(--ease-silk) both;
+      animation: tabPanelIn 0.34s var(--ease-silk) both;
     }
 
     .fun-panel-header {
@@ -1039,19 +1069,21 @@
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     .fun-panel h3 {
       margin: 0 0 8px;
-      font-size: 17.5px;
-      line-height: 1.3;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
     }
 
     .fun-panel p {
-      margin: 0 0 14px;
-      font-size: 14.5px;
+      margin: 0;
       color: #334155;
+      font-size: 14.5px;
+      line-height: 1.65;
       white-space: pre-line;
     }
 
@@ -1059,12 +1091,10 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+      margin-top: 14px;
     }
 
     .fun-open-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
       border: 1px solid var(--border);
       background: var(--surface-soft);
       color: var(--text);
@@ -1357,6 +1387,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
       margin-bottom: 6px;
       font-size: 11px;
       font-weight: 800;
@@ -1368,7 +1400,7 @@
     .hourly-chart-svg {
       display: block;
       width: 100%;
-      height: 82px;
+      height: 96px;
     }
 
     .hourly-strip-box {
@@ -1571,7 +1603,7 @@
         </div>
         <div class="lead-body">
           <h2 id="locationHeading">Pregled vremena po danima</h2>
-          <p id="leadIntroText">Lista uvek čuva 7 dana — kad neki dan prođe, skloni se i na dnu se automatski doda sledeći dan sa prosečnom vrednošću niza dok ne stignu novi podaci. Klikni na dan za satni grafik i pregled (prva 3 dana), sneg na tlu, AQI i pun opis.</p>
+          <p id="leadIntroText">Lista uvek čuva 7 dana — kad neki dan prođe, skloni se i na dnu se automatski doda sledeći dan sa prosečnom vrednošću niza dok ne stignu novi podaci. Klikni na dan za grafike temperature i padavina, satni pregled (prva 3 dana), sneg na tlu, AQI i pun opis.</p>
 
           <div class="insight-strip" id="insightStrip"></div>
 
@@ -1796,13 +1828,21 @@
         </div>
       </div>
       <div class="meta-chips hidden" id="modalChips"></div>
+
       <div class="hourly-chart-box hidden" id="hourlyChartBox">
         <div class="hourly-chart-head">
-          <span>Grafik temperature i padavina</span>
-          <span id="hourlyChartSub">temp (°C) • padavine (mm)</span>
+          <span>Grafik temperature (korak 5°)</span>
+          <span id="tempChartSub">temp (°C)</span>
         </div>
-        <svg class="hourly-chart-svg" id="hourlyChartSvg" viewBox="0 0 440 82" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <svg class="hourly-chart-svg" id="tempChartSvg" viewBox="0 0 440 96" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+        <div class="hourly-chart-head" style="margin-top:10px">
+          <span>Padavine: slabo • umereno • jako</span>
+          <span id="precipChartSub">mm/h</span>
+        </div>
+        <svg class="hourly-chart-svg" id="precipChartSvg" style="height:68px" viewBox="0 0 440 68" preserveAspectRatio="none" aria-hidden="true"></svg>
       </div>
+
       <div class="hourly-strip-box hidden" id="hourlyStripBox">
         <div class="hourly-strip-head">
           <span>Satni pregled (sat po sat)</span>
@@ -1839,7 +1879,7 @@
       tz: "Europe/Belgrade"
     };
 
-    let SAVED_LOCATIONS = [...DEFAULT_FAVORITE_LOCATIONS];
+    let SAVED_LOCATIONS = DEFAULT_FAVORITE_LOCATIONS.map(item => ({ ...item }));
     let CITY_SEARCH_TIMER = null;
     let LAST_CITY_CANDIDATES = [];
 
@@ -2221,7 +2261,7 @@
             ACTIVE_LOCATION.lon = locParsed.active.lon;
             ACTIVE_LOCATION.tz = locParsed.active.tz || "Europe/Belgrade";
           }
-          if (locParsed && Array.isArray(locParsed.favorites) && locParsed.favorites.length > 0) {
+          if (locParsed && Array.isArray(locParsed.favorites)) {
             SAVED_LOCATIONS = locParsed.favorites.slice(0, 5);
           }
         }
@@ -2256,6 +2296,20 @@
       renderFavoritesRow();
     }
 
+    function removeFavoriteLocation(idx, ev) {
+      if (ev) ev.stopPropagation();
+      if (!Array.isArray(SAVED_LOCATIONS) || !SAVED_LOCATIONS[idx]) return;
+      SAVED_LOCATIONS.splice(idx, 1);
+      saveLocationState();
+      renderFavoritesRow();
+    }
+
+    function restoreDefaultFavorites() {
+      SAVED_LOCATIONS = DEFAULT_FAVORITE_LOCATIONS.map(item => ({ ...item }));
+      saveLocationState();
+      renderFavoritesRow();
+    }
+
     function selectFavoriteLocation(idx) {
       const loc = SAVED_LOCATIONS[idx];
       if (!loc) return;
@@ -2272,9 +2326,18 @@
     function renderFavoritesRow() {
       const row = document.getElementById("favoritesRow");
       if (!row) return;
+      if (!Array.isArray(SAVED_LOCATIONS) || SAVED_LOCATIONS.length === 0) {
+        row.innerHTML = `<span class="favorites-label">Brza mesta:</span><button class="fav-chip-btn" style="background:var(--surface-soft);border:1px solid var(--border);border-radius:999px;padding:4px 10px" type="button" onclick="restoreDefaultFavorites()">Vrati podrazumevana</button>`;
+        return;
+      }
       const chips = SAVED_LOCATIONS.map((loc, idx) => {
         const isCurrent = ACTIVE_LOCATION.name && ACTIVE_LOCATION.name.toLowerCase() === loc.name.toLowerCase();
-        return `<button class="fav-chip-btn ${isCurrent ? "active" : ""}" type="button" onclick="selectFavoriteLocation(${idx})">${escapeHtml(loc.name)}</button>`;
+        return `
+          <span class="fav-chip-wrap ${isCurrent ? "active" : ""}">
+            <button class="fav-chip-btn" type="button" onclick="selectFavoriteLocation(${idx})">${escapeHtml(loc.name)}</button>
+            <button class="fav-chip-del" type="button" aria-label="Obriši ${escapeHtml(loc.name)}" title="Obriši mesto" onclick="removeFavoriteLocation(${idx}, event)">×</button>
+          </span>
+        `;
       }).join("");
       row.innerHTML = `<span class="favorites-label">Brza mesta:</span>${chips}`;
     }
@@ -2402,6 +2465,14 @@
       if (val >= 8) return "jaka";
       if (val >= 2.5) return "umerena";
       return "slaba";
+    }
+
+    function getRainIntensityLabelSr(mmVal) {
+      const mm = Number(mmVal || 0);
+      if (mm <= 0.05) return "";
+      if (mm >= 8) return "jako";
+      if (mm >= 2.5) return "umereno";
+      return "slabo";
     }
 
     function resolveHourPhaseAndIcon(code, precipMm, tempC) {
@@ -3032,69 +3103,104 @@ Zanimljivost: ${zanimljivost}`;
 
     function renderHourlyChart(slots) {
       const box = document.getElementById("hourlyChartBox");
-      const svg = document.getElementById("hourlyChartSvg");
-      const sub = document.getElementById("hourlyChartSub");
-      if (!box || !svg) return;
+      const tSvg = document.getElementById("tempChartSvg");
+      const pSvg = document.getElementById("precipChartSvg");
+      const tSub = document.getElementById("tempChartSub");
+      const pSub = document.getElementById("precipChartSub");
+      if (!box || !tSvg || !pSvg) return;
 
       if (!Array.isArray(slots) || slots.length < 2) {
         box.classList.add("hidden");
-        svg.innerHTML = "";
+        tSvg.innerHTML = "";
+        pSvg.innerHTML = "";
         return;
       }
 
       const w = 440;
-      const h = 82;
-      const padX = 18;
-      const padTop = 14;
-      const padBot = 18;
-      const plotW = w - padX * 2;
-      const plotH = h - padTop - padBot;
+      const padLeft = 34;
+      const padRight = 14;
+      const plotW = w - padLeft - padRight;
+
+      const tH = 96;
+      const tTop = 10;
+      const tBot = 18;
+      const tPlotH = tH - tTop - tBot;
 
       const temps = slots.map(s => Number(s.temp));
-      const tMin = Math.min(...temps);
-      const tMax = Math.max(...temps);
-      const tSpan = Math.max(1, tMax - tMin);
+      const rawMin = Math.min(...temps);
+      const rawMax = Math.max(...temps);
+      const scaleMin = Math.floor(rawMin / 5) * 5;
+      const scaleMax = Math.max(scaleMin + 5, Math.ceil(rawMax / 5) * 5);
+      const tSpan = Math.max(5, scaleMax - scaleMin);
 
-      const precs = slots.map(s => Number(s.precip || 0));
-      const pMax = Math.max(0.5, ...precs);
+      const tY = (val) => tTop + (1 - (val - scaleMin) / tSpan) * tPlotH;
+      const tX = (idx) => padLeft + (idx / (slots.length - 1)) * plotW;
 
-      const pts = slots.map((s, idx) => {
-        const x = padX + (idx / (slots.length - 1)) * plotW;
-        const yTemp = padTop + (1 - (Number(s.temp) - tMin) / tSpan) * plotH;
-        const pH = (Number(s.precip || 0) / pMax) * (plotH * 0.65);
-        const yPrecip = padTop + plotH - pH;
-        return { x, yTemp, yPrecip, pH, time: s.time, temp: s.temp, precip: Number(s.precip || 0) };
-      });
+      let gridLines = "";
+      for (let g = scaleMin; g <= scaleMax; g += 5) {
+        const y = tY(g);
+        gridLines += `
+          <line x1="${padLeft}" y1="${y.toFixed(1)}" x2="${w - padRight}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-width="1" stroke-dasharray="${g === 0 ? "none" : "2,2"}"/>
+          <text x="${padLeft - 6}" y="${(y + 3).toFixed(1)}" font-size="9" fill="#64748b" text-anchor="end">${formatTemp(g)}</text>
+        `;
+      }
 
-      const barW = Math.max(4, Math.min(14, (plotW / slots.length) * 0.55));
-      const barsSvg = pts.map(pt => pt.pH > 0.4
-        ? `<rect x="${(pt.x - barW / 2).toFixed(1)}" y="${pt.yPrecip.toFixed(1)}" width="${barW.toFixed(1)}" height="${pt.pH.toFixed(1)}" rx="2" fill="#93c5fd" opacity="0.85"/>`
-        : ""
-      ).join("");
+      const linePath = slots.map((s, i) => `${i === 0 ? "M" : "L"}${tX(i).toFixed(1)},${tY(Number(s.temp)).toFixed(1)}`).join(" ");
+      const firstIdx = 0;
+      const midIdx = Math.floor(slots.length / 2);
+      const lastIdx = slots.length - 1;
 
-      const linePath = pts.map((pt, i) => `${i === 0 ? "M" : "L"}${pt.x.toFixed(1)},${pt.yTemp.toFixed(1)}`).join(" ");
-      const firstPt = pts[0];
-      const lastPt = pts[pts.length - 1];
-      const midPt = pts[Math.floor(pts.length / 2)];
-
-      svg.innerHTML = `
-        <line x1="${padX}" y1="${padTop + plotH}" x2="${w - padX}" y2="${padTop + plotH}" stroke="#e2e8f0" stroke-width="1"/>
-        ${barsSvg}
+      tSvg.innerHTML = `
+        ${gridLines}
         <path d="${linePath}" fill="none" stroke="#e11d48" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="${firstPt.x.toFixed(1)}" cy="${firstPt.yTemp.toFixed(1)}" r="2.8" fill="#e11d48"/>
-        <circle cx="${midPt.x.toFixed(1)}" cy="${midPt.yTemp.toFixed(1)}" r="2.8" fill="#e11d48"/>
-        <circle cx="${lastPt.x.toFixed(1)}" cy="${lastPt.yTemp.toFixed(1)}" r="2.8" fill="#e11d48"/>
-        <text x="${firstPt.x.toFixed(1)}" y="${h - 4}" font-size="9.5" fill="#64748b" text-anchor="start">${firstPt.time} (${formatTemp(firstPt.temp)})</text>
-        <text x="${midPt.x.toFixed(1)}" y="${h - 4}" font-size="9.5" fill="#64748b" text-anchor="middle">${midPt.time} (${formatTemp(midPt.temp)})</text>
-        <text x="${lastPt.x.toFixed(1)}" y="${h - 4}" font-size="9.5" fill="#64748b" text-anchor="end">${lastPt.time} (${formatTemp(lastPt.temp)})</text>
+        <circle cx="${tX(firstIdx).toFixed(1)}" cy="${tY(temps[firstIdx]).toFixed(1)}" r="2.8" fill="#e11d48"/>
+        <circle cx="${tX(midIdx).toFixed(1)}" cy="${tY(temps[midIdx]).toFixed(1)}" r="2.8" fill="#e11d48"/>
+        <circle cx="${tX(lastIdx).toFixed(1)}" cy="${tY(temps[lastIdx]).toFixed(1)}" r="2.8" fill="#e11d48"/>
+        <text x="${tX(firstIdx).toFixed(1)}" y="${tH - 3}" font-size="9" fill="#64748b" text-anchor="start">${slots[firstIdx].time}</text>
+        <text x="${tX(midIdx).toFixed(1)}" y="${tH - 3}" font-size="9" fill="#64748b" text-anchor="middle">${slots[midIdx].time}</text>
+        <text x="${tX(lastIdx).toFixed(1)}" y="${tH - 3}" font-size="9" fill="#64748b" text-anchor="end">${slots[lastIdx].time}</text>
       `;
 
-      if (sub) {
-        const totalMm = precs.reduce((a, b) => a + b, 0);
-        sub.textContent = totalMm > 0.05
-          ? `max ${formatTemp(tMax)} • padavine ${totalMm.toFixed(1)} mm`
-          : `opseg ${formatTemp(tMin)} do ${formatTemp(tMax)}`;
+      if (tSub) {
+        tSub.textContent = `min ${formatTemp(rawMin)} • max ${formatTemp(rawMax)} (osa 5°)`;
       }
+
+      const pHBox = 68;
+      const pTop = 8;
+      const pBot = 16;
+      const pPlotH = pHBox - pTop - pBot;
+
+      const precs = slots.map(s => Number(s.precip || 0));
+      const pMax = Math.max(2.5, ...precs);
+      const barW = Math.max(4, Math.min(12, (plotW / slots.length) * 0.52));
+
+      const barsHtml = precs.map((mm, idx) => {
+        if (mm <= 0.05) return "";
+        const hBar = Math.max(3, (mm / pMax) * pPlotH);
+        const yBar = pTop + pPlotH - hBar;
+        const lvl = getRainIntensityLabelSr(mm);
+        const fill = lvl === "jako" ? "#1d4ed8" : (lvl === "umereno" ? "#3b82f6" : "#93c5fd");
+        return `<rect x="${(tX(idx) - barW / 2).toFixed(1)}" y="${yBar.toFixed(1)}" width="${barW.toFixed(1)}" height="${hBar.toFixed(1)}" rx="2" fill="${fill}"/>`;
+      }).join("");
+
+      const totalMm = precs.reduce((a, b) => a + b, 0);
+      const peakMm = Math.max(0, ...precs);
+      const peakLvl = getRainIntensityLabelSr(peakMm);
+
+      pSvg.innerHTML = `
+        <line x1="${padLeft}" y1="${pTop + pPlotH}" x2="${w - padRight}" y2="${pTop + pPlotH}" stroke="#e2e8f0" stroke-width="1"/>
+        <text x="${padLeft - 6}" y="${(pTop + pPlotH + 3).toFixed(1)}" font-size="8.5" fill="#64748b" text-anchor="end">0</text>
+        <text x="${padLeft - 6}" y="${(pTop + 6).toFixed(1)}" font-size="8.5" fill="#64748b" text-anchor="end">${pMax.toFixed(1)}</text>
+        ${barsHtml}
+        <text x="${padLeft}" y="${pHBox - 2}" font-size="9" font-weight="700" fill="#2563eb" text-anchor="start">slabo (&lt;2.5) • umereno (2.5–7.9) • jako (≥8 mm)</text>
+      `;
+
+      if (pSub) {
+        pSub.textContent = totalMm > 0.05
+          ? `ukupno ${totalMm.toFixed(1)} mm (${peakLvl})`
+          : "bez padavina";
+      }
+
       box.classList.remove("hidden");
     }
 
