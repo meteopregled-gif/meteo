@@ -6,18 +6,18 @@
   <title>MeteoPregled — 7-dnevna prognoza</title>
   <style>
     :root {
-      --bg: #f8fafc;
+      --bg: #ffffff;
       --surface: #ffffff;
-      --surface-soft: #f1f5f9;
+      --surface-soft: #fef2f2;
       --text: #0f172a;
       --muted: #64748b;
-      --border: #e2e8f0;
-      --accent: #0284c7;
-      --accent-soft: #e0f2fe;
+      --border: #fecaca;
+      --accent: #dc2626;
+      --accent-dark: #b91c1c;
+      --accent-soft: #fee2e2;
       --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
       --radius: 16px;
       --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
-      --ease-snappy: cubic-bezier(0.2, 0.9, 0.3, 1);
     }
 
     @keyframes fadeSlideUp {
@@ -68,7 +68,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 14px 20px;
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
@@ -104,7 +104,7 @@
     .menu-btn:hover,
     .close-btn:hover {
       background: var(--surface-soft);
-      border-color: #cbd5e1;
+      border-color: var(--accent);
       transform: translate3d(0, -1px, 0);
     }
 
@@ -227,7 +227,7 @@
 
     .page-tab-btn:hover {
       background: var(--surface-soft);
-      border-color: #cbd5e1;
+      border-color: var(--accent);
       transform: translate3d(0, -1px, 0);
     }
 
@@ -239,7 +239,7 @@
       background: var(--accent);
       color: #ffffff;
       border-color: var(--accent);
-      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.22);
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22);
     }
 
     .view-panel {
@@ -291,7 +291,7 @@
       height: 3px;
       width: 10px;
       border-radius: 999px;
-      background: #cbd5e1;
+      background: #fca5a5;
     }
 
     .lead-card {
@@ -305,7 +305,7 @@
     }
 
     .lead-banner {
-      background: linear-gradient(135deg, #0284c7, #0369a1);
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
       color: #fff;
       padding: 16px 20px;
       display: flex;
@@ -320,7 +320,7 @@
       font-weight: 700;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      background: rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.2);
       padding: 4px 10px;
       border-radius: 999px;
     }
@@ -392,7 +392,8 @@
     }
 
     .live-mini-btn:hover {
-      background: #e2e8f0;
+      background: var(--accent-soft);
+      border-color: var(--accent);
     }
 
     .live-mini-btn.active {
@@ -409,7 +410,7 @@
     }
 
     .highlight-chip {
-      background: #f8fafc;
+      background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 9px 11px;
@@ -450,6 +451,7 @@
 
     .stat-box {
       background: var(--surface-soft);
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 9px 10px;
       text-align: center;
@@ -505,8 +507,8 @@
 
     .filter-btn.active {
       background: var(--accent-soft);
-      color: var(--accent);
-      border-color: #7dd3fc;
+      color: var(--accent-dark);
+      border-color: var(--accent);
     }
 
     #daysContainer {
@@ -535,8 +537,8 @@
 
     .day-card:hover {
       transform: translate3d(0, -2px, 0);
-      border-color: #cbd5e1;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+      border-color: var(--accent);
+      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.08);
     }
 
     .day-card:active {
@@ -548,6 +550,7 @@
       padding: 8px 6px;
       border-radius: 12px;
       background: var(--surface-soft);
+      border: 1px solid var(--border);
       text-align: center;
       flex-shrink: 0;
     }
@@ -574,6 +577,7 @@
       height: 40px;
       border-radius: 12px;
       background: var(--surface-soft);
+      border: 1px solid var(--border);
       display: grid;
       place-items: center;
       flex-shrink: 0;
@@ -602,6 +606,22 @@
       line-height: 1.25;
     }
 
+    .rhmz-bang-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1;
+      box-shadow: 0 2px 6px rgba(220, 38, 38, 0.3);
+    }
+
     .rel-badge {
       font-size: 10.5px;
       font-weight: 800;
@@ -615,7 +635,7 @@
 
     .rel-badge.today {
       background: var(--accent-soft);
-      color: var(--accent);
+      color: var(--accent-dark);
     }
 
     .wx-label {
@@ -631,17 +651,6 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-    }
-
-    .day-world-fact {
-      font-size: 11.5px;
-      color: #0369a1;
-      background: #f0f9ff;
-      border: 1px solid #bae6fd;
-      border-radius: 8px;
-      padding: 4px 8px;
-      margin-top: 6px;
-      line-height: 1.35;
     }
 
     .temp-box {
@@ -709,8 +718,8 @@
 
     .note-card:hover {
       transform: translate3d(0, -2px, 0);
-      border-color: #cbd5e1;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+      border-color: var(--accent);
+      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.08);
     }
 
     .note-card:active {
@@ -735,7 +744,7 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: var(--accent);
+      color: var(--accent-dark);
       background: var(--accent-soft);
       padding: 3px 9px;
       border-radius: 999px;
@@ -841,7 +850,7 @@
 
     .fun-tab-btn:hover {
       background: var(--surface-soft);
-      border-color: #cbd5e1;
+      border-color: var(--accent);
       transform: translate3d(0, -1px, 0);
     }
 
@@ -853,7 +862,7 @@
       background: var(--accent);
       color: #ffffff;
       border-color: var(--accent);
-      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.22);
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.22);
     }
 
     .fun-panel {
@@ -910,8 +919,8 @@
     }
 
     .fun-open-btn:hover {
-      background: #e2e8f0;
-      border-color: #cbd5e1;
+      background: var(--accent-soft);
+      border-color: var(--accent);
       transform: translate3d(1px, 0, 0);
     }
 
@@ -1018,7 +1027,7 @@
     .del-note-btn {
       border: 1px solid var(--border);
       background: var(--surface);
-      color: #b91c1c;
+      color: var(--accent-dark);
       font-size: 12px;
       font-weight: 700;
       padding: 5px 9px;
@@ -1085,7 +1094,7 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: var(--accent);
+      color: var(--accent-dark);
       background: var(--accent-soft);
       padding: 3px 9px;
       border-radius: 999px;
@@ -1135,7 +1144,7 @@
       font-size: 12px;
       font-weight: 700;
       color: #334155;
-      background: #f1f5f9;
+      background: var(--surface-soft);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 5px 9px;
@@ -1167,7 +1176,7 @@
 
     .modal-close-pill:hover {
       background: var(--surface-soft);
-      border-color: #cbd5e1;
+      border-color: var(--accent);
       transform: translate3d(0, -1px, 0);
     }
 
@@ -1242,16 +1251,16 @@
 
       <article class="lead-card">
         <div class="lead-banner">
-          <span class="tag" id="bannerLocationTag">7-dnevni pregled • Trnava</span>
+          <span class="tag" id="bannerLocationTag">7-dnevni pregled</span>
           <span class="range" id="periodRange"></span>
         </div>
         <div class="lead-body">
-          <h2 id="locationHeading">Prognoza po danima — Trnava</h2>
-          <div class="lead-subtitle" id="locationSubtitle">Prognoza za narednih 7 dana (Trnava)</div>
-          <p>Dnevni rasponi minimalnih i maksimalnih temperatura, količina i verovatnoća padavina, tok dana od jutra preko večeri do noći, vetar, početak i kraj dana, sunčani intervali i svetske meteorološke zanimljivosti za svaki dan u narednom sedmodnevnom periodu.</p>
+          <h2 id="locationHeading">Prognoza po danima</h2>
+          <div class="lead-subtitle" id="locationSubtitle">Prognoza za narednih 7 dana</div>
+          <p>Dnevni rasponi minimalnih i maksimalnih temperatura, količina i verovatnoća padavina, tok dana od jutra preko večeri do noći, vetar, početak i kraj dana i sunčani intervali za naredni sedmodnevni period. Izaberi dan za opširniji opis, tok po delovima dana i zanimljivost.</p>
 
           <div class="live-toolbar">
-            <span class="live-status-text" id="liveStatusText">Režim: Automatski uživo za lokaciju Trnava...</span>
+            <span class="live-status-text" id="liveStatusText">Režim: Automatski uživo...</span>
             <div class="live-btns">
               <button class="live-mini-btn active" id="btnLiveMode" type="button" onclick="fetchLiveForecast(true)">Osveži uživo</button>
               <button class="live-mini-btn" id="btnGpsMode" type="button" onclick="useDeviceGpsLocation()">Moja GPS lokacija</button>
@@ -1497,9 +1506,9 @@
 
   <script>
     const ACTIVE_LOCATION = {
-      name: "Trnava",
-      lat: 43.8764,
-      lon: 20.3886,
+      name: "",
+      lat: 43.8481,
+      lon: 20.3773,
       tz: "Europe/Belgrade"
     };
 
@@ -1512,6 +1521,69 @@
       "Svet (ekstremne zimske pojave): Zimske grmljavine nastaju kada jak uzlazni tok i ledeni kristali razdvoje naelektrisanje u oblaku čak i pri niskim temperaturama.",
       "Svet (mikroklima i reljef): Temperaturna inverzija zarobi hladan vazduh u kotlinama i dolinama dok iznad njih ostaje topliji sloj vazduha."
     ];
+
+    // Kada RHMZ izda upozorenje za određeni dan, upiši aktivan datum (npr. "2026-12-14") ili niz datuma u `datumiUpozorenja`
+    const RHMZ_UPOZORENJA = [
+      {
+        id: "rhmz-meteo",
+        tabNaziv: "Meteorološka",
+        kategorija: "RHMZ Srbije • 12. 12. 2026.",
+        naslov: "Meteorološka upozorenja RHMZ Srbije",
+        aktivan: false,
+        datumiUpozorenja: [],
+        tekst: `Prema zvaničnom pregledu RHMZ Srbije (12. 12. 2026.): trenutno nema aktuelnog meteorološkog upozorenja.
+
+Za praćenje eventualnih promena u realnom vremenu koristi zvaničnu stranicu RHMZ upozorenja ili Meteoalarm Srbija.`,
+        linkLabel: "Otvori RHMZ upozorenja ↗",
+        linkUrl: "https://www.hidmet.gov.rs/ciril/upozorenja/index.php"
+      },
+      {
+        id: "rhmz-hitna",
+        tabNaziv: "Hitna upozorenja",
+        kategorija: "RHMZ Srbije • 12. 12. 2026.",
+        naslov: "Hitna meteorološka upozorenja RHMZ Srbije",
+        aktivan: false,
+        datumiUpozorenja: [],
+        tekst: `Prema zvaničnoj evidenciji RHMZ Srbije (12. 12. 2026.): trenutno nema hitnog upozorenja.
+
+Hitna upozorenja se objavljuju kada se očekuju nagli i opasni vremenski procesi kratkog trajanja.`,
+        linkLabel: "Otvori hitna upozorenja ↗",
+        linkUrl: "https://www.hidmet.gov.rs/ciril/upozorenja/index1.php"
+      },
+      {
+        id: "rhmz-hidro",
+        tabNaziv: "Hidrološka i agro",
+        kategorija: "RHMZ Srbije • 12. 12. 2026.",
+        naslov: "Hidrološka i agrometeorološka napomena",
+        aktivan: false,
+        datumiUpozorenja: [],
+        tekst: `Prema zvaničnoj evidenciji RHMZ Srbije (12. 12. 2026.): trenutno nema aktuelnog agrometeorološkog upozorenja, dok se hidrološka upozorenja prate po pojedinim rečnim deonicama (npr. Dunav).
+
+Proveri detalje direktno na zvaničnim RHMZ stranicama.`,
+        linkLabel: "Otvori agro / upozorenja ↗",
+        linkUrl: "https://www.hidmet.gov.rs/latin/upozorenja/index.php"
+      },
+      {
+        id: "rhmz-meteoalarm",
+        tabNaziv: "Meteoalarm",
+        kategorija: "Meteoalarm Srbija",
+        naslov: "Nivoi opasnosti na Meteoalarmu",
+        aktivan: false,
+        datumiUpozorenja: [],
+        tekst: `Meteoalarm prikazuje stepen potencijalne opasnosti po regionima Srbije (zeleno — bez posebne pripravnosti, žuto — vreme može biti potencijalno opasno, narandžasto — opasno, crveno — veoma opasno).
+
+Klikni ispod za zvanični prikaz po datumima i regionima.`,
+        linkLabel: "Otvori Meteoalarm Srbija ↗",
+        linkUrl: "https://www.meteoalarm.rs/ciril/meteo_alarm.php"
+      }
+    ];
+
+    function getRhmzAlertsForDate(isoDate) {
+      return RHMZ_UPOZORENJA.filter(item => {
+        const hasDate = Array.isArray(item.datumiUpozorenja) && item.datumiUpozorenja.includes(isoDate);
+        return Boolean(item.aktivan) || hasDate;
+      });
+    }
 
     const PROGNOZA = [
       {
@@ -1611,53 +1683,6 @@ Padavine: 1.5 mm (60% verovatnoća, 1 h sunca) — kratak pregled od jutra do no
 Delovi dana: prepodne 5° (60%), popodne 8° (40%), uveče 4° (30%), noću 2° (50%).
 Vetar: slab vetar sa JI (2.0 m/s), udari do 5.0 m/s.
 Početak i kraj dana: početak dana 07:08, kraj dana 16:03, UV indeks 0 (nizak).`
-      }
-    ];
-
-    const RHMZ_UPOZORENJA = [
-      {
-        id: "rhmz-meteo",
-        tabNaziv: "Meteorološka",
-        kategorija: "RHMZ Srbije • 12. 12. 2026.",
-        naslov: "Meteorološka upozorenja RHMZ Srbije",
-        tekst: `Prema zvaničnom pregledu RHMZ Srbije (12. 12. 2026.): trenutno nema aktuelnog meteorološkog upozorenja.
-
-Za praćenje eventualnih promena u realnom vremenu koristi zvaničnu stranicu RHMZ upozorenja ili Meteoalarm Srbija.`,
-        linkLabel: "Otvori RHMZ upozorenja ↗",
-        linkUrl: "https://www.hidmet.gov.rs/ciril/upozorenja/index.php"
-      },
-      {
-        id: "rhmz-hitna",
-        tabNaziv: "Hitna upozorenja",
-        kategorija: "RHMZ Srbije • 12. 12. 2026.",
-        naslov: "Hitna meteorološka upozorenja RHMZ Srbije",
-        tekst: `Prema zvaničnoj evidenciji RHMZ Srbije (12. 12. 2026.): trenutno nema hitnog upozorenja.
-
-Hitna upozorenja se objavljuju kada se očekuju nagli i opasni vremenski procesi kratkog trajanja.`,
-        linkLabel: "Otvori hitna upozorenja ↗",
-        linkUrl: "https://www.hidmet.gov.rs/ciril/upozorenja/index1.php"
-      },
-      {
-        id: "rhmz-hidro",
-        tabNaziv: "Hidrološka i agro",
-        kategorija: "RHMZ Srbije • 12. 12. 2026.",
-        naslov: "Hidrološka i agrometeorološka napomena",
-        tekst: `Prema zvaničnoj evidenciji RHMZ Srbije (12. 12. 2026.): trenutno nema aktuelnog agrometeorološkog upozorenja, dok se hidrološka upozorenja prate po pojedinim rečnim deonicama (npr. Dunav).
-
-Proveri detalje direktno na zvaničnim RHMZ stranicama.`,
-        linkLabel: "Otvori agro / upozorenja ↗",
-        linkUrl: "https://www.hidmet.gov.rs/latin/upozorenja/index.php"
-      },
-      {
-        id: "rhmz-meteoalarm",
-        tabNaziv: "Meteoalarm",
-        kategorija: "Meteoalarm Srbija",
-        naslov: "Nivoi opasnosti na Meteoalarmu",
-        tekst: `Meteoalarm prikazuje stepen potencijalne opasnosti po regionima Srbije (zeleno — bez posebne pripravnosti, žuto — vreme može biti potencijalno opasno, narandžasto — opasno, crveno — veoma opasno).
-
-Klikni ispod za zvanični prikaz po datumima i regionima.`,
-        linkLabel: "Otvori Meteoalarm Srbija ↗",
-        linkUrl: "https://www.meteoalarm.rs/ciril/meteo_alarm.php"
       }
     ];
 
@@ -1926,8 +1951,8 @@ Pri kiši i pljuskovima računaj na duži zaustavni put, prskanje i slabiju vidl
         id: "arhiva-ciklus",
         tabNaziv: "Ciklus 7 dana",
         kategorija: "Arhiva i beleške",
-        naslov: "Automatski 7-dnevni niz za izabranu lokaciju",
-        tekst: `Sistem povlači 7-dnevnu prognozu uživo preko Open-Meteo API-ja za aktivnu lokaciju (Trnava ili tvoje GPS koordinate), a ako želiš ili nema veze, možeš prebaciti na lokalni niz.`
+        naslov: "Automatski 7-dnevni niz za lokaciju",
+        tekst: `Sistem povlači 7-dnevnu prognozu uživo preko Open-Meteo API-ja, a ako želiš ili nema veze, možeš prebaciti na lokalni niz.`
       },
       {
         id: "arhiva-portali",
@@ -2003,9 +2028,9 @@ Kada je minimalna temperatura 0 °C ili niža, postoji rizik od mraza i poledice
         izvor: "Meteo vodič • Uživo lokacija",
         datum: "Decembar 2026.",
         naslov: "Kako funkcioniše uživo 7-dnevni režim za lokaciju",
-        tekst: `Stranica automatski povlači dnevne i satne podatke sa Open-Meteo servisa za aktivnu lokaciju (Trnava ili tvoje GPS koordinate) i pretvara ih u iste kartice, statistiku i pregled po delovima dana.
+        tekst: `Stranica automatski povlači dnevne i satne podatke sa Open-Meteo servisa za aktivnu lokaciju (ili „Moja lokacija“ preko GPS-a), bez ispisa koordinata.
 
-Ako želiš da uporediš sa lokalnim nizom ili ako nema interneta, dugmad ispod uvoda ti omogućavaju prebacivanje bez gubitka podataka.`
+Ako želiš da uporediš sa lokalnim nizom ili ako nema veze, dugmad ispod uvoda ti omogućavaju prebacivanje bez gubitka podataka.`
       },
       {
         id: "vodic-dugorocno-modeli",
@@ -2020,12 +2045,12 @@ Ako želiš da uporediš sa lokalnim nizom ili ako nema interneta, dugmad ispod 
     const CLOUD_STORM = '<path d="M9.5 16.5h13a4.4 4.4 0 0 0 .4-8.78A5.9 5.9 0 0 0 9.9 6.7 4.4 4.4 0 0 0 9.5 16.5Z" fill="#64748b"/>';
 
     function dropSvg(x, y, scale = 1) {
-      return `<path d="M${x} ${y}c-${1.6 * scale} ${2.1 * scale}-${2.1 * scale} ${3.3 * scale}-${2.1 * scale} ${4.3 * scale}a${2.1 * scale} ${2.1 * scale} 0 0 0 ${4.2 * scale} 0c0-${1 * scale}-${0.5 * scale}-${2.2 * scale}-${2.1 * scale}-${4.3 * scale}Z" fill="#0284c7"/>`;
+      return `<path d="M${x} ${y}c-${1.6 * scale} ${2.1 * scale}-${2.1 * scale} ${3.3 * scale}-${2.1 * scale} ${4.3 * scale}a${2.1 * scale} ${2.1 * scale} 0 0 0 ${4.2 * scale} 0c0-${1 * scale}-${0.5 * scale}-${2.2 * scale}-${2.1 * scale}-${4.3 * scale}Z" fill="#dc2626"/>`;
     }
 
     function flakeSvg(cx, cy, r = 2.6) {
       const d = r * 0.85;
-      return `<path d="M${cx} ${cy - r}v${r * 2}M${cx - d} ${cy - d * 0.58}l${d * 2} ${d * 1.16}M${cx + d} ${cy - d * 0.58}l-${d * 2} ${d * 1.16}" stroke="#0284c7" stroke-width="1.45" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="0.95" fill="#38bdf8"/>`;
+      return `<path d="M${cx} ${cy - r}v${r * 2}M${cx - d} ${cy - d * 0.58}l${d * 2} ${d * 1.16}M${cx + d} ${cy - d * 0.58}l-${d * 2} ${d * 1.16}" stroke="#dc2626" stroke-width="1.45" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="0.95" fill="#ef4444"/>`;
     }
 
     function boltSvg(x, y) {
@@ -2033,13 +2058,17 @@ Ako želiš da uporediš sa lokalnim nizom ili ako nema interneta, dugmad ispod 
     }
 
     function iceDiamondSvg(cx, cy) {
-      return `<path d="M${cx} ${cy - 2.7}l2.2 2.7-2.2 2.7-2.2-2.7 2.2-2.7Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.2" stroke-linejoin="round"/>`;
+      return `<path d="M${cx} ${cy - 2.7}l2.2 2.7-2.2 2.7-2.2-2.7 2.2-2.7Z" fill="#fecaca" stroke="#dc2626" stroke-width="1.2" stroke-linejoin="round"/>`;
     }
 
     const IKONICE = {
       oblacno: {
         naziv: "Oblačno",
         svg: '<svg viewBox="0 0 32 32" fill="none"><path d="M9.5 23h13a5.5 5.5 0 0 0 .6-10.97A7 7 0 0 0 9.4 10.6 5.5 5.5 0 0 0 9.5 23Z" fill="#94a3b8"/></svg>'
+      },
+      magla: {
+        naziv: "Magla",
+        svg: '<svg viewBox="0 0 32 32" fill="none"><path d="M9.5 16.5h13a4.4 4.4 0 0 0 .4-8.78A5.9 5.9 0 0 0 9.9 6.7 4.4 4.4 0 0 0 9.5 16.5Z" fill="#cbd5e1"/><path d="M6.5 20.2h19M8.5 23.6h15M10.5 27h11" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/></svg>'
       },
       sunce: {
         naziv: "Promenljivo / sunčano",
@@ -2176,6 +2205,9 @@ Ako želiš da uporediš sa lokalnim nizom ili ako nema interneta, dugmad ispod 
       if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) {
         return "kisa-" + lvl;
       }
+      if ([45, 48].includes(code)) {
+        return "magla";
+      }
       if (mm >= 8) return "kisa-jaka";
       if (mm >= 2.5) return "kisa-umerena";
       if (mm > 0.2) return "kisa-slaba";
@@ -2234,12 +2266,13 @@ Ako želiš da uporediš sa lokalnim nizom ili ako nema interneta, dugmad ispod 
     }
 
     function updateLocationLabels() {
+      const place = ACTIVE_LOCATION.name ? ACTIVE_LOCATION.name.trim() : "";
       const tagEl = document.getElementById("bannerLocationTag");
       const headEl = document.getElementById("locationHeading");
       const subEl = document.getElementById("locationSubtitle");
-      if (tagEl) tagEl.textContent = `7-dnevni pregled • ${ACTIVE_LOCATION.name}`;
-      if (headEl) headEl.textContent = `Prognoza po danima — ${ACTIVE_LOCATION.name}`;
-      if (subEl) subEl.textContent = `Prognoza za narednih 7 dana (${ACTIVE_LOCATION.name})`;
+      if (tagEl) tagEl.textContent = place ? `7-dnevni pregled • ${place}` : "7-dnevni pregled";
+      if (headEl) headEl.textContent = place ? `Prognoza po danima — ${place}` : "Prognoza po danima";
+      if (subEl) subEl.textContent = place ? `Prognoza za narednih 7 dana (${place})` : "Prognoza za narednih 7 dana";
     }
 
     function setLiveStatusUI(text, isLive) {
@@ -2254,26 +2287,27 @@ Ako želiš da uporediš sa lokalnim nizom ili ako nema interneta, dugmad ispod 
     function useLocalFallbackForecast() {
       USE_LIVE_MODE = false;
       updateLocationLabels();
-      setLiveStatusUI(`Režim: Lokalni niz (${ACTIVE_LOCATION.name})`, false);
+      const placeLabel = ACTIVE_LOCATION.name ? ` (${ACTIVE_LOCATION.name})` : "";
+      setLiveStatusUI(`Režim: Lokalni niz${placeLabel}`, false);
       renderDays();
     }
 
     function useDeviceGpsLocation() {
       if (!navigator.geolocation) {
-        setLiveStatusUI(`GPS nije podržan — ostaje ${ACTIVE_LOCATION.name}`, USE_LIVE_MODE);
+        setLiveStatusUI("GPS nije podržan na ovom uređaju", USE_LIVE_MODE);
         return;
       }
-      setLiveStatusUI("Učitavam tvoju tačnu GPS lokaciju...", USE_LIVE_MODE);
+      setLiveStatusUI("Učitavam lokaciju...", USE_LIVE_MODE);
       navigator.geolocation.getCurrentPosition(
         (pos) => {
-          ACTIVE_LOCATION.name = `Moja lokacija (${pos.coords.latitude.toFixed(4)}°, ${pos.coords.longitude.toFixed(4)}°)`;
           ACTIVE_LOCATION.lat = pos.coords.latitude;
           ACTIVE_LOCATION.lon = pos.coords.longitude;
+          ACTIVE_LOCATION.name = "Moja lokacija";
           updateLocationLabels();
           fetchLiveForecast(true);
         },
         () => {
-          setLiveStatusUI(`Dozvola za GPS nije data — ostaje ${ACTIVE_LOCATION.name}`, USE_LIVE_MODE);
+          setLiveStatusUI("Dozvola za lokaciju nije data", USE_LIVE_MODE);
         },
         { enableHighAccuracy: true, timeout: 10000 }
       );
@@ -2282,8 +2316,10 @@ Ako želiš da uporediš sa lokalnim nizom ili ako nema interneta, dugmad ispod 
     async function fetchLiveForecast(showFeedback) {
       USE_LIVE_MODE = true;
       updateLocationLabels();
+
+      const labelForText = ACTIVE_LOCATION.name || "izabranu lokaciju";
       if (showFeedback) {
-        setLiveStatusUI(`Osvežavam 7-dnevnu prognozu za ${ACTIVE_LOCATION.name} uživo...`, true);
+        setLiveStatusUI(`Osvežavam 7-dnevnu prognozu (${labelForText}) uživo...`, true);
       }
       const url = `https://api.open-meteo.com/v1/forecast?latitude=${ACTIVE_LOCATION.lat}&longitude=${ACTIVE_LOCATION.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunshine_duration,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunrise,sunset,uv_index_max&hourly=temperature_2m,precipitation_probability&wind_speed_unit=ms&timezone=${encodeURIComponent(ACTIVE_LOCATION.tz)}&forecast_days=7`;
 
@@ -2328,13 +2364,14 @@ Ako želiš da uporediš sa lokalnim nizom ili ako nema interneta, dugmad ispod 
           const tNoc = getHourTemp(23);
           const tokDana = buildDayFlowSummary(tPre, tPop, tUve, tNoc, precipSum, precipProb, desc);
 
-          const opis = `${ACTIVE_LOCATION.name} (${isoDate}): očekuje se ${desc}. Maksimalna temperatura oko ${maxNum} °C, minimalna oko ${minNum} °C.
+          const prefixPlace = ACTIVE_LOCATION.name ? `${ACTIVE_LOCATION.name} • ` : "";
+          const opis = `${prefixPlace}${isoDate}: očekuje se ${desc}. Maksimalna temperatura oko ${maxNum} °C, minimalna oko ${minNum} °C.
 
 Padavine: ${precipSum.toFixed(1)} mm (${precipProb}% verovatnoća, oko ${sunHours} h sunca) — ${tokDana}.
 Delovi dana: prepodne ${tPre}, popodne ${tPop}, uveče ${tUve}, noću ${tNoc}.
 Vetar: maksimalno ${windMs} m/s sa ${windDir}, udari do ${gustMs} m/s.
 Početak i kraj dana: početak dana ${sunriseStr}, kraj dana ${sunsetStr}, UV indeks ${uvMax}.
-Zanimljivost iz sveta: ${zanimljivost}`;
+Zanimljivost: ${zanimljivost}`;
 
           return {
             id: "live-" + isoDate,
@@ -2350,11 +2387,12 @@ Zanimljivost iz sveta: ${zanimljivost}`;
         LIVE_FORECAST_ITEMS = mapped;
         const now = new Date();
         const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-        setLiveStatusUI(`Uživo za ${ACTIVE_LOCATION.name} (Open-Meteo) • ažurirano u ${hhmm}`, true);
+        const statusSuffix = ACTIVE_LOCATION.name ? ` (${ACTIVE_LOCATION.name})` : "";
+        setLiveStatusUI(`Uživo${statusSuffix} • ažurirano u ${hhmm}`, true);
         renderDays();
       } catch (err) {
         USE_LIVE_MODE = false;
-        setLiveStatusUI(`Uživo API trenutno nedostupan — prikazan lokalni niz (${ACTIVE_LOCATION.name})`, false);
+        setLiveStatusUI("Uživo API trenutno nedostupan — prikazan lokalni niz", false);
         renderDays();
       }
     }
@@ -2381,6 +2419,13 @@ Zanimljivost iz sveta: ${zanimljivost}`;
       return new Date(parts[0], parts[1] - 1, parts[2]);
     }
 
+    function toIsoDateStr(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
     function addDays(dateObj, n) {
       return new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() + n);
     }
@@ -2404,9 +2449,28 @@ Zanimljivost iz sveta: ${zanimljivost}`;
 
     function buildDayObject(baseItem, dateObj, uid) {
       const wd = dateObj.getDay();
+      const isoStr = toIsoDateStr(dateObj);
+      const alerts = getRhmzAlertsForDate(isoStr);
+      const hasRhmzAlert = alerts.length > 0;
+      const fact = baseItem.zanimljivost || SVETSKE_ZANIMLJIVOSTI[0];
+
+      let fullDesc = baseItem.opis || "";
+      if (!fullDesc.includes("Zanimljivost:")) {
+        fullDesc = `${fullDesc}\nZanimljivost: ${fact}`;
+      }
+      if (hasRhmzAlert && !fullDesc.includes("RHMZ upozorenje:")) {
+        const names = alerts.map(a => a.tabNaziv).join(", ");
+        fullDesc = `${fullDesc}\nRHMZ upozorenje: aktivno (${names}).`;
+      }
+
       return {
         ...baseItem,
         uid,
+        isoDatum: isoStr,
+        hasRhmzAlert,
+        rhmzAlerts: alerts,
+        zanimljivost: fact,
+        opis: fullDesc,
         dan: DANI_PUNO[wd],
         skraceno: DANI_KRATKO[wd],
         datumObj: dateObj,
@@ -2448,7 +2512,7 @@ Zanimljivost iz sveta: ${zanimljivost}`;
         min: avgMin !== null ? formatTemp(avgMin) : "—",
         max: avgMax !== null ? formatTemp(avgMax) : "—",
         zanimljivost,
-        opis: `Privremeni proračun na osnovu prosečnih vrednosti trenutnog niza (min ${avgMin !== null ? formatTemp(avgMin) : "—"}, max ${avgMax !== null ? formatTemp(avgMax) : "—"}). Padavine: 0.0 mm — kratak pregled od jutra do noći: ujednačeno tokom dana i večeri, uz hladniju noć i suvo vreme. Vetar: slab promenljiv. Početak i kraj dana: zavisi od datuma. Zanimljivost iz sveta: ${zanimljivost}`
+        opis: `Privremeni proračun na osnovu prosečnih vrednosti trenutnog niza (min ${avgMin !== null ? formatTemp(avgMin) : "—"}, max ${avgMax !== null ? formatTemp(avgMax) : "—"}). Padavine: 0.0 mm — kratak pregled od jutra do noći: ujednačeno tokom dana i večeri, uz hladniju noć i suvo vreme. Vetar: slab promenljiv. Početak i kraj dana: zavisi od datuma. Zanimljivost: ${zanimljivost}`
       };
     }
 
@@ -2477,14 +2541,7 @@ Zanimljivost iz sveta: ${zanimljivost}`;
         );
         const fact = (matched && matched.zanimljivost) || SVETSKE_ZANIMLJIVOSTI[i % SVETSKE_ZANIMLJIVOSTI.length];
         if (matched) {
-          const baseWithFact = {
-            ...matched,
-            zanimljivost: fact,
-            opis: matched.opis.includes("Zanimljivost iz sveta:")
-              ? matched.opis
-              : `${matched.opis}\nZanimljivost iz sveta: ${fact}`
-          };
-          aktivni.push(buildDayObject(baseWithFact, dObj, `${matched.id}-${i}`));
+          aktivni.push(buildDayObject({ ...matched, zanimljivost: fact }, dObj, `${matched.id}-${i}`));
         } else {
           const prosekSablon = getProsecniPodaci(sveStavke, i);
           aktivni.push(buildDayObject(prosekSablon, dObj, `avg-${i}`));
@@ -2614,11 +2671,11 @@ Zanimljivost iz sveta: ${zanimljivost}`;
           const ik = IKONICE[item.icon] || IKONICE.oblacno;
           const rel = getRelativeDayLabel(item.datumObj);
           const relHtml = rel ? `<span class="rel-badge ${rel.cls}">${rel.text}</span>` : "";
+          const bangHtml = item.hasRhmzAlert
+            ? `<span class="rhmz-bang-badge" title="Aktivno RHMZ upozorenje">!</span>`
+            : "";
           const miniMeta = getCardMiniMeta(item.opis);
           const miniHtml = miniMeta ? `<div class="day-mini-meta">${miniMeta}</div>` : "";
-          const factHtml = item.zanimljivost
-            ? `<div class="day-world-fact">🌍 ${escapeHtml(item.zanimljivost)}</div>`
-            : "";
           return `
             <button class="day-card" style="animation-delay:${Math.min(idx * 24, 180)}ms" id="card-${item.uid}" type="button" onclick="openDay('${item.uid}')">
               <div class="day-badge">
@@ -2629,11 +2686,11 @@ Zanimljivost iz sveta: ${zanimljivost}`;
               <div class="day-info">
                 <div class="day-title-row">
                   <div class="day-name">${item.dan}</div>
+                  ${bangHtml}
                   ${relHtml}
                 </div>
                 <p class="wx-label">${ik.naziv}</p>
                 ${miniHtml}
-                ${factHtml}
               </div>
               <div class="temp-box">
                 <span class="t-min">${item.min}</span>
@@ -2646,9 +2703,10 @@ Zanimljivost iz sveta: ${zanimljivost}`;
       }
 
       const navList = document.getElementById("drawerNavList");
-      const dayLinks = AKTIVNI_DANI.map(item =>
-        `<li><a href="#top" onclick="switchMainView('prognoza'); openDay('${item.uid}'); toggleMenu(false)">${item.dan} (${item.datumKratko}) <span>›</span></a></li>`
-      ).join("");
+      const dayLinks = AKTIVNI_DANI.map(item => {
+        const bangTxt = item.hasRhmzAlert ? " !" : "";
+        return `<li><a href="#top" onclick="switchMainView('prognoza'); openDay('${item.uid}'); toggleMenu(false)">${item.dan} (${item.datumKratko})${bangTxt} <span>›</span></a></li>`;
+      }).join("");
 
       navList.innerHTML = `
         <li><a class="active" href="#top" onclick="switchMainView('prognoza'); toggleMenu(false)">Prognoza (glavna strana) <span>›</span></a></li>
@@ -2679,6 +2737,7 @@ Zanimljivost iz sveta: ${zanimljivost}`;
 
       tabsBar.innerHTML = RHMZ_UPOZORENJA.map(item => {
         const isSelected = item.id === activeItem.id;
+        const alertMark = (item.aktivan || (Array.isArray(item.datumiUpozorenja) && item.datumiUpozorenja.length > 0)) ? " !" : "";
         return `
           <button
             class="fun-tab-btn ${isSelected ? "active" : ""}"
@@ -2686,7 +2745,7 @@ Zanimljivost iz sveta: ${zanimljivost}`;
             role="tab"
             aria-selected="${isSelected}"
             onclick="selectRhmzTab('${item.id}')"
-          >${item.tabNaziv}</button>
+          >${item.tabNaziv}${alertMark}</button>
         `;
       }).join("");
 
@@ -3125,7 +3184,7 @@ Trenutni pregled za aktivni niz:
       if (!item) return;
       const ik = IKONICE[item.icon] || IKONICE.oblacno;
       document.getElementById("modalDate").textContent = item.datumPun;
-      document.getElementById("modalTitle").textContent = item.dan;
+      document.getElementById("modalTitle").textContent = item.hasRhmzAlert ? `${item.dan} !` : item.dan;
       document.getElementById("modalSummary").classList.remove("hidden");
       document.getElementById("modalIcon").innerHTML = ik.svg;
       document.getElementById("modalCondition").textContent = ik.naziv;
@@ -3133,6 +3192,9 @@ Trenutni pregled za aktivni niz:
       document.getElementById("modalMax").textContent = "Max " + item.max;
 
       const chips = extractMetaChips(item.opis);
+      if (item.hasRhmzAlert) {
+        chips.unshift("! RHMZ upozorenje");
+      }
       const chipsEl = document.getElementById("modalChips");
       if (chips.length > 0) {
         chipsEl.innerHTML = chips.map(c => `<span class="meta-chip">${c}</span>`).join("");
