@@ -1,25 +1,45 @@
 <!DOCTYPE html>
 <html lang="sr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MeteoPregled — Prognoza i sporedni tabovi</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeteoPregled — 7-dnevna prognoza</title>
   <style>
     :root {
-      --bg: #f4f6f9;
+      --bg: #f8fafc;
       --surface: #ffffff;
-      --surface-glass: rgba(255, 255, 255, 0.84);
-      --surface-soft: #f8fafc;
-      --text: #18202a;
+      --surface-soft: #f1f5f9;
+      --text: #0f172a;
       --muted: #64748b;
-      --accent: #e11d48;
-      --accent-soft: #fff1f2;
       --border: #e2e8f0;
-      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-      --shadow-hover: 0 12px 26px rgba(15, 23, 42, 0.11);
-      --radius: 14px;
-      --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
-      --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --radius: 16px;
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-snappy: cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    @keyframes tabPanelIn {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 7px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
     }
 
     * {
@@ -32,213 +52,159 @@
 
     body {
       margin: 0;
-      background:
-        radial-gradient(circle at 12% 4%, rgba(225, 29, 72, 0.05), transparent 36%),
-        radial-gradient(circle at 88% 12%, rgba(2, 132, 199, 0.06), transparent 38%),
-        var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
-    }
-
-    @keyframes smoothEnter {
-      from {
-        opacity: 0;
-        transform: translate3d(0, 10px, 0) scale(0.992);
-      }
-      to {
-        opacity: 1;
-        transform: translate3d(0, 0, 0) scale(1);
-      }
-    }
-
-    @keyframes tabSwap {
-      from {
-        opacity: 0;
-        transform: translate3d(0, 7px, 0);
-      }
-      to {
-        opacity: 1;
-        transform: translate3d(0, 0, 0);
-      }
+      text-rendering: optimizeLegibility;
     }
 
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: rgba(255, 255, 255, 0.78);
-      -webkit-backdrop-filter: blur(16px) saturate(150%);
-      backdrop-filter: blur(16px) saturate(150%);
-      border-bottom: 1px solid rgba(226, 232, 240, 0.85);
-      padding: 12px 16px;
+      z-index: 30;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      transform: translateZ(0);
+      padding: 14px 20px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
     }
 
     .brand {
-      font-size: 21px;
       font-weight: 800;
+      font-size: 18px;
       letter-spacing: -0.02em;
       color: var(--text);
       text-decoration: none;
-      transition: transform 0.28s var(--ease-smooth), opacity 0.2s var(--ease-smooth);
-    }
-
-    .brand:hover {
-      transform: translate3d(2px, 0, 0);
     }
 
     .brand span {
       color: var(--accent);
     }
 
-    .menu-btn {
-      background: rgba(255, 255, 255, 0.8);
-      -webkit-backdrop-filter: blur(8px);
-      backdrop-filter: blur(8px);
+    .menu-btn,
+    .close-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      border-radius: 10px;
-      width: 42px;
-      height: 42px;
-      font-size: 20px;
-      color: var(--text);
-      cursor: pointer;
-      will-change: transform;
-      transition: transform 0.25s var(--ease-smooth), border-color 0.2s var(--ease-smooth), background 0.2s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth);
-    }
-
-    .menu-btn:hover {
-      border-color: #cbd5e1;
       background: var(--surface);
-      transform: translate3d(0, -1px, 0);
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.22s var(--ease-smooth), border-color 0.22s var(--ease-smooth), transform 0.2s var(--ease-smooth);
     }
 
-    .menu-btn:active {
-      transform: scale(0.94);
+    .menu-btn:hover,
+    .close-btn:hover {
+      background: var(--surface-soft);
+      border-color: #cbd5e1;
+      transform: translate3d(0, -1px, 0);
+    }
+
+    .menu-btn:active,
+    .close-btn:active {
+      transform: scale(0.95);
     }
 
     .nav-drawer {
-      opacity: 0;
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(300px, 84vw);
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: -10px 0 30px rgba(15, 23, 42, 0.12);
+      z-index: 50;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transform: translate3d(100%, 0, 0);
       visibility: hidden;
       pointer-events: none;
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(255, 255, 255, 0.88);
-      -webkit-backdrop-filter: blur(20px) saturate(155%);
-      backdrop-filter: blur(20px) saturate(155%);
-      padding: 20px;
-      overflow-y: auto;
-      transform: translate3d(18px, 0, 0);
-      will-change: transform, opacity;
-      transition: opacity 0.3s var(--ease-smooth), transform 0.34s var(--ease-smooth), visibility 0.3s;
+      transition: transform 0.34s var(--ease-smooth), visibility 0s linear 0.34s;
+      will-change: transform;
     }
 
     .nav-drawer.open {
-      opacity: 1;
+      transform: translate3d(0, 0, 0);
       visibility: visible;
       pointer-events: auto;
-      transform: translate3d(0, 0, 0);
+      transition: transform 0.34s var(--ease-smooth), visibility 0s;
     }
 
     .nav-top {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 24px;
-    }
-
-    .close-btn {
-      background: rgba(248, 250, 252, 0.85);
-      -webkit-backdrop-filter: blur(8px);
-      backdrop-filter: blur(8px);
-      border: 1px solid transparent;
-      font-size: 28px;
-      color: var(--text);
-      cursor: pointer;
-      padding: 4px 8px;
-      border-radius: 8px;
-      will-change: transform;
-      transition: transform 0.25s var(--ease-smooth), background 0.2s var(--ease-smooth), color 0.2s var(--ease-smooth), border-color 0.2s var(--ease-smooth);
-    }
-
-    .close-btn:hover {
-      background: var(--surface);
-      border-color: var(--border);
-      color: var(--accent);
-      transform: rotate(90deg);
-    }
-
-    .close-btn:active {
-      transform: scale(0.9) rotate(90deg);
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
     }
 
     .nav-list {
       list-style: none;
-      padding: 0;
       margin: 0;
-    }
-
-    .nav-list li {
-      border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
     }
 
     .nav-list a {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding: 14px 6px;
+      justify-content: space-between;
       text-decoration: none;
       color: var(--text);
-      font-size: 16.5px;
+      padding: 10px 12px;
+      border-radius: 12px;
       font-weight: 600;
-      transition: transform 0.25s var(--ease-smooth), color 0.2s var(--ease-smooth);
+      font-size: 14.5px;
+      transition: background 0.2s var(--ease-smooth), color 0.2s var(--ease-smooth), transform 0.2s var(--ease-smooth);
     }
 
     .nav-list a:hover {
-      transform: translate3d(6px, 0, 0);
-      color: var(--accent);
+      background: var(--surface-soft);
+      transform: translate3d(2px, 0, 0);
     }
 
     .nav-list a.active {
+      background: var(--accent-soft);
       color: var(--accent);
     }
 
     .nav-divider {
-      padding: 14px 6px 6px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       color: var(--muted);
-      border-bottom: none !important;
+      padding: 10px 12px 4px;
     }
 
     .container {
-      max-width: 720px;
+      max-width: 760px;
       margin: 0 auto;
-      padding: 20px 16px 48px;
+      padding: 20px 16px 56px;
     }
 
     .page-switch-bar {
-      position: relative;
       display: flex;
-      gap: 7px;
+      gap: 8px;
       overflow-x: auto;
-      padding: 5px;
-      margin-bottom: 18px;
-      background: rgba(255, 255, 255, 0.68);
-      -webkit-backdrop-filter: blur(12px);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(226, 232, 240, 0.85);
-      border-radius: 16px;
       scrollbar-width: none;
+      -ms-overflow-style: none;
+      margin-bottom: 18px;
+      padding-bottom: 4px;
     }
 
     .page-switch-bar::-webkit-scrollbar {
@@ -247,35 +213,33 @@
 
     .page-tab-btn {
       flex: 0 0 auto;
-      font-size: 12.5px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
       font-weight: 700;
-      color: #334155;
-      background: rgba(255, 255, 255, 0.72);
-      border: 1px solid rgba(226, 232, 240, 0.75);
+      padding: 9px 15px;
       border-radius: 999px;
-      padding: 7px 13px;
       cursor: pointer;
-      font-family: inherit;
-      will-change: transform;
-      transition: transform 0.26s var(--ease-smooth), border-color 0.22s var(--ease-smooth), color 0.22s var(--ease-smooth), background 0.24s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth);
+      white-space: nowrap;
+      transition: background 0.22s var(--ease-smooth), color 0.22s var(--ease-smooth), border-color 0.22s var(--ease-smooth), transform 0.2s var(--ease-smooth);
     }
 
     .page-tab-btn:hover {
+      background: var(--surface-soft);
       border-color: #cbd5e1;
-      background: var(--surface);
-      transform: translate3d(0, -1.5px, 0);
-      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
+      transform: translate3d(0, -1px, 0);
     }
 
     .page-tab-btn:active {
-      transform: scale(0.96);
+      transform: scale(0.97);
     }
 
     .page-tab-btn.active {
       background: var(--accent);
-      border-color: var(--accent);
       color: #ffffff;
-      box-shadow: 0 6px 16px rgba(225, 29, 72, 0.24);
+      border-color: var(--accent);
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.22);
     }
 
     .view-panel {
@@ -284,115 +248,110 @@
 
     .view-panel.active {
       display: block;
-      animation: tabSwap 0.32s var(--ease-smooth) both;
+      animation: tabPanelIn 0.28s var(--ease-smooth) both;
     }
 
     .section-title {
-      text-align: center;
-      margin: 0 0 20px;
+      margin: 26px 0 14px;
+    }
+
+    .section-title:first-child {
+      margin-top: 4px;
     }
 
     .section-title h1,
     .section-title h2 {
-      margin: 0 0 8px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .section-title h1 {
-      font-size: 26px;
-    }
-
-    .section-title h2 {
-      font-size: 22px;
+      margin: 0;
+      font-size: clamp(22px, 4vw, 28px);
+      letter-spacing: -0.025em;
+      line-height: 1.2;
     }
 
     .section-sub {
-      margin: 8px 0 0;
-      font-size: 13.5px;
+      margin: 6px 0 0;
       color: var(--muted);
+      font-size: 14.5px;
     }
 
     .section-bars {
       display: flex;
-      justify-content: center;
       align-items: center;
       gap: 6px;
+      margin-top: 10px;
     }
 
     .section-bars .line {
-      width: 28px;
       height: 3px;
-      border-radius: 3px;
+      width: 44px;
+      border-radius: 999px;
       background: var(--accent);
     }
 
     .section-bars .dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: var(--accent);
+      height: 3px;
+      width: 10px;
+      border-radius: 999px;
+      background: #cbd5e1;
     }
 
     .lead-card {
       background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       overflow: hidden;
       margin-bottom: 14px;
-      border: 1px solid var(--border);
-      contain: layout style;
-      animation: smoothEnter 0.38s var(--ease-smooth) both;
+      animation: fadeSlideUp 0.34s var(--ease-smooth) both;
     }
 
     .lead-banner {
-      background: linear-gradient(135deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.98));
-      -webkit-backdrop-filter: blur(12px);
-      backdrop-filter: blur(12px);
-      color: #f8fafc;
-      padding: 15px 18px;
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff;
+      padding: 16px 20px;
       display: flex;
-      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .lead-banner .tag {
       font-size: 12px;
       font-weight: 700;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #fda4af;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 10px;
+      border-radius: 999px;
     }
 
     .lead-banner .range {
-      font-size: 13px;
-      color: #cbd5e1;
+      font-size: 13.5px;
       font-weight: 600;
+      opacity: 0.95;
     }
 
     .lead-body {
-      padding: 16px 18px 18px;
+      padding: 18px 20px 20px;
     }
 
     .lead-body h2 {
       margin: 0 0 4px;
       font-size: 19px;
-      line-height: 1.3;
+      letter-spacing: -0.015em;
     }
 
     .lead-subtitle {
-      margin: 0 0 8px;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--accent);
+      margin-bottom: 10px;
     }
 
     .lead-body p {
       margin: 0;
-      color: #475569;
-      font-size: 14.5px;
+      color: #334155;
+      font-size: 15px;
     }
 
     .live-toolbar {
@@ -401,7 +360,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-top: 12px;
+      margin-top: 14px;
       padding: 10px 12px;
       border-radius: 12px;
       background: var(--surface-soft);
@@ -410,7 +369,7 @@
 
     .live-status-text {
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 700;
       color: #334155;
     }
 
@@ -424,25 +383,22 @@
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      border-radius: 999px;
-      padding: 6px 12px;
       font-size: 12px;
       font-weight: 700;
-      font-family: inherit;
+      padding: 6px 10px;
+      border-radius: 999px;
       cursor: pointer;
-      transition: transform 0.22s var(--ease-smooth), border-color 0.2s var(--ease-smooth), color 0.2s var(--ease-smooth), background 0.2s var(--ease-smooth);
+      transition: background 0.2s var(--ease-smooth), color 0.2s var(--ease-smooth), border-color 0.2s var(--ease-smooth);
     }
 
     .live-mini-btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-      transform: translate3d(0, -1px, 0);
+      background: #e2e8f0;
     }
 
     .live-mini-btn.active {
-      background: #0f172a;
-      border-color: #0f172a;
-      color: #ffffff;
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
     }
 
     .highlights-strip {
@@ -453,19 +409,10 @@
     }
 
     .highlight-chip {
-      background: rgba(255, 241, 242, 0.78);
-      -webkit-backdrop-filter: blur(8px);
-      backdrop-filter: blur(8px);
-      border: 1px solid #fecdd3;
-      border-radius: 10px;
-      padding: 8px 10px;
-      will-change: transform;
-      transition: transform 0.25s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth);
-    }
-
-    .highlight-chip:hover {
-      transform: translate3d(0, -2px, 0);
-      box-shadow: 0 6px 14px rgba(225, 29, 72, 0.08);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
     }
 
     .highlight-chip .h-lbl {
@@ -474,13 +421,13 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: #be123c;
+      color: var(--muted);
     }
 
     .highlight-chip .h-val {
       display: block;
-      font-size: 13px;
-      font-weight: 700;
+      font-size: 13.5px;
+      font-weight: 800;
       color: var(--text);
       margin-top: 2px;
     }
@@ -489,8 +436,8 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      margin-top: 14px;
-      padding-top: 14px;
+      margin-top: 12px;
+      padding-top: 12px;
       border-top: 1px solid var(--border);
     }
 
@@ -503,154 +450,138 @@
 
     .stat-box {
       background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
+      border-radius: 12px;
+      padding: 9px 10px;
       text-align: center;
-      will-change: transform;
-      transition: transform 0.25s var(--ease-smooth), border-color 0.2s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth);
-    }
-
-    .stat-box:hover {
-      transform: translate3d(0, -2px, 0);
-      border-color: #cbd5e1;
-      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.05);
     }
 
     .stat-box .s-lbl {
       display: block;
       font-size: 11px;
       font-weight: 700;
-      text-transform: uppercase;
       color: var(--muted);
-      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
 
     .stat-box .s-val {
       display: block;
       font-size: 15px;
       font-weight: 800;
-      color: var(--text);
       margin-top: 2px;
     }
 
     .filter-bar {
       display: flex;
-      flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      margin: 14px 0 12px;
+      padding-bottom: 2px;
+    }
+
+    .filter-bar::-webkit-scrollbar {
+      display: none;
     }
 
     .filter-btn {
+      flex: 0 0 auto;
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.85);
-      -webkit-backdrop-filter: blur(8px);
-      backdrop-filter: blur(8px);
+      background: var(--surface);
       color: var(--text);
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
       cursor: pointer;
-      will-change: transform;
-      transition: transform 0.25s var(--ease-smooth), background 0.22s var(--ease-smooth), border-color 0.22s var(--ease-smooth), color 0.22s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth);
+      white-space: nowrap;
+      transition: background 0.2s var(--ease-smooth), color 0.2s var(--ease-smooth), border-color 0.2s var(--ease-smooth);
     }
 
     .filter-btn:hover {
-      border-color: #cbd5e1;
-      background: var(--surface);
-      transform: translate3d(0, -1.5px, 0);
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
-    }
-
-    .filter-btn:active {
-      transform: scale(0.96);
+      background: var(--surface-soft);
     }
 
     .filter-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-      box-shadow: 0 6px 16px rgba(225, 29, 72, 0.22);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: #7dd3fc;
+    }
+
+    #daysContainer {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
     .day-card {
       width: 100%;
       text-align: left;
       background: var(--surface);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
       border: 1px solid var(--border);
+      border-radius: var(--radius);
       padding: 14px 16px;
-      margin-bottom: 12px;
       display: flex;
       align-items: center;
       gap: 14px;
       cursor: pointer;
-      font-family: inherit;
-      color: inherit;
-      contain: layout style;
+      box-shadow: var(--shadow);
+      color: var(--text);
+      transition: transform 0.24s var(--ease-smooth), box-shadow 0.24s var(--ease-smooth), border-color 0.24s var(--ease-smooth), background 0.24s var(--ease-smooth);
       will-change: transform;
-      animation: smoothEnter 0.36s var(--ease-smooth) both;
-      transition: transform 0.28s var(--ease-smooth), box-shadow 0.28s var(--ease-smooth), border-color 0.22s var(--ease-smooth);
+      animation: fadeSlideUp 0.32s var(--ease-smooth) both;
     }
 
     .day-card:hover {
-      transform: translate3d(0, -3px, 0);
-      box-shadow: var(--shadow-hover);
+      transform: translate3d(0, -2px, 0);
       border-color: #cbd5e1;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
     }
 
     .day-card:active {
       transform: scale(0.988);
-      border-color: var(--accent);
     }
 
     .day-badge {
-      flex: 0 0 68px;
+      min-width: 60px;
+      padding: 8px 6px;
+      border-radius: 12px;
       background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 6px;
       text-align: center;
+      flex-shrink: 0;
     }
 
     .day-badge .short {
       display: block;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 800;
       text-transform: uppercase;
       color: var(--accent);
+      letter-spacing: 0.04em;
     }
 
     .day-badge .d-num {
       display: block;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--text);
       margin-top: 2px;
     }
 
     .wx-icon {
-      flex: 0 0 46px;
-      height: 46px;
+      width: 40px;
+      height: 40px;
       border-radius: 12px;
-      background: #f1f5f9;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      will-change: transform;
-      transition: transform 0.28s var(--ease-smooth), background 0.22s var(--ease-smooth);
-    }
-
-    .day-card:hover .wx-icon {
-      transform: scale(1.07);
-      background: #e2e8f0;
+      background: var(--surface-soft);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
     }
 
     .wx-icon svg {
-      width: 32px;
-      height: 32px;
+      width: 28px;
+      height: 28px;
     }
 
     .day-info {
@@ -663,25 +594,23 @@
       align-items: center;
       gap: 7px;
       flex-wrap: wrap;
-      margin-bottom: 2px;
     }
 
-    .day-info .day-name {
-      font-size: 16.5px;
+    .day-name {
       font-weight: 700;
-      color: var(--text);
-      margin: 0;
+      font-size: 16px;
+      line-height: 1.25;
     }
 
     .rel-badge {
       font-size: 10.5px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       padding: 2px 7px;
       border-radius: 999px;
-      background: #eff6ff;
-      color: #0284c7;
+      background: var(--surface-soft);
+      color: var(--muted);
     }
 
     .rel-badge.today {
@@ -689,32 +618,44 @@
       color: var(--accent);
     }
 
-    .day-info .wx-label {
-      font-size: 13px;
+    .wx-label {
+      font-size: 13.5px;
       color: var(--muted);
-      margin: 0;
+      margin: 2px 0 0;
     }
 
     .day-mini-meta {
-      font-size: 11.5px;
+      font-size: 12px;
       color: #475569;
       margin-top: 4px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .day-world-fact {
+      font-size: 11.5px;
+      color: #0369a1;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 8px;
+      padding: 4px 8px;
+      margin-top: 6px;
+      line-height: 1.35;
     }
 
     .temp-box {
       display: flex;
       align-items: baseline;
       gap: 8px;
-      white-space: nowrap;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
     }
 
     .t-min {
-      font-size: 15px;
-      font-weight: 700;
-      color: #0284c7;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
     }
 
     .t-max {
@@ -724,55 +665,56 @@
     }
 
     .chev {
-      font-size: 20px;
       color: #94a3b8;
-      margin-left: 2px;
-      will-change: transform;
-      transition: transform 0.25s var(--ease-smooth), color 0.2s var(--ease-smooth);
+      font-size: 18px;
+      flex-shrink: 0;
+      transition: transform 0.22s var(--ease-smooth), color 0.22s var(--ease-smooth);
     }
 
     .day-card:hover .chev,
     .note-card:hover .chev {
-      transform: translate3d(4px, 0, 0);
+      transform: translate3d(3px, 0, 0);
       color: var(--accent);
     }
 
     .extra-section {
-      margin-top: 28px;
-      padding-top: 6px;
+      margin-top: 34px;
+    }
+
+    #notesContainer,
+    #guidesContainer {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
     .note-card {
       width: 100%;
       text-align: left;
       background: var(--surface);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
       border: 1px solid var(--border);
-      padding: 16px;
-      margin-bottom: 12px;
+      border-radius: var(--radius);
+      padding: 16px 18px;
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
       cursor: pointer;
-      font-family: inherit;
-      color: inherit;
-      contain: layout style;
+      box-shadow: var(--shadow);
+      color: var(--text);
+      transition: transform 0.24s var(--ease-smooth), box-shadow 0.24s var(--ease-smooth), border-color 0.24s var(--ease-smooth), background 0.24s var(--ease-smooth);
       will-change: transform;
-      animation: smoothEnter 0.36s var(--ease-smooth) both;
-      transition: transform 0.28s var(--ease-smooth), box-shadow 0.28s var(--ease-smooth), border-color 0.22s var(--ease-smooth);
+      animation: fadeSlideUp 0.32s var(--ease-smooth) both;
     }
 
     .note-card:hover {
-      transform: translate3d(0, -3px, 0);
-      box-shadow: var(--shadow-hover);
+      transform: translate3d(0, -2px, 0);
       border-color: #cbd5e1;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
     }
 
     .note-card:active {
       transform: scale(0.988);
-      border-color: var(--accent);
     }
 
     .note-main {
@@ -782,18 +724,17 @@
 
     .note-top {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
       margin-bottom: 6px;
     }
 
     .source-pill {
-      display: inline-block;
       font-size: 11px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.04em;
       color: var(--accent);
       background: var(--accent-soft);
       padding: 3px 9px;
@@ -802,22 +743,21 @@
 
     .note-date {
       font-size: 12.5px;
-      font-weight: 600;
       color: var(--muted);
+      font-weight: 600;
     }
 
     .note-title {
-      margin: 0 0 5px;
-      font-size: 17px;
+      margin: 0 0 4px;
+      font-size: 16px;
       font-weight: 700;
       line-height: 1.3;
-      color: var(--text);
     }
 
     .note-preview {
       margin: 0;
-      font-size: 14px;
-      color: #475569;
+      font-size: 13.5px;
+      color: var(--muted);
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -833,24 +773,20 @@
       padding: 11px 14px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.9);
-      -webkit-backdrop-filter: blur(10px);
-      backdrop-filter: blur(10px);
+      background: var(--surface);
       color: var(--text);
       font-size: 14px;
       font-family: inherit;
-      outline: none;
-      transition: border-color 0.22s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth), background 0.2s var(--ease-smooth);
     }
 
     .search-input:focus {
+      outline: 2px solid var(--accent-soft);
       border-color: var(--accent);
-      background: var(--surface);
-      box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.12);
     }
 
     .search-results-list {
-      display: grid;
+      display: flex;
+      flex-direction: column;
       gap: 8px;
       margin-bottom: 14px;
     }
@@ -863,102 +799,91 @@
       border-radius: 12px;
       padding: 11px 14px;
       cursor: pointer;
-      font-family: inherit;
-      color: var(--text);
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
-      animation: smoothEnter 0.25s var(--ease-smooth) both;
-      transition: transform 0.24s var(--ease-smooth), border-color 0.2s var(--ease-smooth), box-shadow 0.24s var(--ease-smooth);
+      color: var(--text);
     }
 
     .search-hit-btn:hover {
-      transform: translate3d(0, -2px, 0);
-      border-color: var(--accent);
-      box-shadow: var(--shadow);
+      background: var(--surface-soft);
     }
 
     .fun-tabs-bar {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding: 5px;
-      margin-bottom: 14px;
-      background: rgba(255, 255, 255, 0.65);
-      -webkit-backdrop-filter: blur(12px);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(226, 232, 240, 0.85);
-      border-radius: 15px;
-      scrollbar-width: thin;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .fun-tabs-bar::-webkit-scrollbar {
+      display: none;
     }
 
     .fun-tab-btn {
       flex: 0 0 auto;
-      border: 1px solid rgba(226, 232, 240, 0.8);
-      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid var(--border);
+      background: var(--surface);
       color: var(--text);
-      border-radius: 11px;
-      padding: 8px 13px;
       font-size: 13px;
       font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
       cursor: pointer;
-      will-change: transform;
-      transition: transform 0.25s var(--ease-smooth), background 0.22s var(--ease-smooth), border-color 0.22s var(--ease-smooth), color 0.22s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth);
       white-space: nowrap;
+      transition: background 0.22s var(--ease-smooth), color 0.22s var(--ease-smooth), border-color 0.22s var(--ease-smooth), transform 0.2s var(--ease-smooth), box-shadow 0.22s var(--ease-smooth);
     }
 
     .fun-tab-btn:hover {
-      transform: translate3d(0, -1.5px, 0);
+      background: var(--surface-soft);
       border-color: #cbd5e1;
-      background: var(--surface);
-      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
+      transform: translate3d(0, -1px, 0);
     }
 
     .fun-tab-btn:active {
-      transform: scale(0.96);
+      transform: scale(0.97);
     }
 
     .fun-tab-btn.active {
-      background: #0f172a;
-      border-color: #0f172a;
+      background: var(--accent);
       color: #ffffff;
-      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
+      border-color: var(--accent);
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.22);
     }
 
     .fun-panel {
-      background: rgba(255, 255, 255, 0.92);
-      -webkit-backdrop-filter: blur(14px);
-      backdrop-filter: blur(14px);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
+      background: var(--surface);
       border: 1px solid var(--border);
-      padding: 18px;
-      contain: layout style;
-      animation: tabSwap 0.3s var(--ease-smooth) both;
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      animation: tabPanelIn 0.28s var(--ease-smooth) both;
     }
 
     .fun-panel-header {
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
     }
 
     .fun-panel h3 {
       margin: 0 0 8px;
-      font-size: 19px;
+      font-size: 17.5px;
       line-height: 1.3;
-      color: var(--text);
     }
 
     .fun-panel p {
       margin: 0 0 14px;
       font-size: 14.5px;
       color: #334155;
-      line-height: 1.65;
       white-space: pre-line;
     }
 
@@ -969,34 +894,36 @@
     }
 
     .fun-open-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       border: 1px solid var(--border);
       background: var(--surface-soft);
       color: var(--text);
-      border-radius: 999px;
-      padding: 8px 14px;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 10px;
       cursor: pointer;
-      will-change: transform;
-      transition: transform 0.24s var(--ease-smooth), border-color 0.2s var(--ease-smooth), color 0.2s var(--ease-smooth), background 0.2s var(--ease-smooth), box-shadow 0.24s var(--ease-smooth);
+      text-decoration: none;
+      transition: background 0.2s var(--ease-smooth), border-color 0.2s var(--ease-smooth), transform 0.2s var(--ease-smooth);
     }
 
     .fun-open-btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: var(--surface);
-      transform: translate3d(0, -1.5px, 0);
-      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.08);
+      background: #e2e8f0;
+      border-color: #cbd5e1;
+      transform: translate3d(1px, 0, 0);
     }
 
     .fun-open-btn:active {
-      transform: scale(0.96);
+      transform: scale(0.98);
     }
 
     .quiz-options {
-      display: grid;
+      display: flex;
+      flex-direction: column;
       gap: 8px;
-      margin: 12px 0 14px;
+      margin: 12px 0;
     }
 
     .quiz-opt-btn {
@@ -1005,165 +932,137 @@
       padding: 11px 14px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      background: var(--surface-soft);
+      background: var(--surface);
       color: var(--text);
       font-size: 14px;
       font-weight: 600;
-      font-family: inherit;
       cursor: pointer;
-      will-change: transform;
-      transition: transform 0.22s var(--ease-smooth), border-color 0.2s var(--ease-smooth), background 0.22s var(--ease-smooth);
+      transition: background 0.2s var(--ease-smooth), border-color 0.2s var(--ease-smooth);
     }
 
     .quiz-opt-btn:hover {
-      border-color: #94a3b8;
-      background: var(--surface);
-      transform: translate3d(4px, 0, 0);
-    }
-
-    .quiz-opt-btn:active {
-      transform: scale(0.99);
+      background: var(--surface-soft);
     }
 
     .quiz-opt-btn.correct {
-      background: #ecfdf5;
-      border-color: #10b981;
-      color: #065f46;
+      background: #dcfce7;
+      border-color: #22c55e;
+      color: #14532d;
     }
 
     .quiz-opt-btn.wrong {
-      background: #fff1f2;
-      border-color: #f43f5e;
-      color: #9f1239;
+      background: #fee2e2;
+      border-color: #ef4444;
+      color: #7f1d1d;
     }
 
     .quiz-feedback {
-      padding: 12px 14px;
+      margin-top: 10px;
+      padding: 11px 13px;
       border-radius: 12px;
       background: var(--surface-soft);
-      border: 1px solid var(--border);
-      font-size: 14px;
+      font-size: 13.5px;
       color: #334155;
-      margin-bottom: 12px;
-      animation: smoothEnter 0.26s var(--ease-smooth) both;
     }
 
     .notes-form {
-      display: grid;
-      gap: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
       margin-top: 12px;
     }
 
     .notes-textarea {
       width: 100%;
-      min-height: 82px;
-      padding: 11px 13px;
+      min-height: 76px;
+      padding: 10px 12px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      background: var(--surface-soft);
-      color: var(--text);
-      font-size: 14px;
       font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
       resize: vertical;
-      outline: none;
-      transition: border-color 0.22s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth), background 0.2s var(--ease-smooth);
-    }
-
-    .notes-textarea:focus {
-      border-color: var(--accent);
-      background: var(--surface);
-      box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.12);
     }
 
     .saved-notes-list {
-      display: grid;
+      display: flex;
+      flex-direction: column;
       gap: 8px;
-      margin-top: 14px;
+      margin-top: 12px;
     }
 
     .saved-note-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
       background: var(--surface-soft);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 13px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      animation: smoothEnter 0.26s var(--ease-smooth) both;
     }
 
     .saved-note-text {
       margin: 0;
-      font-size: 14px;
+      font-size: 13.5px;
       color: var(--text);
       white-space: pre-line;
-      word-break: break-word;
     }
 
     .saved-note-meta {
       font-size: 11.5px;
       color: var(--muted);
-      margin-top: 4px;
+      margin-top: 3px;
     }
 
     .del-note-btn {
       border: 1px solid var(--border);
       background: var(--surface);
-      color: var(--muted);
-      border-radius: 8px;
-      padding: 5px 9px;
+      color: #b91c1c;
       font-size: 12px;
       font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
       cursor: pointer;
-      transition: color 0.2s var(--ease-smooth), border-color 0.2s var(--ease-smooth), transform 0.2s var(--ease-smooth);
-    }
-
-    .del-note-btn:hover {
-      color: var(--accent);
-      border-color: #fecdd3;
-      transform: translate3d(0, -1px, 0);
+      flex-shrink: 0;
     }
 
     .modal-backdrop {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
       position: fixed;
       inset: 0;
-      z-index: 60;
       background: rgba(15, 23, 42, 0.45);
-      -webkit-backdrop-filter: blur(12px);
-      backdrop-filter: blur(12px);
-      padding: 18px;
       display: flex;
       align-items: center;
       justify-content: center;
-      will-change: opacity;
-      transition: opacity 0.28s var(--ease-smooth), visibility 0.28s;
+      padding: 16px;
+      z-index: 60;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      backdrop-filter: blur(0px);
+      transition: opacity 0.26s var(--ease-smooth), backdrop-filter 0.26s var(--ease-smooth), visibility 0s linear 0.26s;
     }
 
     .modal-backdrop.open {
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
+      backdrop-filter: blur(4px);
+      transition: opacity 0.26s var(--ease-smooth), backdrop-filter 0.26s var(--ease-smooth), visibility 0s;
     }
 
     .modal-card {
-      background: rgba(255, 255, 255, 0.96);
-      -webkit-backdrop-filter: blur(18px);
-      backdrop-filter: blur(18px);
       width: 100%;
-      max-width: 560px;
-      max-height: 86vh;
+      max-width: 500px;
+      max-height: 85vh;
       overflow-y: auto;
-      border-radius: 18px;
-      box-shadow: 0 24px 54px rgba(15, 23, 42, 0.26);
-      border: 1px solid rgba(226, 232, 240, 0.9);
-      padding: 22px 20px 24px;
-      transform: translate3d(0, 14px, 0) scale(0.975);
-      will-change: transform;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      transform: translate3d(0, 14px, 0) scale(0.97);
       transition: transform 0.32s var(--ease-smooth);
+      will-change: transform;
     }
 
     .modal-backdrop.open .modal-card {
@@ -1318,6 +1217,7 @@
   <main class="container" id="top">
     <div class="page-switch-bar" role="tablist" aria-label="Izbor strane i tabova">
       <button class="page-tab-btn active" id="tab-prognoza" type="button" role="tab" aria-selected="true" onclick="switchMainView('prognoza')">Prognoza</button>
+      <button class="page-tab-btn" id="tab-upozorenja" type="button" role="tab" aria-selected="false" onclick="switchMainView('upozorenja')">Upozorenja RHMZ</button>
       <button class="page-tab-btn" id="tab-zanimljivosti" type="button" role="tab" aria-selected="false" onclick="switchMainView('zanimljivosti')">Zanimljivosti</button>
       <button class="page-tab-btn" id="tab-rekordi" type="button" role="tab" aria-selected="false" onclick="switchMainView('rekordi')">Rekordi Srbije</button>
       <button class="page-tab-btn" id="tab-oblaci" type="button" role="tab" aria-selected="false" onclick="switchMainView('oblaci')">Oblaci i padavine</button>
@@ -1348,7 +1248,7 @@
         <div class="lead-body">
           <h2 id="locationHeading">Prognoza po danima — Trnava</h2>
           <div class="lead-subtitle" id="locationSubtitle">Prognoza za narednih 7 dana (Trnava)</div>
-          <p>Dnevni rasponi minimalnih i maksimalnih temperatura, količina i verovatnoća padavina, vetar, početak i kraj dana i sunčani intervali za naredni sedmodnevni period. Izaberi dan za kompletan pregled po delovima dana.</p>
+          <p>Dnevni rasponi minimalnih i maksimalnih temperatura, količina i verovatnoća padavina, tok dana od jutra preko večeri do noći, vetar, početak i kraj dana, sunčani intervali i svetske meteorološke zanimljivosti za svaki dan u narednom sedmodnevnom periodu.</p>
 
           <div class="live-toolbar">
             <span class="live-status-text" id="liveStatusText">Režim: Automatski uživo za lokaciju Trnava...</span>
@@ -1401,6 +1301,23 @@
 
         <div id="notesContainer"></div>
       </section>
+    </div>
+
+    <!-- SPOREDNI TAB: UPOZORENJA RHMZ -->
+    <div class="view-panel" id="view-upozorenja" role="tabpanel" aria-labelledby="tab-upozorenja">
+      <div class="section-title">
+        <h2>Upozorenja RHMZ za Srbiju</h2>
+        <div class="section-bars">
+          <span class="line"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+        <p class="section-sub">Zvanični pregledi upozorenja, najava i Meteoalarma Republike Srbije</p>
+      </div>
+
+      <div class="fun-tabs-bar" id="rhmzTabsBar" role="tablist" aria-label="Tabovi upozorenja RHMZ"></div>
+      <div class="fun-panel" id="rhmzPanel" role="tabpanel"></div>
     </div>
 
     <!-- SPOREDNI TAB 1: ZANIMLJIVOSTI -->
@@ -1586,6 +1503,16 @@
       tz: "Europe/Belgrade"
     };
 
+    const SVETSKE_ZANIMLJIVOSTI = [
+      "Svet (decembar 2026): Ekstremno jak El Niño u ekvatorijalnom Pacifiku podiže temperature okeana i menja raspored padavina i oluja širom planete.",
+      "Pacifik i Kalifornija (decembar 2026): Kelvinovi talasi tople vode uz visoke plime povećavaju rizik od obalnih poplava i jakih pacifičkih sistema.",
+      "Severna hemisfera (sredina decembra): Vrhunac meteorske kiše Geminidi donosi jarke tragove u vedrim i hladnim noćima krajem godine.",
+      "Svet (visokoatmosferska dinamika): Poremećaji u stratosferi i polarnom vrtlogu menjaju jačinu zapadnih vetrova i podstiču prodore hladnog vazduha ka srednjim širinama.",
+      "Svet (oblaci i padavine): Pojava virge pokazuje kako kapi kiše ili pahulje mogu potpuno ispariti u suvom sloju vazduha pre nego što dotaknu tlo.",
+      "Svet (ekstremne zimske pojave): Zimske grmljavine nastaju kada jak uzlazni tok i ledeni kristali razdvoje naelektrisanje u oblaku čak i pri niskim temperaturama.",
+      "Svet (mikroklima i reljef): Temperaturna inverzija zarobi hladan vazduh u kotlinama i dolinama dok iznad njih ostaje topliji sloj vazduha."
+    ];
+
     const PROGNOZA = [
       {
         id: "ponedeljak",
@@ -1593,12 +1520,11 @@
         icon: "kisa-umerena",
         min: "-2°",
         max: "7°",
+        zanimljivost: SVETSKE_ZANIMLJIVOSTI[0],
         opis: `U ponedeljak ujutru biće mestimične slabe kiše, a popodne će nebo ostati sasvim oblačno. Maksimalna temperatura oko 7 °C.
 
-Tokom dana: 80% verovatnoća padavina, ukupno 3.5 mm, 3 h sunca.
-Uveče / noću: 80% verovatnoća padavina, 1–2 mm, 2 h.
+Padavine: 3.5 mm (80% verovatnoća, 3 h sunca) — kratak pregled od jutra do noći: ujutru hladno uz slabu kišu (oko 1°), popodne oblačno i najtoplije (oko 7°), uveče povremena kiša i pad na 4°, a tokom noći suvlje uz oko 3° (kasnije ka -2°).
 Delovi dana: prepodne 1° (50%), popodne 7° (40%), uveče 4° (80%), noću 3° (40%).
-Padavine: 3.5 mm.
 Vetar: slab vetar sa Z (3.0 m/s), udari do 7.0 m/s.
 Početak i kraj dana: početak dana 07:04, kraj dana 16:01, UV indeks 0 (nizak).`
       },
@@ -1608,9 +1534,10 @@ Početak i kraj dana: početak dana 07:04, kraj dana 16:01, UV indeks 0 (nizak).
         icon: "oblacno",
         min: "3°",
         max: "6°",
+        zanimljivost: SVETSKE_ZANIMLJIVOSTI[1],
         opis: `U utorak će biti potpuno oblačno, ali će se zadržati suvo vreme. Maksimalna temperatura oko 6 °C.
 
-Padavine: 20% verovatnoća, ukupno 0.0 mm, 0 h sunca.
+Padavine: 0.0 mm (20% verovatnoća, 0 h sunca) — kratak pregled od jutra do noći: ujutru i prepodne oblačno i ujednačeno (oko 4°), popodne bez promene i do 6°, uveče oblačno oko 4°, a noću osetnije hladnije oko -1° uz suvo vreme.
 Delovi dana: prepodne 4° (20%), popodne 6° (20%), uveče 4° (20%), noću -1° (20%).
 Vetar: umeren vetar sa SZ (4.0 m/s), udari do 8.0 m/s.
 Početak i kraj dana: početak dana 07:05, kraj dana 16:01, UV indeks 0 (nizak).`
@@ -1621,9 +1548,10 @@ Početak i kraj dana: početak dana 07:05, kraj dana 16:01, UV indeks 0 (nizak).
         icon: "sunce",
         min: "-1°",
         max: "7°",
+        zanimljivost: SVETSKE_ZANIMLJIVOSTI[2],
         opis: `U sredu će biti promenljivo oblačno sa sunčanim intervalima, ali će ostati suvo. Maksimalna temperatura oko 7 °C.
 
-Padavine: 20% verovatnoća, ukupno 0.0 mm, 3 h sunca.
+Padavine: 0.0 mm (20% verovatnoća, 3 h sunca) — kratak pregled od jutra do noći: prohladno jutro uz oko 2°, popodne sunčani intervali i vrh do 7°, uveče brže zahlađenje na -1°, a tokom noći vedrije i hladno oko -3° bez padavina.
 Delovi dana: prepodne 2° (20%), popodne 7° (10%), uveče -1° (10%), noću -3° (10%).
 Vetar: slab vetar sa JZ (1.0 m/s), udari do 4.0 m/s.
 Početak i kraj dana: početak dana 07:06, kraj dana 16:01, UV indeks 1 (nizak).`
@@ -1634,9 +1562,10 @@ Početak i kraj dana: početak dana 07:06, kraj dana 16:01, UV indeks 1 (nizak).
         icon: "sunce",
         min: "-3°",
         max: "7°",
+        zanimljivost: SVETSKE_ZANIMLJIVOSTI[3],
         opis: `U četvrtak (17. 12.) biće promenljivo oblačno sa sunčanim intervalima, ali će ostati suvo. Maksimalna temperatura oko 7 °C.
 
-Padavine: 10% verovatnoća, ukupno 0.0 mm, 6 h sunca.
+Padavine: 0.0 mm (10% verovatnoća, 6 h sunca) — kratak pregled od jutra do noći: hladno jutro oko 0° (uz mraz), popodne najviše sunca i prijatnih 7°, uveče ponovo oko 0°, a tokom noći mraz oko -3° uz suvo vreme.
 Delovi dana: prepodne 0° (10%), popodne 7° (10%), uveče 0° (10%), noću -3° (10%).
 Vetar: slab vetar sa JZ (1.0 m/s), udari do 4.0 m/s.
 Početak i kraj dana: početak dana 07:07, kraj dana 16:01, UV indeks 2 (nizak).`
@@ -1647,9 +1576,10 @@ Početak i kraj dana: početak dana 07:07, kraj dana 16:01, UV indeks 2 (nizak).
         icon: "sunce",
         min: "-3°",
         max: "5°",
+        zanimljivost: SVETSKE_ZANIMLJIVOSTI[4],
         opis: `U petak (18. 12.) biće promenljivo oblačno sa sunčanim intervalima, ali će ostati suvo. Maksimalna temperatura oko 5 °C.
 
-Padavine: 20% verovatnoća, ukupno 0.0 mm, 4 h sunca.
+Padavine: 0.0 mm (20% verovatnoća, 4 h sunca) — kratak pregled od jutra do noći: hladno jutro oko 1° uz smenu oblaka i sunca, popodne umeren porast do 5°, uveče oko 0°, a noću oko -1° i suvo.
 Delovi dana: prepodne 1° (20%), popodne 5° (20%), uveče 0° (20%), noću -1° (20%).
 Vetar: slab vetar sa J (2.0 m/s), udari do 5.0 m/s.
 Početak i kraj dana: početak dana 07:07, kraj dana 16:02, UV indeks 2 (nizak).`
@@ -1660,10 +1590,10 @@ Početak i kraj dana: početak dana 07:07, kraj dana 16:02, UV indeks 2 (nizak).
         icon: "oblacno",
         min: "-1°",
         max: "7°",
+        zanimljivost: SVETSKE_ZANIMLJIVOSTI[5],
         opis: `U subotu će biti pretežno oblačno. Maksimalna temperatura oko 7 °C.
 
-Tokom dana: 20% verovatnoća padavina, uglavnom suvo, ukupno 0.0 mm, 2 h sunca.
-Uveče / noću: 60% verovatnoća padavina, 0–1 mm, 0–1 h.
+Padavine: 0.0 mm tokom dana (uveče 60% verovatnoća, 2 h sunca) — kratak pregled od jutra do noći: ujutru i prepodne pretežno oblačno oko 2°, popodne do 7° uz uglavnom suvo vreme, uveče oko 4° uz porast oblačnosti i šanse za padavine, a tokom noći oko 1° uz povremene padavine.
 Delovi dana: prepodne 2° (20%), popodne 7° (20%), uveče 4° (20%), noću 1° (50%).
 Vetar: slab vetar sa JI (2.0 m/s), udari do 6.0 m/s.
 Početak i kraj dana: početak dana 07:08, kraj dana 16:02, UV indeks 1 (nizak).`
@@ -1674,13 +1604,60 @@ Početak i kraj dana: početak dana 07:08, kraj dana 16:02, UV indeks 1 (nizak).
         icon: "kisa-slaba",
         min: "1°",
         max: "8°",
+        zanimljivost: SVETSKE_ZANIMLJIVOSTI[6],
         opis: `U nedelju se očekuje pljusak. Maksimalna temperatura oko 8 °C.
 
-Tokom dana: 60% verovatnoća padavina, ukupno 1.5 mm, 0–1 h, 1 h sunca.
-Uveče / noću: 50% verovatnoća padavina, 0–1 mm, <1 h.
+Padavine: 1.5 mm (60% verovatnoća, 1 h sunca) — kratak pregled od jutra do noći: prepodne oko 5° uz mogućnost kratkotrajnih padavina/pljuska, popodne najtoplije oko 8°, uveče oko 4°, a noću oko 2° uz povremene padavine.
 Delovi dana: prepodne 5° (60%), popodne 8° (40%), uveče 4° (30%), noću 2° (50%).
 Vetar: slab vetar sa JI (2.0 m/s), udari do 5.0 m/s.
 Početak i kraj dana: početak dana 07:08, kraj dana 16:03, UV indeks 0 (nizak).`
+      }
+    ];
+
+    const RHMZ_UPOZORENJA = [
+      {
+        id: "rhmz-meteo",
+        tabNaziv: "Meteorološka",
+        kategorija: "RHMZ Srbije • 12. 12. 2026.",
+        naslov: "Meteorološka upozorenja RHMZ Srbije",
+        tekst: `Prema zvaničnom pregledu RHMZ Srbije (12. 12. 2026.): trenutno nema aktuelnog meteorološkog upozorenja.
+
+Za praćenje eventualnih promena u realnom vremenu koristi zvaničnu stranicu RHMZ upozorenja ili Meteoalarm Srbija.`,
+        linkLabel: "Otvori RHMZ upozorenja ↗",
+        linkUrl: "https://www.hidmet.gov.rs/ciril/upozorenja/index.php"
+      },
+      {
+        id: "rhmz-hitna",
+        tabNaziv: "Hitna upozorenja",
+        kategorija: "RHMZ Srbije • 12. 12. 2026.",
+        naslov: "Hitna meteorološka upozorenja RHMZ Srbije",
+        tekst: `Prema zvaničnoj evidenciji RHMZ Srbije (12. 12. 2026.): trenutno nema hitnog upozorenja.
+
+Hitna upozorenja se objavljuju kada se očekuju nagli i opasni vremenski procesi kratkog trajanja.`,
+        linkLabel: "Otvori hitna upozorenja ↗",
+        linkUrl: "https://www.hidmet.gov.rs/ciril/upozorenja/index1.php"
+      },
+      {
+        id: "rhmz-hidro",
+        tabNaziv: "Hidrološka i agro",
+        kategorija: "RHMZ Srbije • 12. 12. 2026.",
+        naslov: "Hidrološka i agrometeorološka napomena",
+        tekst: `Prema zvaničnoj evidenciji RHMZ Srbije (12. 12. 2026.): trenutno nema aktuelnog agrometeorološkog upozorenja, dok se hidrološka upozorenja prate po pojedinim rečnim deonicama (npr. Dunav).
+
+Proveri detalje direktno na zvaničnim RHMZ stranicama.`,
+        linkLabel: "Otvori agro / upozorenja ↗",
+        linkUrl: "https://www.hidmet.gov.rs/latin/upozorenja/index.php"
+      },
+      {
+        id: "rhmz-meteoalarm",
+        tabNaziv: "Meteoalarm",
+        kategorija: "Meteoalarm Srbija",
+        naslov: "Nivoi opasnosti na Meteoalarmu",
+        tekst: `Meteoalarm prikazuje stepen potencijalne opasnosti po regionima Srbije (zeleno — bez posebne pripravnosti, žuto — vreme može biti potencijalno opasno, narandžasto — opasno, crveno — veoma opasno).
+
+Klikni ispod za zvanični prikaz po datumima i regionima.`,
+        linkLabel: "Otvori Meteoalarm Srbija ↗",
+        linkUrl: "https://www.meteoalarm.rs/ciril/meteo_alarm.php"
       }
     ];
 
@@ -2131,6 +2108,7 @@ Ako želiš da uporediš sa lokalnim nizom ili ako nema interneta, dugmad ispod 
     let TRENUTNI_VIEW = "prognoza";
     let TRENUTNI_FILTER = "svi";
     let AKTIVNI_FUN_TAB = ZANIMLJIVOSTI[0] ? ZANIMLJIVOSTI[0].id : "";
+    let AKTIVNI_RHMZ_TAB = RHMZ_UPOZORENJA[0] ? RHMZ_UPOZORENJA[0].id : "";
     let QUIZ_INDEX = 0;
     let QUIZ_SELECTED = null;
     let QUIZ_SCORE = 0;
@@ -2233,6 +2211,17 @@ Ako želiš da uporediš sa lokalnim nizom ili ako nema interneta, dugmad ispod 
       return map[code] || "promenljivo vreme";
     }
 
+    function buildDayFlowSummary(tMorning, tAfternoon, tEvening, tNight, precipSum, precipProb, desc) {
+      const mm = Number(precipSum || 0);
+      const prob = Number(precipProb || 0);
+      let rainPart = "uglavnom suvo";
+      if (mm >= 8) rainPart = `obilnije padavine (${mm.toFixed(1)} mm)`;
+      else if (mm >= 2.5) rainPart = `umerene padavine (${mm.toFixed(1)} mm)`;
+      else if (mm > 0.1 || prob >= 50) rainPart = `povremene padavine (${mm.toFixed(1)} mm, ${prob}%)`;
+
+      return `kratak pregled od jutra do noći: ujutru oko ${tMorning}, popodne oko ${tAfternoon}, uveče oko ${tEvening}, a tokom noći oko ${tNight} — ${rainPart}, ${desc}`;
+    }
+
     function degToDirSr(deg) {
       if (deg === null || deg === undefined || isNaN(deg)) return "promenljiv";
       const dirs = ["S", "SI", "I", "JI", "J", "JZ", "Z", "SZ"];
@@ -2322,6 +2311,7 @@ Ako želiš da uporediš sa lokalnim nizom ili ako nema interneta, dugmad ispod 
           const sunsetStr = formatHhMm(d.sunset[idx]);
           const uvMax = Number(d.uv_index_max[idx] ?? 0).toFixed(0);
           const desc = describeWmoCode(code, precipSum);
+          const zanimljivost = SVETSKE_ZANIMLJIVOSTI[idx % SVETSKE_ZANIMLJIVOSTI.length];
 
           const getHourTemp = (hh) => {
             const targetPrefix = `${isoDate}T${String(hh).padStart(2, "0")}:00`;
@@ -2332,13 +2322,19 @@ Ako želiš da uporediš sa lokalnim nizom ili ako nema interneta, dugmad ispod 
             return "—";
           };
 
+          const tPre = getHourTemp(9);
+          const tPop = getHourTemp(15);
+          const tUve = getHourTemp(20);
+          const tNoc = getHourTemp(23);
+          const tokDana = buildDayFlowSummary(tPre, tPop, tUve, tNoc, precipSum, precipProb, desc);
+
           const opis = `${ACTIVE_LOCATION.name} (${isoDate}): očekuje se ${desc}. Maksimalna temperatura oko ${maxNum} °C, minimalna oko ${minNum} °C.
 
-Padavine: ${precipSum.toFixed(1)} mm (${precipProb}% verovatnoća), oko ${sunHours} h sunca.
-Delovi dana: prepodne ${getHourTemp(9)}, popodne ${getHourTemp(15)}, uveče ${getHourTemp(20)}, noću ${getHourTemp(23)}.
-Padavine: ${precipSum.toFixed(1)} mm.
+Padavine: ${precipSum.toFixed(1)} mm (${precipProb}% verovatnoća, oko ${sunHours} h sunca) — ${tokDana}.
+Delovi dana: prepodne ${tPre}, popodne ${tPop}, uveče ${tUve}, noću ${tNoc}.
 Vetar: maksimalno ${windMs} m/s sa ${windDir}, udari do ${gustMs} m/s.
-Početak i kraj dana: početak dana ${sunriseStr}, kraj dana ${sunsetStr}, UV indeks ${uvMax}.`;
+Početak i kraj dana: početak dana ${sunriseStr}, kraj dana ${sunsetStr}, UV indeks ${uvMax}.
+Zanimljivost iz sveta: ${zanimljivost}`;
 
           return {
             id: "live-" + isoDate,
@@ -2346,6 +2342,7 @@ Početak i kraj dana: početak dana ${sunriseStr}, kraj dana ${sunsetStr}, UV in
             icon: mapWmoAndMmToIcon(code, precipSum),
             min: formatTemp(minNum),
             max: formatTemp(maxNum),
+            zanimljivost,
             opis
           };
         });
@@ -2432,7 +2429,7 @@ Početak i kraj dana: početak dana ${sunriseStr}, kraj dana ${sunsetStr}, UV in
       return m ? Number(m[1]) : 0;
     }
 
-    function getProsecniPodaci(stavke) {
+    function getProsecniPodaci(stavke, dayIndex = 0) {
       const mins = stavke.map(s => parseTempNum(s.min)).filter(n => n !== null);
       const maxs = stavke.map(s => parseTempNum(s.max)).filter(n => n !== null);
 
@@ -2443,12 +2440,15 @@ Početak i kraj dana: početak dana ${sunriseStr}, kraj dana ${sunsetStr}, UV in
         ? Math.round(maxs.reduce((a, b) => a + b, 0) / maxs.length)
         : null;
 
+      const zanimljivost = SVETSKE_ZANIMLJIVOSTI[dayIndex % SVETSKE_ZANIMLJIVOSTI.length];
+
       return {
         id: "prosek-dan",
         icon: "oblacno",
         min: avgMin !== null ? formatTemp(avgMin) : "—",
         max: avgMax !== null ? formatTemp(avgMax) : "—",
-        opis: `Privremeni proračun na osnovu prosečnih vrednosti trenutnog niza (min ${avgMin !== null ? formatTemp(avgMin) : "—"}, max ${avgMax !== null ? formatTemp(avgMax) : "—"}). Padavine: 0.0 mm. Vetar: slab promenljiv. Početak i kraj dana: zavisi od datuma.`
+        zanimljivost,
+        opis: `Privremeni proračun na osnovu prosečnih vrednosti trenutnog niza (min ${avgMin !== null ? formatTemp(avgMin) : "—"}, max ${avgMax !== null ? formatTemp(avgMax) : "—"}). Padavine: 0.0 mm — kratak pregled od jutra do noći: ujednačeno tokom dana i večeri, uz hladniju noć i suvo vreme. Vetar: slab promenljiv. Početak i kraj dana: zavisi od datuma. Zanimljivost iz sveta: ${zanimljivost}`
       };
     }
 
@@ -2475,10 +2475,18 @@ Početak i kraj dana: početak dana ${sunriseStr}, kraj dana ${sunsetStr}, UV in
           s.datumObj.getMonth() === dObj.getMonth() &&
           s.datumObj.getDate() === dObj.getDate()
         );
+        const fact = (matched && matched.zanimljivost) || SVETSKE_ZANIMLJIVOSTI[i % SVETSKE_ZANIMLJIVOSTI.length];
         if (matched) {
-          aktivni.push(buildDayObject(matched, dObj, `${matched.id}-${i}`));
+          const baseWithFact = {
+            ...matched,
+            zanimljivost: fact,
+            opis: matched.opis.includes("Zanimljivost iz sveta:")
+              ? matched.opis
+              : `${matched.opis}\nZanimljivost iz sveta: ${fact}`
+          };
+          aktivni.push(buildDayObject(baseWithFact, dObj, `${matched.id}-${i}`));
         } else {
-          const prosekSablon = getProsecniPodaci(sveStavke);
+          const prosekSablon = getProsecniPodaci(sveStavke, i);
           aktivni.push(buildDayObject(prosekSablon, dObj, `avg-${i}`));
         }
       }
@@ -2608,6 +2616,9 @@ Početak i kraj dana: početak dana ${sunriseStr}, kraj dana ${sunsetStr}, UV in
           const relHtml = rel ? `<span class="rel-badge ${rel.cls}">${rel.text}</span>` : "";
           const miniMeta = getCardMiniMeta(item.opis);
           const miniHtml = miniMeta ? `<div class="day-mini-meta">${miniMeta}</div>` : "";
+          const factHtml = item.zanimljivost
+            ? `<div class="day-world-fact">🌍 ${escapeHtml(item.zanimljivost)}</div>`
+            : "";
           return `
             <button class="day-card" style="animation-delay:${Math.min(idx * 24, 180)}ms" id="card-${item.uid}" type="button" onclick="openDay('${item.uid}')">
               <div class="day-badge">
@@ -2622,6 +2633,7 @@ Početak i kraj dana: početak dana ${sunriseStr}, kraj dana ${sunsetStr}, UV in
                 </div>
                 <p class="wx-label">${ik.naziv}</p>
                 ${miniHtml}
+                ${factHtml}
               </div>
               <div class="temp-box">
                 <span class="t-min">${item.min}</span>
@@ -2643,6 +2655,7 @@ Početak i kraj dana: početak dana ${sunriseStr}, kraj dana ${sunsetStr}, UV in
         <li class="nav-divider">Aktivni dani</li>
         ${dayLinks}
         <li class="nav-divider">Sporedni tabovi</li>
+        <li><a href="#top" onclick="switchMainView('upozorenja'); toggleMenu(false)">Upozorenja RHMZ za Srbiju <span>›</span></a></li>
         <li><a href="#top" onclick="switchMainView('zanimljivosti'); toggleMenu(false)">Zanimljivosti i pretraga <span>›</span></a></li>
         <li><a href="#top" onclick="switchMainView('rekordi'); toggleMenu(false)">Rekordi i ekstremi u Srbiji <span>›</span></a></li>
         <li><a href="#top" onclick="switchMainView('oblaci'); toggleMenu(false)">Oblaci i padavine <span>›</span></a></li>
@@ -2656,8 +2669,78 @@ Početak i kraj dana: početak dana ${sunriseStr}, kraj dana ${sunsetStr}, UV in
       Object.keys(TAB_SECTIONS).forEach(renderTopicSection);
     }
 
+    function renderRhmzTabs() {
+      const tabsBar = document.getElementById("rhmzTabsBar");
+      const panel = document.getElementById("rhmzPanel");
+      if (!tabsBar || !panel || RHMZ_UPOZORENJA.length === 0) return;
+
+      const activeItem = RHMZ_UPOZORENJA.find(r => r.id === AKTIVNI_RHMZ_TAB) || RHMZ_UPOZORENJA[0];
+      AKTIVNI_RHMZ_TAB = activeItem.id;
+
+      tabsBar.innerHTML = RHMZ_UPOZORENJA.map(item => {
+        const isSelected = item.id === activeItem.id;
+        return `
+          <button
+            class="fun-tab-btn ${isSelected ? "active" : ""}"
+            type="button"
+            role="tab"
+            aria-selected="${isSelected}"
+            onclick="selectRhmzTab('${item.id}')"
+          >${item.tabNaziv}</button>
+        `;
+      }).join("");
+
+      panel.style.animation = "none";
+      void panel.offsetWidth;
+      panel.style.animation = "";
+
+      const linkBtn = activeItem.linkUrl
+        ? `<a class="fun-open-btn" href="${activeItem.linkUrl}" target="_blank" rel="noopener noreferrer">${escapeHtml(activeItem.linkLabel || "Otvori izvor ↗")}</a>`
+        : "";
+
+      panel.innerHTML = `
+        <div class="fun-panel-header">
+          <span class="source-pill">${activeItem.kategorija}</span>
+          <span class="note-date">${activeItem.tabNaziv}</span>
+        </div>
+        <h3>${activeItem.naslov}</h3>
+        <p>${activeItem.tekst}</p>
+        <div class="fun-actions">
+          ${linkBtn}
+          <button class="fun-open-btn" type="button" onclick="openRhmzModal('${activeItem.id}')">Otvori u prozoru ›</button>
+        </div>
+      `;
+    }
+
+    function selectRhmzTab(id) {
+      AKTIVNI_RHMZ_TAB = id;
+      renderRhmzTabs();
+    }
+
+    function openRhmzModal(id) {
+      const item = RHMZ_UPOZORENJA.find(r => r.id === id);
+      if (!item) return;
+      document.getElementById("modalDate").textContent = item.kategorija;
+      document.getElementById("modalTitle").textContent = item.naslov;
+      document.getElementById("modalSummary").classList.add("hidden");
+      document.getElementById("modalChips").classList.add("hidden");
+      document.getElementById("modalDesc").textContent = item.tekst;
+      document.getElementById("dayModal").classList.add("open");
+    }
+
     function getAllSearchableItems() {
       const all = [];
+      RHMZ_UPOZORENJA.forEach(item => {
+        all.push({
+          title: item.naslov,
+          tag: "Upozorenja RHMZ • " + item.tabNaziv,
+          text: item.tekst,
+          onOpen: () => {
+            switchMainView("upozorenja");
+            selectRhmzTab(item.id);
+          }
+        });
+      });
       ZANIMLJIVOSTI.forEach(item => {
         all.push({
           title: item.naslov,
@@ -3104,6 +3187,7 @@ Trenutni pregled za aktivni niz:
 
     updateLocationLabels();
     renderDays();
+    renderRhmzTabs();
     renderNotes();
     renderFunTabs();
     Object.keys(TAB_SECTIONS).forEach(renderTopicSection);
