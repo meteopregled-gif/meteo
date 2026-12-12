@@ -8,12 +8,16 @@
     :root {
       --bg: #f4f6f9;
       --surface: #ffffff;
+      --surface-soft: #f8fafc;
       --text: #18202a;
       --muted: #64748b;
       --accent: #e11d48;
+      --accent-soft: #fff1f2;
       --border: #e2e8f0;
       --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --shadow-hover: 0 10px 24px rgba(15, 23, 42, 0.1);
       --radius: 14px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * {
@@ -30,18 +34,43 @@
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes modalPop {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
     .topbar {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
     }
 
     .brand {
@@ -50,6 +79,11 @@
       letter-spacing: -0.02em;
       color: var(--text);
       text-decoration: none;
+      transition: transform 0.2s var(--ease);
+    }
+
+    .brand:hover {
+      transform: translateX(1px);
     }
 
     .brand span {
@@ -57,7 +91,7 @@
     }
 
     .menu-btn {
-      background: none;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 10px;
       width: 42px;
@@ -65,27 +99,44 @@
       font-size: 20px;
       color: var(--text);
       cursor: pointer;
+      transition: transform 0.2s var(--ease), border-color 0.2s var(--ease), background 0.2s var(--ease);
+    }
+
+    .menu-btn:hover {
+      border-color: #cbd5e1;
+      background: var(--surface-soft);
+    }
+
+    .menu-btn:active {
+      transform: scale(0.95);
     }
 
     .nav-drawer {
-      display: none;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
       position: fixed;
       inset: 0;
       z-index: 50;
       background: var(--surface);
       padding: 20px;
       overflow-y: auto;
+      transform: translateX(14px);
+      transition: opacity 0.24s var(--ease), transform 0.24s var(--ease), visibility 0.24s;
     }
 
     .nav-drawer.open {
-      display: block;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(0);
     }
 
     .nav-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
 
     .close-btn {
@@ -95,6 +146,17 @@
       color: var(--text);
       cursor: pointer;
       padding: 4px 8px;
+      border-radius: 8px;
+      transition: transform 0.2s var(--ease), background 0.2s var(--ease), color 0.2s var(--ease);
+    }
+
+    .close-btn:hover {
+      background: var(--surface-soft);
+      color: var(--accent);
+    }
+
+    .close-btn:active {
+      transform: scale(0.92);
     }
 
     .nav-list {
@@ -111,11 +173,17 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 15px 4px;
+      padding: 14px 6px;
       text-decoration: none;
       color: var(--text);
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 600;
+      transition: padding-left 0.2s var(--ease), color 0.2s var(--ease);
+    }
+
+    .nav-list a:hover {
+      padding-left: 11px;
+      color: var(--accent);
     }
 
     .nav-list a.active {
@@ -123,7 +191,7 @@
     }
 
     .nav-divider {
-      padding: 14px 4px 6px;
+      padding: 14px 6px 6px;
       font-size: 11.5px;
       font-weight: 800;
       text-transform: uppercase;
@@ -135,12 +203,44 @@
     .container {
       max-width: 720px;
       margin: 0 auto;
-      padding: 22px 16px 44px;
+      padding: 20px 16px 48px;
+    }
+
+    .quick-nav {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 18px;
+      scrollbar-width: none;
+    }
+
+    .quick-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .quick-pill {
+      flex: 0 0 auto;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      transition: transform 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease), background 0.2s var(--ease);
+    }
+
+    .quick-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
     }
 
     .section-title {
       text-align: center;
-      margin: 0 0 22px;
+      margin: 0 0 20px;
     }
 
     .section-title h1,
@@ -192,12 +292,13 @@
       overflow: hidden;
       margin-bottom: 14px;
       border: 1px solid var(--border);
+      animation: fadeSlideUp 0.35s var(--ease) both;
     }
 
     .lead-banner {
       background: linear-gradient(135deg, #1e293b, #0f172a);
       color: #f8fafc;
-      padding: 16px 18px;
+      padding: 15px 18px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -242,6 +343,42 @@
       font-size: 14.5px;
     }
 
+    .highlights-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .highlight-chip {
+      background: var(--accent-soft);
+      border: 1px solid #fecdd3;
+      border-radius: 10px;
+      padding: 8px 10px;
+      transition: transform 0.2s var(--ease);
+    }
+
+    .highlight-chip:hover {
+      transform: translateY(-1px);
+    }
+
+    .highlight-chip .h-lbl {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #be123c;
+    }
+
+    .highlight-chip .h-val {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
     .week-stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -259,11 +396,17 @@
     }
 
     .stat-box {
-      background: #f8fafc;
+      background: var(--surface-soft);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 8px 10px;
       text-align: center;
+      transition: transform 0.2s var(--ease), border-color 0.2s var(--ease);
+    }
+
+    .stat-box:hover {
+      transform: translateY(-1px);
+      border-color: #cbd5e1;
     }
 
     .stat-box .s-lbl {
@@ -295,11 +438,20 @@
       background: var(--surface);
       color: var(--text);
       border-radius: 999px;
-      padding: 7px 13px;
+      padding: 7px 14px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: transform 0.2s var(--ease), background 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease);
+    }
+
+    .filter-btn:hover {
+      border-color: #cbd5e1;
+      transform: translateY(-1px);
+    }
+
+    .filter-btn:active {
+      transform: scale(0.97);
     }
 
     .filter-btn.active {
@@ -323,7 +475,14 @@
       cursor: pointer;
       font-family: inherit;
       color: inherit;
-      transition: transform 0.15s ease, border-color 0.15s ease;
+      animation: fadeSlideUp 0.32s var(--ease) both;
+      transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease), border-color 0.22s var(--ease);
+    }
+
+    .day-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      border-color: #cbd5e1;
     }
 
     .day-card:active {
@@ -333,7 +492,7 @@
 
     .day-badge {
       flex: 0 0 68px;
-      background: #f8fafc;
+      background: var(--surface-soft);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 9px 6px;
@@ -364,6 +523,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      transition: transform 0.22s var(--ease);
+    }
+
+    .day-card:hover .wx-icon {
+      transform: scale(1.05);
     }
 
     .wx-icon svg {
@@ -403,7 +567,7 @@
     }
 
     .rel-badge.today {
-      background: #fff1f2;
+      background: var(--accent-soft);
       color: var(--accent);
     }
 
@@ -445,6 +609,13 @@
       font-size: 20px;
       color: #94a3b8;
       margin-left: 2px;
+      transition: transform 0.2s var(--ease), color 0.2s var(--ease);
+    }
+
+    .day-card:hover .chev,
+    .note-card:hover .chev {
+      transform: translateX(3px);
+      color: var(--accent);
     }
 
     .extra-section {
@@ -468,7 +639,13 @@
       cursor: pointer;
       font-family: inherit;
       color: inherit;
-      transition: transform 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease), border-color 0.22s var(--ease);
+    }
+
+    .note-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      border-color: #cbd5e1;
     }
 
     .note-card:active {
@@ -496,7 +673,7 @@
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--accent);
-      background: #fff1f2;
+      background: var(--accent-soft);
       padding: 3px 9px;
       border-radius: 999px;
     }
@@ -525,6 +702,56 @@
       overflow: hidden;
     }
 
+    .search-box-wrap {
+      margin-bottom: 12px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12);
+    }
+
+    .search-results-list {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .search-hit-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      cursor: pointer;
+      font-family: inherit;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.2s var(--ease), border-color 0.2s var(--ease);
+    }
+
+    .search-hit-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+    }
+
     .fun-tabs-bar {
       display: flex;
       gap: 8px;
@@ -544,8 +771,17 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: transform 0.2s var(--ease), background 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease);
       white-space: nowrap;
+    }
+
+    .fun-tab-btn:hover {
+      transform: translateY(-1px);
+      border-color: #cbd5e1;
+    }
+
+    .fun-tab-btn:active {
+      transform: scale(0.97);
     }
 
     .fun-tab-btn.active {
@@ -560,6 +796,7 @@
       box-shadow: var(--shadow);
       border: 1px solid var(--border);
       padding: 18px;
+      animation: fadeSlideUp 0.26s var(--ease) both;
     }
 
     .fun-panel-header {
@@ -594,33 +831,172 @@
 
     .fun-open-btn {
       border: 1px solid var(--border);
-      background: #f8fafc;
+      background: var(--surface-soft);
       color: var(--text);
       border-radius: 999px;
       padding: 8px 14px;
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
+      transition: transform 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease), background 0.2s var(--ease);
+    }
+
+    .fun-open-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--surface);
+      transform: translateY(-1px);
     }
 
     .fun-open-btn:active {
+      transform: scale(0.97);
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 8px;
+      margin: 12px 0 14px;
+    }
+
+    .quiz-opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.18s var(--ease), border-color 0.18s var(--ease), background 0.18s var(--ease);
+    }
+
+    .quiz-opt-btn:hover {
+      border-color: #94a3b8;
+      transform: translateX(2px);
+    }
+
+    .quiz-opt-btn.correct {
+      background: #ecfdf5;
+      border-color: #10b981;
+      color: #065f46;
+    }
+
+    .quiz-opt-btn.wrong {
+      background: #fff1f2;
+      border-color: #f43f5e;
+      color: #9f1239;
+    }
+
+    .quiz-feedback {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      color: #334155;
+      margin-bottom: 12px;
+      animation: fadeSlideUp 0.22s var(--ease) both;
+    }
+
+    .notes-form {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .notes-textarea {
+      width: 100%;
+      min-height: 82px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+    }
+
+    .notes-textarea:focus {
       border-color: var(--accent);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12);
+    }
+
+    .saved-notes-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .saved-note-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      animation: fadeSlideUp 0.22s var(--ease) both;
+    }
+
+    .saved-note-text {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text);
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    .saved-note-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .del-note-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: color 0.18s var(--ease), border-color 0.18s var(--ease);
+    }
+
+    .del-note-btn:hover {
       color: var(--accent);
+      border-color: #fecdd3;
     }
 
     .modal-backdrop {
-      display: none;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
       position: fixed;
       inset: 0;
       z-index: 60;
       background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
       padding: 18px;
+      display: flex;
       align-items: center;
       justify-content: center;
+      transition: opacity 0.22s var(--ease), visibility 0.22s;
     }
 
     .modal-backdrop.open {
-      display: flex;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
     }
 
     .modal-card {
@@ -633,6 +1009,12 @@
       box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
       border: 1px solid var(--border);
       padding: 22px 20px 24px;
+      transform: translateY(10px) scale(0.985);
+      transition: transform 0.24s var(--ease);
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: translateY(0) scale(1);
     }
 
     .modal-top {
@@ -652,7 +1034,7 @@
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--accent);
-      background: #fff1f2;
+      background: var(--accent-soft);
       padding: 3px 9px;
       border-radius: 999px;
       margin-bottom: 6px;
@@ -668,7 +1050,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #f8fafc;
+      background: var(--surface-soft);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px 14px;
@@ -728,6 +1110,16 @@
       letter-spacing: 0.06em;
       text-transform: uppercase;
       cursor: pointer;
+      transition: background 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.18s var(--ease);
+    }
+
+    .modal-close-pill:hover {
+      background: var(--surface-soft);
+      border-color: #cbd5e1;
+    }
+
+    .modal-close-pill:active {
+      transform: scale(0.99);
     }
 
     footer {
@@ -735,6 +1127,23 @@
       color: var(--muted);
       font-size: 12.5px;
       padding: 14px 0 28px;
+    }
+
+    @media (max-width: 520px) {
+      .highlights-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
     }
   </style>
 </head>
@@ -753,6 +1162,18 @@
   </nav>
 
   <main class="container" id="top">
+    <div class="quick-nav" aria-label="Brza navigacija">
+      <a class="quick-pill" href="#top">7 dana</a>
+      <a class="quick-pill" href="#portali-dugorocno">Dugoročno i portali</a>
+      <a class="quick-pill" href="#zanimljivosti">Zanimljivosti</a>
+      <a class="quick-pill" href="#rekordi-ekstremi">Rekordi Srbije</a>
+      <a class="quick-pill" href="#oblaci-padavine">Oblaci i padavine</a>
+      <a class="quick-pill" href="#biometeorologija">Saveti</a>
+      <a class="quick-pill" href="#recnik-pojmova">Rečnik</a>
+      <a class="quick-pill" href="#kviz-sekcija">Kviz</a>
+      <a class="quick-pill" href="#arhiva-beleske">Beleške</a>
+    </div>
+
     <div class="section-title">
       <h1>Prognoza po danima</h1>
       <div class="section-bars">
@@ -772,6 +1193,13 @@
         <h2>Pregled vremena po danima</h2>
         <div class="lead-subtitle">Prognoza za narednih 7 dana</div>
         <p>Dnevni rasponi minimalnih i maksimalnih temperatura, verovatnoća padavina, vetar i sunčani intervali za naredni sedmodnevni period. Izaberi dan za kompletan pregled po delovima dana.</p>
+
+        <div class="highlights-strip" id="weekHighlights">
+          <div class="highlight-chip"><span class="h-lbl">Najtopliji dan</span><span class="h-val" id="hlWarmest">—</span></div>
+          <div class="highlight-chip"><span class="h-lbl">Najhladniji jutarnji min</span><span class="h-val" id="hlColdest">—</span></div>
+          <div class="highlight-chip"><span class="h-lbl">Najviše sunca</span><span class="h-val" id="hlSunniest">—</span></div>
+        </div>
+
         <div class="week-stats" id="weekStats">
           <div class="stat-box"><span class="s-lbl">Najniža min</span><span class="s-val" id="statMin">—</span></div>
           <div class="stat-box"><span class="s-lbl">Najviša max</span><span class="s-val" id="statMax">—</span></div>
@@ -817,8 +1245,19 @@
           <span class="dot"></span>
           <span class="dot"></span>
         </div>
-        <p class="section-sub">Izaberi tab i čitaj zanimljivosti o vremenskim pojavama</p>
+        <p class="section-sub">Pretraži pojmove ili izaberi tab sa vremenskim pojavama</p>
       </div>
+
+      <div class="search-box-wrap">
+        <input
+          class="search-input"
+          id="meteoSearchInput"
+          type="search"
+          placeholder="Pretraži pojave, oblake, rekorde ili rečnik (npr. virga, halo, inverzija, košava)..."
+          oninput="renderSearchHits(this.value)"
+        >
+      </div>
+      <div class="search-results-list" id="searchResultsList"></div>
 
       <div class="fun-tabs-bar" id="funTabsBar" role="tablist" aria-label="Tabovi zanimljivosti o vremenskim pojavama"></div>
       <div class="fun-panel" id="funPanel" role="tabpanel"></div>
@@ -826,14 +1265,14 @@
 
     <section class="extra-section" id="rekordi-ekstremi" aria-labelledby="recordsHeading">
       <div class="section-title">
-        <h2 id="recordsHeading">Rekordi i ekstremi</h2>
+        <h2 id="recordsHeading">Rekordi i ekstremi u Srbiji</h2>
         <div class="section-bars">
           <span class="line"></span>
           <span class="dot"></span>
           <span class="dot"></span>
           <span class="dot"></span>
         </div>
-        <p class="section-sub">Meteorološki ekstremi i zanimljivi temperaturni i atmosferski kontrasti</p>
+        <p class="section-sub">Izmereni temperaturni, padavinski i vetrovni ekstremi</p>
       </div>
 
       <div class="fun-tabs-bar" id="recordsTabsBar" role="tablist" aria-label="Tabovi rekorda i ekstrema"></div>
@@ -888,6 +1327,21 @@
       <div class="fun-panel" id="glossaryPanel" role="tabpanel"></div>
     </section>
 
+    <section class="extra-section" id="kviz-sekcija" aria-labelledby="quizHeading">
+      <div class="section-title">
+        <h2 id="quizHeading">Meteo kviz</h2>
+        <div class="section-bars">
+          <span class="line"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+        <p class="section-sub">Proveri znanje o pojavama i ekstremima kroz kratka pitanja</p>
+      </div>
+
+      <div class="fun-panel" id="quizPanel"></div>
+    </section>
+
     <section class="extra-section" id="arhiva-beleske" aria-labelledby="archiveHeading">
       <div class="section-title">
         <h2 id="archiveHeading">Arhiva i beleške</h2>
@@ -897,7 +1351,7 @@
           <span class="dot"></span>
           <span class="dot"></span>
         </div>
-        <p class="section-sub">Pregled ciklusa, izvora i beležaka uz rotaciju nedelje</p>
+        <p class="section-sub">Pregled ciklusa, izvora i tvojih sačuvanih beležaka</p>
       </div>
 
       <div class="fun-tabs-bar" id="archiveTabsBar" role="tablist" aria-label="Tabovi arhive i beleški"></div>
@@ -1138,7 +1592,7 @@ Potreban je snažan uzlazni vazdušni tok i dovoljno nestabilnosti u atmosferi d
         tabNaziv: "Magla i sumaglica",
         kategorija: "Vidljivost",
         naslov: "Radijaciona i advekciona magla — kako nastaju",
-        tekst: `Magla je zapravo oblak u kontaktu sa tlom, a u meteorologiji se definiše kada vidljivost padne ispod 1 km (iznad toga je sumaglica).
+        tekst: `Magla je oblak u kontaktu sa tlom i u meteorologiji se definiše kada vidljivost padne ispod 1 km (iznad toga je sumaglica).
 
 Radijaciona magla nastaje noću kada se tlo hladi zračenjem pri vedrom nebu i slabom vetru, dok advekciona nastaje kada topliji, vlažniji vazduh struji preko hladnije podloge.`
       },
@@ -1156,30 +1610,33 @@ Zbog toga fenski vetrovi mogu doneti nagli porast temperature i brže topljenje 
     const REKORDI_EKSTREMI = [
       {
         id: "rekord-temp",
-        tabNaziv: "Temperaturni ekstremi",
-        kategorija: "Rekordi i ekstremi",
-        naslov: "Najveće temperaturne razlike i ekstremni kontrasti",
-        tekst: `Napomena: za zvanične istorijske rekorde uvek se prate podaci nacionalnih hidrometeoroloških zavoda, dok se ovde izdvajaju ključni meteorološki obrasci.
+        tabNaziv: "Temperaturni rekordi",
+        kategorija: "Rekordi u Srbiji",
+        naslov: "Najviša i najniža izmerena temperatura u Srbiji",
+        tekst: `• Najviša temperatura ikada izmerena u Srbiji: 44,9 °C, zabeležena u Smederevskoj Palanci 24. jula 2007. godine.
+• Najniža temperatura ikada izmerena u Srbiji: -39,5 °C, zabeležena u Karajukića Bunarima na Pešterskoj visoravni u januaru 1985. godine.
 
-Najveći temperaturni kontrasti javljaju se kada se smenjuju prodori hladnog vazduha sa severa/severoistoka i topla jugozapadna strujanja, kao i tokom vedrih noći kada je dnevni hod temperature najizraženiji.`
+Ovaj raspon od 84,4 °C pokazuje koliko oštri mogu biti temperaturni kontrasti između vrelih letnjih talasa i hladnih zimskih prodora.`
       },
       {
         id: "rekord-padavine",
-        tabNaziv: "Padavine i pljuskovi",
-        kategorija: "Rekordi i ekstremi",
-        naslov: "Razlika između dugotrajne kiše i kratkotrajnog pljuska",
-        tekst: `Intenzivni pljuskovi mogu u kratkom roku da donesu veliku količinu vode po kvadratnom metru, često uz lokalne zastoje odvodnjavanja.
-
-Sa druge strane, fronta oblačnost može davati slabiju ili umerenu kišu tokom mnogo sati, što na kraju takođe sabira značajnu ukupnu količinu milimetara.`
+        tabNaziv: "Padavinski rekordi",
+        kategorija: "Rekordi u Srbiji (RHMZ)",
+        naslov: "Rekordne padavine i najsušnije godine u Srbiji",
+        tekst: `Prema podacima RHMZ-a od početka merenja:
+• Najveća dnevna količina padavina: 211,1 mm, izmerena 10. oktobra 1955. godine u Negotinu.
+• Najveća mesečna količina padavina: 487,3 mm, registrovana u maju 2014. godine u Donjoj Orovici.
+• Najkišovitija godina: 2014. godina sa 1515,5 mm na Zlatiboru.
+• Najsušnija godina: 2000. godina sa samo 223,1 mm u Kikindi.`
       },
       {
         id: "rekord-vetar",
-        tabNaziv: "Vetar i udari",
-        kategorija: "Rekordi i ekstremi",
-        naslov: "Srednja brzina vetra i kratkotrajni udari",
-        tekst: `U prognozama se često razdvaja prosečna brzina vetra od maksimalnih udara (naleta).
+        tabNaziv: "Rekordi vetra (košava)",
+        kategorija: "Rekordi u Srbiji",
+        naslov: "Ekstremni udari košave u Vršcu",
+        tekst: `U košavskom području na jugu Banata javljaju se najjači olujni i orkanski udari vetra u zemlji.
 
-Kratkotrajni udari mogu biti znatno jači od prosečnog vetra, posebno oko planinskih prevoja, otvorenih polja i tokom prolaska frontova ili pljuskova.`
+U Vršcu su zabeleženi udari od 173 km/h u januaru 1987. godine i 170 km/h u februaru 2014. godine, dok su i novije epizode košave prelazile 120–150 km/h.`
       }
     ];
 
@@ -1239,9 +1696,7 @@ Pri kiši i pljuskovima računaj na duži zaustavni put, prskanje i slabiju vidl
         tabNaziv: "Pregled tekuće nedelje",
         kategorija: "Biometeorologija i saveti",
         naslov: "Kako izgleda aktuelni 7-dnevni niz po mrazu i padavinama",
-        tekst: `Pregled se automatski osvežava iz aktivnog 7-dnevnog niza prognoze (pogledaj statistiku „Dani sa mrazom“ i „Dani sa padavinama“ na vrhu stranice).
-
-Preporuka je da za dane sa mrazom (min ≤ 0°) obratiš pažnju na jutarnje i večernje sate, a za dane sa padavinama poneseš kabanicu ili kišobran.`
+        tekst: `Pregled se automatski osvežava iz aktivnog 7-dnevnog niza prognoze.`
       }
     ];
 
@@ -1294,10 +1749,53 @@ Kako dani prolaze, sistem automatski čuva 7 stavki i dopunjava sledeće dane pr
       },
       {
         id: "arhiva-licne-beleske",
-        tabNaziv: "Meteo beleške",
+        tabNaziv: "Moje beleške",
         kategorija: "Arhiva i beleške",
-        naslov: "Prostor za tvoje kratke napomene i poređenja",
-        tekst: `Ovde možeš da dopisuješ sopstvena zapažanja sa terena (npr. stvarnu jutarnju temperaturu, mraz, maglu ili jačinu vetra) i porediš ih sa najavljenom prognozom.`
+        naslov: "Sačuvane beleške u pregledaču",
+        tekst: `Upiši kratku belešku ispod i klikni „Sačuvaj belešku“ — ostaje zapamćena u tvom pregledaču i posle osvežavanja stranice.`
+      }
+    ];
+
+    const METEO_KVIZ = [
+      {
+        question: "Šta je virga?",
+        options: [
+          "Padavine koje ispare pre nego što stignu do tla",
+          "Svetlosni prsten oko Sunca zbog ledenih kristala",
+          "Hladan vetar koji duva sa severa Vojvodine"
+        ],
+        correct: 0,
+        explain: "Virga su padavine koje padaju ispod oblaka, ali potpuno ispare u suvljoj ili toplijoj zoni pre nego što dotaknu zemlju."
+      },
+      {
+        question: "Koji grad u Srbiji ima rekordno visoku izmerenu temperaturu od 44,9 °C (24. jul 2007)?",
+        options: [
+          "Negotin",
+          "Smederevska Palanka",
+          "Vršac"
+        ],
+        correct: 1,
+        explain: "Najviša temperatura ikada izmerena u Srbiji (44,9 °C) zabeležena je u Smederevskoj Palanci 24. jula 2007. godine."
+      },
+      {
+        question: "Šta se dešava tokom temperaturne inverzije?",
+        options: [
+          "Temperatura opada brže nego obično na svakih 100 m",
+          "Hladan vazduh ostaje pri dnu doline, a iznad njega je topliji sloj",
+          "Vetar uvek duva brzinom preko 100 km/h"
+        ],
+        correct: 1,
+        explain: "Kod temperaturne inverzije hladniji vazduh se zadržava u nižim predelima i kotlinama, dok je na višim tačkama toplije."
+      },
+      {
+        question: "Koliko iznosi rekordno niska temperatura izmerena u Srbiji?",
+        options: [
+          "-22,0 °C",
+          "-31,4 °C",
+          "-39,5 °C"
+        ],
+        correct: 2,
+        explain: "Najniža temperatura izmerena u Srbiji iznosi -39,5 °C (januar 1985, Karajukića Bunari na Pešterskoj visoravni)."
       }
     ];
 
@@ -1358,39 +1856,48 @@ Svaki novododati dan automatski dobija prosečnu minimalnu i maksimalnu temperat
 
     const DANI_PUNO = ["Nedelja", "Ponedeljak", "Utorak", "Sreda", "Četvrtak", "Petak", "Subota"];
     const DANI_KRATKO = ["Ned", "Pon", "Uto", "Sre", "Čet", "Pet", "Sub"];
+    const NOTES_STORAGE_KEY = "meteopregled_saved_notes_v1";
 
     let TRENUTNI_FILTER = "svi";
     let AKTIVNI_FUN_TAB = ZANIMLJIVOSTI[0] ? ZANIMLJIVOSTI[0].id : "";
+    let QUIZ_INDEX = 0;
+    let QUIZ_SELECTED = null;
+    let QUIZ_SCORE = 0;
 
     const TAB_SECTIONS = {
       records: {
         items: REKORDI_EKSTREMI,
         barId: "recordsTabsBar",
         panelId: "recordsPanel",
+        sectionId: "rekordi-ekstremi",
         activeId: REKORDI_EKSTREMI[0] ? REKORDI_EKSTREMI[0].id : ""
       },
       clouds: {
         items: OBLACI_PADAVINE,
         barId: "cloudsTabsBar",
         panelId: "cloudsPanel",
+        sectionId: "oblaci-padavine",
         activeId: OBLACI_PADAVINE[0] ? OBLACI_PADAVINE[0].id : ""
       },
       bio: {
         items: BIOMETEOROLOGIJA_SAVETI,
         barId: "bioTabsBar",
         panelId: "bioPanel",
+        sectionId: "biometeorologija",
         activeId: BIOMETEOROLOGIJA_SAVETI[0] ? BIOMETEOROLOGIJA_SAVETI[0].id : ""
       },
       glossary: {
         items: RECNIK_POJMOVA,
         barId: "glossaryTabsBar",
         panelId: "glossaryPanel",
+        sectionId: "recnik-pojmova",
         activeId: RECNIK_POJMOVA[0] ? RECNIK_POJMOVA[0].id : ""
       },
       archive: {
         items: ARHIVA_BELESKE,
         barId: "archiveTabsBar",
         panelId: "archivePanel",
+        sectionId: "arhiva-beleske",
         activeId: ARHIVA_BELESKE[0] ? ARHIVA_BELESKE[0].id : ""
       }
     };
@@ -1441,6 +1948,11 @@ Svaki novododati dan automatski dobija prosečnu minimalnu i maksimalnu temperat
 
     function formatTemp(num) {
       return `${num > 0 ? "+" : ""}${num}°`;
+    }
+
+    function parseSunHours(opisText) {
+      const m = String(opisText || "").match(/(\d+)\s*h\s*sunca/i);
+      return m ? Number(m[1]) : 0;
     }
 
     function getProsecniPodaci(stavke) {
@@ -1524,6 +2036,34 @@ Svaki novododati dan automatski dobija prosečnu minimalnu i maksimalnu temperat
       document.getElementById("statAvg").textContent = avgMax !== null ? formatTemp(avgMax) : "—";
       document.getElementById("statFrost").textContent = `${frostCount} / ${dani.length}`;
       document.getElementById("statWet").textContent = `${wetCount} / ${dani.length}`;
+
+      let warmest = null;
+      let coldest = null;
+      let sunniest = null;
+      let maxSunHours = -1;
+
+      dani.forEach(d => {
+        const mx = parseTempNum(d.max);
+        const mn = parseTempNum(d.min);
+        const sh = parseSunHours(d.opis);
+
+        if (mx !== null && (!warmest || mx > warmest.mx)) warmest = { d, mx };
+        if (mn !== null && (!coldest || mn < coldest.mn)) coldest = { d, mn };
+        if (sh > maxSunHours) {
+          maxSunHours = sh;
+          sunniest = { d, sh };
+        }
+      });
+
+      document.getElementById("hlWarmest").textContent = warmest
+        ? `${warmest.d.dan} (${formatTemp(warmest.mx)})`
+        : "—";
+      document.getElementById("hlColdest").textContent = coldest
+        ? `${coldest.d.dan} (${formatTemp(coldest.mn)})`
+        : "—";
+      document.getElementById("hlSunniest").textContent = sunniest && sunniest.sh > 0
+        ? `${sunniest.d.dan} (${sunniest.sh} h)`
+        : "Bez izraženog sunca";
     }
 
     function matchFilter(item) {
@@ -1585,14 +2125,14 @@ Svaki novododati dan automatski dobija prosečnu minimalnu i maksimalnu temperat
       if (filtrirani.length === 0) {
         container.innerHTML = `<div class="lead-card"><div class="lead-body"><p>Nema dana koji odgovaraju izabranom filteru.</p></div></div>`;
       } else {
-        container.innerHTML = filtrirani.map(item => {
+        container.innerHTML = filtrirani.map((item, idx) => {
           const ik = IKONICE[item.icon] || IKONICE.oblacno;
           const rel = getRelativeDayLabel(item.datumObj);
           const relHtml = rel ? `<span class="rel-badge ${rel.cls}">${rel.text}</span>` : "";
           const miniMeta = getCardMiniMeta(item.opis);
           const miniHtml = miniMeta ? `<div class="day-mini-meta">${miniMeta}</div>` : "";
           return `
-            <button class="day-card" id="card-${item.uid}" type="button" onclick="openDay('${item.uid}')">
+            <button class="day-card" style="animation-delay:${idx * 28}ms" id="card-${item.uid}" type="button" onclick="openDay('${item.uid}')">
               <div class="day-badge">
                 <span class="short">${item.skraceno}</span>
                 <span class="d-num">${item.datumKratko}</span>
@@ -1625,16 +2165,88 @@ Svaki novododati dan automatski dobija prosečnu minimalnu i maksimalnu temperat
         <li><a class="active" href="#top" onclick="toggleMenu(false)">Početna (7 dana) <span>›</span></a></li>
         <li class="nav-divider">Aktivni dani</li>
         ${dayLinks}
-        <li class="nav-divider">Dodatni pregledi</li>
+        <li class="nav-divider">Odeljci sajta</li>
         <li><a href="#portali-dugorocno" onclick="toggleMenu(false)">Portali i dugoročno <span>›</span></a></li>
-        <li><a href="#zanimljivosti" onclick="openFunSectionAndTab(AKTIVNI_FUN_TAB); toggleMenu(false)">Zanimljivosti <span>›</span></a></li>
-        <li><a href="#rekordi-ekstremi" onclick="toggleMenu(false)">Rekordi i ekstremi <span>›</span></a></li>
+        <li><a href="#zanimljivosti" onclick="toggleMenu(false)">Zanimljivosti i pretraga <span>›</span></a></li>
+        <li><a href="#rekordi-ekstremi" onclick="toggleMenu(false)">Rekordi i ekstremi u Srbiji <span>›</span></a></li>
         <li><a href="#oblaci-padavine" onclick="toggleMenu(false)">Oblaci i padavine <span>›</span></a></li>
         <li><a href="#biometeorologija" onclick="toggleMenu(false)">Biometeorologija i saveti <span>›</span></a></li>
         <li><a href="#recnik-pojmova" onclick="toggleMenu(false)">Rečnik pojmova <span>›</span></a></li>
+        <li><a href="#kviz-sekcija" onclick="toggleMenu(false)">Meteo kviz <span>›</span></a></li>
         <li><a href="#arhiva-beleske" onclick="toggleMenu(false)">Arhiva i beleške <span>›</span></a></li>
         <li><a href="#meteo-vodic" onclick="toggleMenu(false)">Meteorološki vodič <span>›</span></a></li>
       `;
+
+      Object.keys(TAB_SECTIONS).forEach(renderTopicSection);
+    }
+
+    function getAllSearchableItems() {
+      const all = [];
+      ZANIMLJIVOSTI.forEach(item => {
+        all.push({
+          title: item.naslov,
+          tag: "Zanimljivosti • " + item.kategorija,
+          text: item.tekst,
+          onOpen: () => openFunModal(item.id)
+        });
+      });
+      Object.keys(TAB_SECTIONS).forEach(key => {
+        const cfg = TAB_SECTIONS[key];
+        cfg.items.forEach(item => {
+          all.push({
+            title: item.naslov,
+            tag: item.kategorija + " • " + item.tabNaziv,
+            text: key === "bio" ? getDynamicBioText(item) : item.tekst,
+            onOpen: () => openTopicModal(key, item.id)
+          });
+        });
+      });
+      return all;
+    }
+
+    const SEARCH_INDEX = [];
+
+    function renderSearchHits(query) {
+      const listEl = document.getElementById("searchResultsList");
+      const q = String(query || "").trim().toLowerCase();
+      if (!listEl) return;
+      if (q.length < 2) {
+        listEl.innerHTML = "";
+        return;
+      }
+
+      const pool = getAllSearchableItems();
+      const hits = pool.filter(entry =>
+        entry.title.toLowerCase().includes(q) ||
+        entry.tag.toLowerCase().includes(q) ||
+        entry.text.toLowerCase().includes(q)
+      ).slice(0, 6);
+
+      if (hits.length === 0) {
+        listEl.innerHTML = `<div class="fun-panel"><p style="margin:0">Nema rezultata za „${escapeHtml(query)}”.</p></div>`;
+        return;
+      }
+
+      SEARCH_INDEX.length = 0;
+      hits.forEach(h => SEARCH_INDEX.push(h));
+
+      listEl.innerHTML = hits.map((h, i) => `
+        <button class="search-hit-btn" type="button" onclick="SEARCH_INDEX[${i}].onOpen()">
+          <div>
+            <div style="font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase">${escapeHtml(h.tag)}</div>
+            <div style="font-size:14.5px;font-weight:700">${escapeHtml(h.title)}</div>
+          </div>
+          <span class="chev">›</span>
+        </button>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     function renderNotes() {
@@ -1693,13 +2305,6 @@ Svaki novododati dan automatski dobija prosečnu minimalnu i maksimalnu temperat
       renderFunTabs();
     }
 
-    function openFunSectionAndTab(id) {
-      if (id) AKTIVNI_FUN_TAB = id;
-      renderFunTabs();
-      const sec = document.getElementById("zanimljivosti");
-      if (sec) sec.scrollIntoView({ behavior: "smooth" });
-    }
-
     function openFunModal(id) {
       const item = ZANIMLJIVOSTI.find(z => z.id === id);
       if (!item) return;
@@ -1735,6 +2340,46 @@ Trenutni pregled za aktivni niz:
 • Dani sa padavinama: ${wetList}.`;
     }
 
+    function getSavedUserNotes() {
+      try {
+        const raw = localStorage.getItem(NOTES_STORAGE_KEY);
+        const parsed = JSON.parse(raw || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function setSavedUserNotes(list) {
+      try {
+        localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function addUserNote() {
+      const ta = document.getElementById("userNoteInput");
+      if (!ta) return;
+      const val = ta.value.trim();
+      if (!val) return;
+      const now = new Date();
+      const stamp = `${now.getDate()}. ${now.getMonth() + 1}. ${now.getFullYear()}.`;
+      const list = getSavedUserNotes();
+      list.unshift({
+        id: "n_" + Date.now(),
+        text: val,
+        date: stamp
+      });
+      setSavedUserNotes(list);
+      ta.value = "";
+      renderTopicSection("archive");
+    }
+
+    function deleteUserNote(noteId) {
+      const list = getSavedUserNotes().filter(n => n.id !== noteId);
+      setSavedUserNotes(list);
+      renderTopicSection("archive");
+    }
+
     function renderTopicSection(sectionKey) {
       const cfg = TAB_SECTIONS[sectionKey];
       if (!cfg) return;
@@ -1759,6 +2404,33 @@ Trenutni pregled za aktivni niz:
       }).join("");
 
       const displayText = sectionKey === "bio" ? getDynamicBioText(activeItem) : activeItem.tekst;
+      const isPersonalNotesTab = sectionKey === "archive" && activeItem.id === "arhiva-licne-beleske";
+
+      let extraBlock = "";
+      if (isPersonalNotesTab) {
+        const saved = getSavedUserNotes();
+        const listHtml = saved.length
+          ? `<div class="saved-notes-list">${saved.map(n => `
+              <div class="saved-note-item">
+                <div>
+                  <p class="saved-note-text">${escapeHtml(n.text)}</p>
+                  <div class="saved-note-meta">${escapeHtml(n.date)}</div>
+                </div>
+                <button class="del-note-btn" type="button" onclick="deleteUserNote('${n.id}')">Obriši</button>
+              </div>
+            `).join("")}</div>`
+          : `<p style="margin-top:12px;color:var(--muted);font-size:13.5px">Još nema sačuvanih beležaka.</p>`;
+
+        extraBlock = `
+          <div class="notes-form">
+            <textarea class="notes-textarea" id="userNoteInput" placeholder="Napiši belešku o vremenu, mrazu, vetru ili prognozi..."></textarea>
+            <div class="fun-actions">
+              <button class="fun-open-btn" type="button" onclick="addUserNote()">Sačuvaj belešku</button>
+            </div>
+          </div>
+          ${listHtml}
+        `;
+      }
 
       panel.innerHTML = `
         <div class="fun-panel-header">
@@ -1767,7 +2439,8 @@ Trenutni pregled za aktivni niz:
         </div>
         <h3>${activeItem.naslov}</h3>
         <p>${displayText}</p>
-        <div class="fun-actions">
+        ${extraBlock}
+        <div class="fun-actions" style="margin-top:${extraBlock ? "12px" : "0"}">
           <button class="fun-open-btn" type="button" onclick="openTopicModal('${sectionKey}', '${activeItem.id}')">Otvori u prozoru ›</button>
         </div>
       `;
@@ -1793,6 +2466,64 @@ Trenutni pregled za aktivni niz:
       document.getElementById("modalChips").classList.add("hidden");
       document.getElementById("modalDesc").textContent = displayText;
       document.getElementById("dayModal").classList.add("open");
+    }
+
+    function renderQuiz() {
+      const panel = document.getElementById("quizPanel");
+      if (!panel || METEO_KVIZ.length === 0) return;
+
+      const q = METEO_KVIZ[QUIZ_INDEX];
+      const answered = QUIZ_SELECTED !== null;
+      const isRight = QUIZ_SELECTED === q.correct;
+
+      const optionsHtml = q.options.map((opt, idx) => {
+        let cls = "quiz-opt-btn";
+        if (answered) {
+          if (idx === q.correct) cls += " correct";
+          else if (idx === QUIZ_SELECTED) cls += " wrong";
+        }
+        return `<button class="${cls}" type="button" onclick="answerQuiz(${idx})">${escapeHtml(opt)}</button>`;
+      }).join("");
+
+      const feedbackHtml = answered
+        ? `<div class="quiz-feedback"><strong>${isRight ? "Tačan odgovor:" : "Nije taj odgovor:"}</strong> ${escapeHtml(q.explain)}</div>`
+        : "";
+
+      panel.innerHTML = `
+        <div class="fun-panel-header">
+          <span class="source-pill">Pitanje ${QUIZ_INDEX + 1} / ${METEO_KVIZ.length}</span>
+          <span class="note-date">Rezultat: ${QUIZ_SCORE}</span>
+        </div>
+        <h3>${escapeHtml(q.question)}</h3>
+        <div class="quiz-options">${optionsHtml}</div>
+        ${feedbackHtml}
+        <div class="fun-actions">
+          <button class="fun-open-btn" type="button" onclick="nextQuizQuestion()">Sledeće pitanje ›</button>
+          <button class="fun-open-btn" type="button" onclick="resetQuiz()">Resetuj kviz</button>
+        </div>
+      `;
+    }
+
+    function answerQuiz(idx) {
+      if (QUIZ_SELECTED !== null) return;
+      QUIZ_SELECTED = idx;
+      if (idx === METEO_KVIZ[QUIZ_INDEX].correct) {
+        QUIZ_SCORE++;
+      }
+      renderQuiz();
+    }
+
+    function nextQuizQuestion() {
+      QUIZ_INDEX = (QUIZ_INDEX + 1) % METEO_KVIZ.length;
+      QUIZ_SELECTED = null;
+      renderQuiz();
+    }
+
+    function resetQuiz() {
+      QUIZ_INDEX = 0;
+      QUIZ_SELECTED = null;
+      QUIZ_SCORE = 0;
+      renderQuiz();
     }
 
     function renderGuides() {
@@ -1870,10 +2601,18 @@ Trenutni pregled za aktivni niz:
       else drawer.classList.remove("open");
     }
 
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        closeModal();
+        toggleMenu(false);
+      }
+    });
+
     renderDays();
     renderNotes();
     renderFunTabs();
     Object.keys(TAB_SECTIONS).forEach(renderTopicSection);
+    renderQuiz();
     renderGuides();
   </script>
 </body>
