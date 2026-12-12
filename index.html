@@ -25,7 +25,7 @@
       background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      line-height: 1.5;
+      line-height: 1.55;
     }
 
     .topbar {
@@ -169,7 +169,7 @@
     .lead-banner {
       background: linear-gradient(135deg, #1e293b, #0f172a);
       color: #f8fafc;
-      padding: 18px;
+      padding: 16px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -194,41 +194,53 @@
     }
 
     .lead-body h2 {
-      margin: 0 0 8px;
-      font-size: 20px;
+      margin: 0 0 6px;
+      font-size: 19px;
       line-height: 1.3;
     }
 
     .lead-body p {
       margin: 0;
-      color: #334155;
-      font-size: 15px;
+      color: #475569;
+      font-size: 14.5px;
     }
 
+    /* Kartica dana na početnoj (samo ikonica + min/max + klik za detalje) */
     .day-card {
+      width: 100%;
+      text-align: left;
       background: var(--surface);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       border: 1px solid var(--border);
       padding: 14px 16px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       display: flex;
+      align-items: center;
       gap: 14px;
-      align-items: flex-start;
+      cursor: pointer;
+      font-family: inherit;
+      color: inherit;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .day-card:active {
+      transform: scale(0.99);
+      border-color: var(--accent);
     }
 
     .day-badge {
-      flex: 0 0 74px;
+      flex: 0 0 68px;
       background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 8px;
+      padding: 9px 6px;
       text-align: center;
     }
 
     .day-badge .short {
       display: block;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       text-transform: uppercase;
       color: var(--accent);
@@ -242,34 +254,167 @@
       margin-top: 2px;
     }
 
-    .day-content {
+    .wx-icon {
+      flex: 0 0 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wx-icon svg {
+      width: 30px;
+      height: 30px;
+    }
+
+    .day-info {
       flex: 1;
       min-width: 0;
     }
 
-    .day-content h2 {
-      margin: 0 0 6px;
-      font-size: 17px;
-      line-height: 1.3;
+    .day-info .day-name {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 2px;
+    }
+
+    .day-info .wx-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .temp-box {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .t-min {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0284c7;
+    }
+
+    .t-max {
+      font-size: 18px;
+      font-weight: 800;
       color: var(--text);
     }
 
-    .day-content p {
-      margin: 0 0 8px;
-      font-size: 14.5px;
-      color: #334155;
+    .chev {
+      font-size: 20px;
+      color: #94a3b8;
+      margin-left: 2px;
     }
 
-    .day-meta {
-      font-size: 12.5px;
-      color: var(--muted);
+    /* Detaljni prikaz kada klikneš na karticu dana */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.55);
+      padding: 18px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      width: 100%;
+      max-width: 560px;
+      max-height: 86vh;
+      overflow-y: auto;
+      border-radius: 18px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+      border: 1px solid var(--border);
+      padding: 22px 20px 24px;
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .modal-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: #fff1f2;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.25;
+    }
+
+    .modal-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+
+    .modal-summary-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-desc {
+      margin: 0 0 18px;
+      font-size: 15.5px;
+      color: #334155;
+      line-height: 1.65;
+      white-space: pre-line;
+    }
+
+    .modal-close-pill {
+      display: block;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
     }
 
     footer {
       text-align: center;
       color: var(--muted);
       font-size: 12.5px;
-      padding: 12px 0 24px;
+      padding: 14px 0 24px;
     }
   </style>
 </head>
@@ -286,13 +431,13 @@
     </div>
     <ul class="nav-list">
       <li><a class="active" href="#top" onclick="toggleMenu(false)">Početna <span>›</span></a></li>
-      <li><a href="#ponedeljak" onclick="toggleMenu(false)">Ponedeljak <span>›</span></a></li>
-      <li><a href="#utorak" onclick="toggleMenu(false)">Utorak <span>›</span></a></li>
-      <li><a href="#sreda" onclick="toggleMenu(false)">Sreda <span>›</span></a></li>
-      <li><a href="#cetvrtak" onclick="toggleMenu(false)">Četvrtak <span>›</span></a></li>
-      <li><a href="#petak" onclick="toggleMenu(false)">Petak <span>›</span></a></li>
-      <li><a href="#subota" onclick="toggleMenu(false)">Subota <span>›</span></a></li>
-      <li><a href="#nedelja" onclick="toggleMenu(false)">Nedelja <span>›</span></a></li>
+      <li><a href="#ponedeljak" onclick="openDay('ponedeljak'); toggleMenu(false)">Ponedeljak <span>›</span></a></li>
+      <li><a href="#utorak" onclick="openDay('utorak'); toggleMenu(false)">Utorak <span>›</span></a></li>
+      <li><a href="#sreda" onclick="openDay('sreda'); toggleMenu(false)">Sreda <span>›</span></a></li>
+      <li><a href="#cetvrtak" onclick="openDay('cetvrtak'); toggleMenu(false)">Četvrtak <span>›</span></a></li>
+      <li><a href="#petak" onclick="openDay('petak'); toggleMenu(false)">Petak <span>›</span></a></li>
+      <li><a href="#subota" onclick="openDay('subota'); toggleMenu(false)">Subota <span>›</span></a></li>
+      <li><a href="#nedelja" onclick="openDay('nedelja'); toggleMenu(false)">Nedelja <span>›</span></a></li>
     </ul>
   </nav>
 
@@ -314,109 +459,205 @@
       </div>
       <div class="lead-body">
         <h2>Pregled vremena od ponedeljka do nedelje</h2>
-        <p>Ovde upiši kratak uvodni tekst za celu nedelju ili glavni utisak ciklusa.</p>
+        <p>Klikni na bilo koji dan ispod za detaljno objašnjenje prognoze.</p>
       </div>
     </article>
 
-    <article class="day-card" id="ponedeljak">
-      <div class="day-badge">
-        <span class="short">Pon</span>
-        <span class="d-num">14. 12.</span>
-      </div>
-      <div class="day-content">
-        <h2>Ponedeljak — 14. 12. 2026.</h2>
-        <p>Upiši tekst prognoze za ponedeljak.</p>
-        <div class="day-meta">Meteo Pregled</div>
-      </div>
-    </article>
-
-    <article class="day-card" id="utorak">
-      <div class="day-badge">
-        <span class="short">Uto</span>
-        <span class="d-num">15. 12.</span>
-      </div>
-      <div class="day-content">
-        <h2>Utorak — 15. 12. 2026.</h2>
-        <p>Upiši tekst prognoze za utorak.</p>
-        <div class="day-meta">Meteo Pregled</div>
-      </div>
-    </article>
-
-    <article class="day-card" id="sreda">
-      <div class="day-badge">
-        <span class="short">Sre</span>
-        <span class="d-num">16. 12.</span>
-      </div>
-      <div class="day-content">
-        <h2>Sreda — 16. 12. 2026.</h2>
-        <p>Upiši tekst prognoze za sredu.</p>
-        <div class="day-meta">Meteo Pregled</div>
-      </div>
-    </article>
-
-    <article class="day-card" id="cetvrtak">
-      <div class="day-badge">
-        <span class="short">Čet</span>
-        <span class="d-num">17. 12.</span>
-      </div>
-      <div class="day-content">
-        <h2>Četvrtak — 17. 12. 2026.</h2>
-        <p>Upiši tekst prognoze za četvrtak.</p>
-        <div class="day-meta">Meteo Pregled</div>
-      </div>
-    </article>
-
-    <article class="day-card" id="petak">
-      <div class="day-badge">
-        <span class="short">Pet</span>
-        <span class="d-num">18. 12.</span>
-      </div>
-      <div class="day-content">
-        <h2>Petak — 18. 12. 2026.</h2>
-        <p>Upiši tekst prognoze za petak.</p>
-        <div class="day-meta">Meteo Pregled</div>
-      </div>
-    </article>
-
-    <article class="day-card" id="subota">
-      <div class="day-badge">
-        <span class="short">Sub</span>
-        <span class="d-num">19. 12.</span>
-      </div>
-      <div class="day-content">
-        <h2>Subota — 19. 12. 2026.</h2>
-        <p>Upiši tekst prognoze za subotu.</p>
-        <div class="day-meta">Meteo Pregled</div>
-      </div>
-    </article>
-
-    <article class="day-card" id="nedelja">
-      <div class="day-badge">
-        <span class="short">Ned</span>
-        <span class="d-num">20. 12.</span>
-      </div>
-      <div class="day-content">
-        <h2>Nedelja — 20. 12. 2026.</h2>
-        <p>Upiši tekst prognoze za nedelju.</p>
-        <div class="day-meta">Meteo Pregled</div>
-      </div>
-    </article>
+    <div id="daysContainer"></div>
   </main>
+
+  <!-- Detaljni prozor kad se klikne na karticu -->
+  <div class="modal-backdrop" id="dayModal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-top">
+        <div>
+          <span class="modal-tag" id="modalDate"></span>
+          <h2 class="modal-title" id="modalTitle"></h2>
+        </div>
+        <button class="close-btn" type="button" aria-label="Zatvori" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-summary">
+        <div class="modal-summary-left">
+          <div class="wx-icon" id="modalIcon"></div>
+          <strong id="modalCondition"></strong>
+        </div>
+        <div class="temp-box">
+          <span class="t-min" id="modalMin"></span>
+          <span class="t-max" id="modalMax"></span>
+        </div>
+      </div>
+      <p class="modal-desc" id="modalDesc"></p>
+      <button class="modal-close-pill" type="button" onclick="closeModal()">Nazad na pregled</button>
+    </div>
+  </div>
 
   <footer>
     Meteo Pregled
   </footer>
 
   <script>
-    function toggleMenu(open) {
-      var drawer = document.getElementById('navDrawer');
-      if (!drawer) return;
-      if (open) {
-        drawer.classList.add('open');
-      } else {
-        drawer.classList.remove('open');
+    /* ============================================================
+       OVDE MENJAŠ PODATKE ZA SVAKI DAN:
+       Dostupne ikonice (polje icon):
+       "oblacno" | "kisa" | "sneg" | "susnezica" | "ledena" | "sunce"
+       ============================================================ */
+    const PROGNOZA = [
+      {
+        id: "ponedeljak",
+        dan: "Ponedeljak",
+        skraceno: "Pon",
+        datumKratko: "14. 12.",
+        datumPun: "14. 12. 2026.",
+        icon: "kisa",
+        min: "-2°",
+        max: "5°",
+        opis: "Ovde upiši detaljno objašnjenje vremena za ponedeljak (oblaci, padavine, vetar, temperatura ujutru i tokom dana)."
+      },
+      {
+        id: "utorak",
+        dan: "Utorak",
+        skraceno: "Uto",
+        datumKratko: "15. 12.",
+        datumPun: "15. 12. 2026.",
+        icon: "oblacno",
+        min: "3°",
+        max: "5°",
+        opis: "Ovde upiši detaljno objašnjenje vremena za utorak."
+      },
+      {
+        id: "sreda",
+        dan: "Sreda",
+        skraceno: "Sre",
+        datumKratko: "16. 12.",
+        datumPun: "16. 12. 2026.",
+        icon: "sunce",
+        min: "1°",
+        max: "8°",
+        opis: "Ovde upiši detaljno objašnjenje vremena za sredu."
+      },
+      {
+        id: "cetvrtak",
+        dan: "Četvrtak",
+        skraceno: "Čet",
+        datumKratko: "17. 12.",
+        datumPun: "17. 12. 2026.",
+        icon: "sunce",
+        min: "-4°",
+        max: "4°",
+        opis: "Ovde upiši detaljno objašnjenje vremena za četvrtak."
+      },
+      {
+        id: "petak",
+        dan: "Petak",
+        skraceno: "Pet",
+        datumKratko: "18. 12.",
+        datumPun: "18. 12. 2026.",
+        icon: "oblacno",
+        min: "-5°",
+        max: "2°",
+        opis: "Ovde upiši detaljno objašnjenje vremena za petak."
+      },
+      {
+        id: "subota",
+        dan: "Subota",
+        skraceno: "Sub",
+        datumKratko: "19. 12.",
+        datumPun: "19. 12. 2026.",
+        icon: "susnezica",
+        min: "-2°",
+        max: "5°",
+        opis: "Ovde upiši detaljno objašnjenje vremena za subotu."
+      },
+      {
+        id: "nedelja",
+        dan: "Nedelja",
+        skraceno: "Ned",
+        datumKratko: "20. 12.",
+        datumPun: "20. 12. 2026.",
+        icon: "kisa",
+        min: "0°",
+        max: "7°",
+        opis: "Ovde upiši detaljno objašnjenje vremena za nedelju."
       }
+    ];
+
+    const IKONICE = {
+      oblacno: {
+        naziv: "Oblačno",
+        svg: '<svg viewBox="0 0 32 32" fill="none"><path d="M9.5 23h13a5.5 5.5 0 0 0 .6-10.97A7 7 0 0 0 9.4 10.6 5.5 5.5 0 0 0 9.5 23Z" fill="#94a3b8"/></svg>'
+      },
+      kisa: {
+        naziv: "Kiša",
+        svg: '<svg viewBox="0 0 32 32" fill="none"><path d="M9.5 20h13a5 5 0 0 0 .5-9.97A6.5 6.5 0 0 0 9.6 8.8 5 5 0 0 0 9.5 20Z" fill="#94a3b8"/><path d="M11 23l-1.5 4M16 23l-1.5 4M21 23l-1.5 4" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round"/></svg>'
+      },
+      sneg: {
+        naziv: "Sneg",
+        svg: '<svg viewBox="0 0 32 32" fill="none"><path d="M9.5 20h13a5 5 0 0 0 .5-9.97A6.5 6.5 0 0 0 9.6 8.8 5 5 0 0 0 9.5 20Z" fill="#94a3b8"/><circle cx="11" cy="24.5" r="1.6" fill="#38bdf8"/><circle cx="16" cy="26" r="1.6" fill="#38bdf8"/><circle cx="21" cy="24.5" r="1.6" fill="#38bdf8"/></svg>'
+      },
+      susnezica: {
+        naziv: "Susnežica",
+        svg: '<svg viewBox="0 0 32 32" fill="none"><path d="M9.5 20h13a5 5 0 0 0 .5-9.97A6.5 6.5 0 0 0 9.6 8.8 5 5 0 0 0 9.5 20Z" fill="#94a3b8"/><path d="M11.5 23l-1.3 3.8" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round"/><circle cx="16.5" cy="25" r="1.6" fill="#38bdf8"/><path d="M21.5 23l-1.3 3.8" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round"/></svg>'
+      },
+      ledena: {
+        naziv: "Ledena kiša",
+        svg: '<svg viewBox="0 0 32 32" fill="none"><path d="M9.5 19.5h13a5 5 0 0 0 .5-9.97A6.5 6.5 0 0 0 9.6 8.3 5 5 0 0 0 9.5 19.5Z" fill="#94a3b8"/><path d="M11.5 22.5l-1.2 3.2M20.5 22.5l-1.2 3.2" stroke="#0284c7" stroke-width="2.1" stroke-linecap="round"/><path d="M16 22l2 2.5-2 2.5-2-2.5L16 22Z" fill="#e11d48"/></svg>'
+      },
+      sunce: {
+        naziv: "Promenljivo / sunčano",
+        svg: '<svg viewBox="0 0 32 32" fill="none"><circle cx="12.5" cy="12.5" r="5" fill="#f59e0b"/><path d="M12.5 4.5v2M12.5 18.5v2M4.5 12.5h2M18.5 12.5h2M6.8 6.8l1.4 1.4M16.8 16.8l1.4 1.4M18.2 6.8l-1.4 1.4M8.2 16.8l-1.4 1.4" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/><path d="M13 23.5h10.5a4.2 4.2 0 0 0 .4-8.38A5.4 5.4 0 0 0 13.3 14a4.2 4.2 0 0 0-.3 9.5Z" fill="#cbd5e1"/></svg>'
+      }
+    };
+
+    function renderDays() {
+      const container = document.getElementById("daysContainer");
+      container.innerHTML = PROGNOZA.map(item => {
+        const ik = IKONICE[item.icon] || IKONICE.oblacno;
+        return `
+          <button class="day-card" id="${item.id}" type="button" onclick="openDay('${item.id}')">
+            <div class="day-badge">
+              <span class="short">${item.skraceno}</span>
+              <span class="d-num">${item.datumKratko}</span>
+            </div>
+            <div class="wx-icon" aria-hidden="true">${ik.svg}</div>
+            <div class="day-info">
+              <div class="day-name">${item.dan}</div>
+              <p class="wx-label">${ik.naziv}</p>
+            </div>
+            <div class="temp-box">
+              <span class="t-min">${item.min}</span>
+              <span class="t-max">${item.max}</span>
+            </div>
+            <span class="chev">›</span>
+          </button>
+        `;
+      }).join("");
     }
+
+    function openDay(id) {
+      const item = PROGNOZA.find(d => d.id === id);
+      if (!item) return;
+      const ik = IKONICE[item.icon] || IKONICE.oblacno;
+      document.getElementById("modalDate").textContent = item.datumPun;
+      document.getElementById("modalTitle").textContent = item.dan;
+      document.getElementById("modalIcon").innerHTML = ik.svg;
+      document.getElementById("modalCondition").textContent = ik.naziv;
+      document.getElementById("modalMin").textContent = "Min " + item.min;
+      document.getElementById("modalMax").textContent = "Max " + item.max;
+      document.getElementById("modalDesc").textContent = item.opis;
+      document.getElementById("dayModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("dayModal").classList.remove("open");
+    }
+
+    function toggleMenu(open) {
+      const drawer = document.getElementById("navDrawer");
+      if (open) drawer.classList.add("open");
+      else drawer.classList.remove("open");
+    }
+
+    renderDays();
   </script>
 </body>
 </html>
