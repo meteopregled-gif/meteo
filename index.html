@@ -3,16 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Meteo Pregled — Prognoza (14. 12. — 20. 12. 2026.)</title>
+  <title>Meteo Pregled — Prognoza po danima</title>
   <style>
     :root {
-      --bg: #070b12;
-      --card: #0e1522;
-      --border: rgba(148, 163, 184, 0.16);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.12);
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --text: #18202a;
+      --muted: #64748b;
+      --accent: #e11d48;
+      --border: #e2e8f0;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
     }
 
     * {
@@ -21,173 +22,401 @@
 
     body {
       margin: 0;
-      padding: 24px 16px 48px;
-      background:
-        radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.12), transparent 38%),
-        radial-gradient(circle at 15% 85%, rgba(14, 165, 233, 0.08), transparent 42%),
-        var(--bg);
+      background: var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      line-height: 1.62;
+      line-height: 1.5;
     }
 
-    .wrap {
-      max-width: 720px;
-      margin: 0 auto;
-    }
-
-    header {
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
-      padding-bottom: 18px;
-      margin-bottom: 24px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
     .brand {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 5px 10px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-    }
-
-    h1 {
-      margin: 0 0 8px;
-      font-size: 28px;
-      line-height: 1.2;
+      font-size: 21px;
+      font-weight: 800;
       letter-spacing: -0.02em;
+      color: var(--text);
+      text-decoration: none;
     }
 
-    .period {
-      margin: 0;
-      color: var(--muted);
-      font-size: 14px;
-      font-weight: 600;
+    .brand span {
+      color: var(--accent);
     }
 
-    .day {
-      background: var(--card);
+    .menu-btn {
+      background: none;
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px 18px 14px;
-      margin-bottom: 14px;
+      border-radius: 10px;
+      width: 42px;
+      height: 42px;
+      font-size: 20px;
+      color: var(--text);
+      cursor: pointer;
     }
 
-    .day-head {
+    .nav-drawer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: var(--surface);
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .nav-drawer.open {
+      display: block;
+    }
+
+    .nav-top {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
-      gap: 12px;
-      margin-bottom: 10px;
-      padding-bottom: 8px;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 28px;
+      color: var(--text);
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .nav-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .nav-list li {
       border-bottom: 1px solid var(--border);
     }
 
-    .day h2 {
-      margin: 0;
+    .nav-list a {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 4px;
+      text-decoration: none;
+      color: var(--text);
       font-size: 18px;
+      font-weight: 600;
+    }
+
+    .nav-list a.active {
+      color: var(--accent);
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 22px 16px 44px;
+    }
+
+    .section-title {
+      text-align: center;
+      margin: 0 0 22px;
+    }
+
+    .section-title h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .section-bars {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-bars .line {
+      width: 28px;
+      height: 3px;
+      border-radius: 3px;
+      background: var(--accent);
+    }
+
+    .section-bars .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .lead-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+    }
+
+    .lead-banner {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      color: #f8fafc;
+      padding: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .lead-banner .tag {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #fda4af;
+    }
+
+    .lead-banner .range {
+      font-size: 13px;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .lead-body {
+      padding: 16px 18px 18px;
+    }
+
+    .lead-body h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      line-height: 1.3;
+    }
+
+    .lead-body p {
+      margin: 0;
+      color: #334155;
+      font-size: 15px;
+    }
+
+    .day-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .day-badge {
+      flex: 0 0 74px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .day-badge .short {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .day-badge .d-num {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .day-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .day-content h2 {
+      margin: 0 0 6px;
+      font-size: 17px;
+      line-height: 1.3;
       color: var(--text);
     }
 
-    .date {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--accent);
-      white-space: nowrap;
+    .day-content p {
+      margin: 0 0 8px;
+      font-size: 14.5px;
+      color: #334155;
     }
 
-    .day p {
-      margin: 0 0 11px;
-      font-size: 15.5px;
-      color: #e2e8f0;
-    }
-
-    .day p:last-child {
-      margin-bottom: 0;
+    .day-meta {
+      font-size: 12.5px;
+      color: var(--muted);
     }
 
     footer {
-      margin-top: 28px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-      font-size: 12.5px;
+      text-align: center;
       color: var(--muted);
+      font-size: 12.5px;
+      padding: 12px 0 24px;
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div class="brand">Meteo Pregled</div>
-      <h1>Prognoza po danima — Trnava</h1>
-      <p class="period">Period: 14. 12. 2026. — 20. 12. 2026.</p>
-    </header>
+  <header class="topbar">
+    <a class="brand" href="#">Meteo<span>Pregled</span></a>
+    <button class="menu-btn" type="button" aria-label="Otvori meni" onclick="toggleMenu(true)">☰</button>
+  </header>
 
-    <main>
-      <section class="day">
-        <div class="day-head">
-          <h2>Ponedeljak</h2>
-          <span class="date">14. 12. 2026.</span>
-        </div>
-        <p>Maksimalna temperatura 5°C, minimalna -2°C. Očekuje se 1 h sunca i velika verovatnoća padavina (80%), uz ikonu oblaka sa padavinama i znakom upozorenja.</p>
-      </section>
+  <nav class="nav-drawer" id="navDrawer" aria-label="Glavni meni">
+    <div class="nav-top">
+      <span class="brand">Meteo<span>Pregled</span></span>
+      <button class="close-btn" type="button" aria-label="Zatvori meni" onclick="toggleMenu(false)">✕</button>
+    </div>
+    <ul class="nav-list">
+      <li><a class="active" href="#top" onclick="toggleMenu(false)">Početna <span>›</span></a></li>
+      <li><a href="#ponedeljak" onclick="toggleMenu(false)">Ponedeljak <span>›</span></a></li>
+      <li><a href="#utorak" onclick="toggleMenu(false)">Utorak <span>›</span></a></li>
+      <li><a href="#sreda" onclick="toggleMenu(false)">Sreda <span>›</span></a></li>
+      <li><a href="#cetvrtak" onclick="toggleMenu(false)">Četvrtak <span>›</span></a></li>
+      <li><a href="#petak" onclick="toggleMenu(false)">Petak <span>›</span></a></li>
+      <li><a href="#subota" onclick="toggleMenu(false)">Subota <span>›</span></a></li>
+      <li><a href="#nedelja" onclick="toggleMenu(false)">Nedelja <span>›</span></a></li>
+    </ul>
+  </nav>
 
-      <section class="day">
-        <div class="day-head">
-          <h2>Utorak</h2>
-          <span class="date">15. 12. 2026.</span>
-        </div>
-        <p>Maksimalna temperatura 5°C, minimalna 3°C. Oblačno (0 h sunca), uz 40% šanse za padavine.</p>
-      </section>
+  <main class="container" id="top">
+    <div class="section-title">
+      <h1>Prognoza po danima</h1>
+      <div class="section-bars">
+        <span class="line"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+    </div>
 
-      <section class="day">
-        <div class="day-head">
-          <h2>Sreda</h2>
-          <span class="date">16. 12. 2026.</span>
-        </div>
-        <p>Najtopliji dan u ovom pregledu: maksimalna temperatura 8°C, minimalna 1°C. Očekuje se 5 h sunca uz delimičnu/pretežnu sunčanost i 20% šanse za padavine.</p>
-      </section>
+    <article class="lead-card">
+      <div class="lead-banner">
+        <span class="tag">Nedeljni pregled</span>
+        <span class="range">14. 12. — 20. 12. 2026.</span>
+      </div>
+      <div class="lead-body">
+        <h2>Pregled vremena od ponedeljka do nedelje</h2>
+        <p>Ovde upiši kratak uvodni tekst za celu nedelju ili glavni utisak ciklusa.</p>
+      </div>
+    </article>
 
-      <section class="day">
-        <div class="day-head">
-          <h2>Četvrtak</h2>
-          <span class="date">17. 12. 2026.</span>
-        </div>
-        <p>Maksimalna temperatura 4°C, minimalna -4°C. Delimično sunčano uz 5 h sunca i 20% verovatnoće za padavine.</p>
-      </section>
+    <article class="day-card" id="ponedeljak">
+      <div class="day-badge">
+        <span class="short">Pon</span>
+        <span class="d-num">14. 12.</span>
+      </div>
+      <div class="day-content">
+        <h2>Ponedeljak — 14. 12. 2026.</h2>
+        <p>Upiši tekst prognoze za ponedeljak.</p>
+        <div class="day-meta">Meteo Pregled</div>
+      </div>
+    </article>
 
-      <section class="day">
-        <div class="day-head">
-          <h2>Petak</h2>
-          <span class="date">18. 12. 2026.</span>
-        </div>
-        <p>Najniža jutarnja temperatura u nizu: maksimalna 2°C, minimalna -5°C. Očekuje se 3 h sunca uz delimičnu oblačnost i 20% šanse za padavine.</p>
-      </section>
+    <article class="day-card" id="utorak">
+      <div class="day-badge">
+        <span class="short">Uto</span>
+        <span class="d-num">15. 12.</span>
+      </div>
+      <div class="day-content">
+        <h2>Utorak — 15. 12. 2026.</h2>
+        <p>Upiši tekst prognoze za utorak.</p>
+        <div class="day-meta">Meteo Pregled</div>
+      </div>
+    </article>
 
-      <section class="day">
-        <div class="day-head">
-          <h2>Subota</h2>
-          <span class="date">19. 12. 2026.</span>
-        </div>
-        <p>Maksimalna temperatura 5°C, minimalna -2°C. Očekuje se 2 h sunca i 20% šanse za padavine.</p>
-      </section>
+    <article class="day-card" id="sreda">
+      <div class="day-badge">
+        <span class="short">Sre</span>
+        <span class="d-num">16. 12.</span>
+      </div>
+      <div class="day-content">
+        <h2>Sreda — 16. 12. 2026.</h2>
+        <p>Upiši tekst prognoze za sredu.</p>
+        <div class="day-meta">Meteo Pregled</div>
+      </div>
+    </article>
 
-      <section class="day">
-        <div class="day-head">
-          <h2>Nedelja</h2>
-          <span class="date">20. 12. 2026.</span>
-        </div>
-        <p>Maksimalna temperatura 7°C, minimalna 0°C. Oblačno uz 0 h sunca i povećanu verovatnoću padavina (60%).</p>
-      </section>
-    </main>
+    <article class="day-card" id="cetvrtak">
+      <div class="day-badge">
+        <span class="short">Čet</span>
+        <span class="d-num">17. 12.</span>
+      </div>
+      <div class="day-content">
+        <h2>Četvrtak — 17. 12. 2026.</h2>
+        <p>Upiši tekst prognoze za četvrtak.</p>
+        <div class="day-meta">Meteo Pregled</div>
+      </div>
+    </article>
 
-    <footer>
-      Meteo Pregled — Pregled po danima (14. 12. — 20. 12. 2026.).
-    </footer>
-  </div>
+    <article class="day-card" id="petak">
+      <div class="day-badge">
+        <span class="short">Pet</span>
+        <span class="d-num">18. 12.</span>
+      </div>
+      <div class="day-content">
+        <h2>Petak — 18. 12. 2026.</h2>
+        <p>Upiši tekst prognoze za petak.</p>
+        <div class="day-meta">Meteo Pregled</div>
+      </div>
+    </article>
+
+    <article class="day-card" id="subota">
+      <div class="day-badge">
+        <span class="short">Sub</span>
+        <span class="d-num">19. 12.</span>
+      </div>
+      <div class="day-content">
+        <h2>Subota — 19. 12. 2026.</h2>
+        <p>Upiši tekst prognoze za subotu.</p>
+        <div class="day-meta">Meteo Pregled</div>
+      </div>
+    </article>
+
+    <article class="day-card" id="nedelja">
+      <div class="day-badge">
+        <span class="short">Ned</span>
+        <span class="d-num">20. 12.</span>
+      </div>
+      <div class="day-content">
+        <h2>Nedelja — 20. 12. 2026.</h2>
+        <p>Upiši tekst prognoze za nedelju.</p>
+        <div class="day-meta">Meteo Pregled</div>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    Meteo Pregled
+  </footer>
+
+  <script>
+    function toggleMenu(open) {
+      var drawer = document.getElementById('navDrawer');
+      if (!drawer) return;
+      if (open) {
+        drawer.classList.add('open');
+      } else {
+        drawer.classList.remove('open');
+      }
+    }
+  </script>
 </body>
 </html>
