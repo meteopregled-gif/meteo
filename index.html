@@ -8,6 +8,7 @@
     :root {
       --bg: #f4f6f9;
       --surface: #ffffff;
+      --surface-glass: rgba(255, 255, 255, 0.84);
       --surface-soft: #f8fafc;
       --text: #18202a;
       --muted: #64748b;
@@ -15,9 +16,10 @@
       --accent-soft: #fff1f2;
       --border: #e2e8f0;
       --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-      --shadow-hover: 0 10px 24px rgba(15, 23, 42, 0.1);
+      --shadow-hover: 0 12px 26px rgba(15, 23, 42, 0.11);
       --radius: 14px;
-      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * {
@@ -30,21 +32,35 @@
 
     body {
       margin: 0;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 12% 4%, rgba(225, 29, 72, 0.05), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(2, 132, 199, 0.06), transparent 38%),
+        var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
     }
 
-    @keyframes fadeSlideUp {
+    @keyframes smoothEnter {
       from {
         opacity: 0;
-        transform: translateY(8px);
+        transform: translate3d(0, 10px, 0) scale(0.992);
       }
       to {
         opacity: 1;
-        transform: translateY(0);
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    @keyframes tabSwap {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 7px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
       }
     }
 
@@ -52,14 +68,16 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.78);
+      -webkit-backdrop-filter: blur(16px) saturate(150%);
+      backdrop-filter: blur(16px) saturate(150%);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.85);
       padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      transform: translateZ(0);
     }
 
     .brand {
@@ -68,11 +86,11 @@
       letter-spacing: -0.02em;
       color: var(--text);
       text-decoration: none;
-      transition: transform 0.2s var(--ease);
+      transition: transform 0.28s var(--ease-smooth), opacity 0.2s var(--ease-smooth);
     }
 
     .brand:hover {
-      transform: translateX(1px);
+      transform: translate3d(2px, 0, 0);
     }
 
     .brand span {
@@ -80,7 +98,9 @@
     }
 
     .menu-btn {
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.8);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
       border: 1px solid var(--border);
       border-radius: 10px;
       width: 42px;
@@ -88,16 +108,19 @@
       font-size: 20px;
       color: var(--text);
       cursor: pointer;
-      transition: transform 0.2s var(--ease), border-color 0.2s var(--ease), background 0.2s var(--ease);
+      will-change: transform;
+      transition: transform 0.25s var(--ease-smooth), border-color 0.2s var(--ease-smooth), background 0.2s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth);
     }
 
     .menu-btn:hover {
       border-color: #cbd5e1;
-      background: var(--surface-soft);
+      background: var(--surface);
+      transform: translate3d(0, -1px, 0);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
     }
 
     .menu-btn:active {
-      transform: scale(0.95);
+      transform: scale(0.94);
     }
 
     .nav-drawer {
@@ -107,18 +130,21 @@
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.88);
+      -webkit-backdrop-filter: blur(20px) saturate(155%);
+      backdrop-filter: blur(20px) saturate(155%);
       padding: 20px;
       overflow-y: auto;
-      transform: translateX(14px);
-      transition: opacity 0.24s var(--ease), transform 0.24s var(--ease), visibility 0.24s;
+      transform: translate3d(18px, 0, 0);
+      will-change: transform, opacity;
+      transition: opacity 0.3s var(--ease-smooth), transform 0.34s var(--ease-smooth), visibility 0.3s;
     }
 
     .nav-drawer.open {
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
-      transform: translateX(0);
+      transform: translate3d(0, 0, 0);
     }
 
     .nav-top {
@@ -129,23 +155,28 @@
     }
 
     .close-btn {
-      background: none;
-      border: none;
+      background: rgba(248, 250, 252, 0.85);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+      border: 1px solid transparent;
       font-size: 28px;
       color: var(--text);
       cursor: pointer;
       padding: 4px 8px;
       border-radius: 8px;
-      transition: transform 0.2s var(--ease), background 0.2s var(--ease), color 0.2s var(--ease);
+      will-change: transform;
+      transition: transform 0.25s var(--ease-smooth), background 0.2s var(--ease-smooth), color 0.2s var(--ease-smooth), border-color 0.2s var(--ease-smooth);
     }
 
     .close-btn:hover {
-      background: var(--surface-soft);
+      background: var(--surface);
+      border-color: var(--border);
       color: var(--accent);
+      transform: rotate(90deg);
     }
 
     .close-btn:active {
-      transform: scale(0.92);
+      transform: scale(0.9) rotate(90deg);
     }
 
     .nav-list {
@@ -155,7 +186,7 @@
     }
 
     .nav-list li {
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.8);
     }
 
     .nav-list a {
@@ -167,11 +198,11 @@
       color: var(--text);
       font-size: 16.5px;
       font-weight: 600;
-      transition: padding-left 0.2s var(--ease), color 0.2s var(--ease);
+      transition: transform 0.25s var(--ease-smooth), color 0.2s var(--ease-smooth);
     }
 
     .nav-list a:hover {
-      padding-left: 11px;
+      transform: translate3d(6px, 0, 0);
       color: var(--accent);
     }
 
@@ -196,11 +227,17 @@
     }
 
     .page-switch-bar {
+      position: relative;
       display: flex;
       gap: 7px;
       overflow-x: auto;
-      padding-bottom: 6px;
+      padding: 5px;
       margin-bottom: 18px;
+      background: rgba(255, 255, 255, 0.68);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      border-radius: 16px;
       scrollbar-width: none;
     }
 
@@ -213,28 +250,32 @@
       font-size: 12.5px;
       font-weight: 700;
       color: #334155;
-      background: var(--surface);
-      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(226, 232, 240, 0.75);
       border-radius: 999px;
       padding: 7px 13px;
       cursor: pointer;
       font-family: inherit;
-      transition: transform 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease), background 0.2s var(--ease);
+      will-change: transform;
+      transition: transform 0.26s var(--ease-smooth), border-color 0.22s var(--ease-smooth), color 0.22s var(--ease-smooth), background 0.24s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth);
     }
 
     .page-tab-btn:hover {
       border-color: #cbd5e1;
-      transform: translateY(-1px);
+      background: var(--surface);
+      transform: translate3d(0, -1.5px, 0);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
     }
 
     .page-tab-btn:active {
-      transform: scale(0.97);
+      transform: scale(0.96);
     }
 
     .page-tab-btn.active {
       background: var(--accent);
       border-color: var(--accent);
       color: #ffffff;
+      box-shadow: 0 6px 16px rgba(225, 29, 72, 0.24);
     }
 
     .view-panel {
@@ -243,7 +284,7 @@
 
     .view-panel.active {
       display: block;
-      animation: fadeSlideUp 0.25s var(--ease) both;
+      animation: tabSwap 0.32s var(--ease-smooth) both;
     }
 
     .section-title {
@@ -300,11 +341,14 @@
       overflow: hidden;
       margin-bottom: 14px;
       border: 1px solid var(--border);
-      animation: fadeSlideUp 0.35s var(--ease) both;
+      contain: layout style;
+      animation: smoothEnter 0.38s var(--ease-smooth) both;
     }
 
     .lead-banner {
-      background: linear-gradient(135deg, #1e293b, #0f172a);
+      background: linear-gradient(135deg, rgba(30, 41, 59, 0.96), rgba(15, 23, 42, 0.98));
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
       color: #f8fafc;
       padding: 15px 18px;
       display: flex;
@@ -359,15 +403,19 @@
     }
 
     .highlight-chip {
-      background: var(--accent-soft);
+      background: rgba(255, 241, 242, 0.78);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
       border: 1px solid #fecdd3;
       border-radius: 10px;
       padding: 8px 10px;
-      transition: transform 0.2s var(--ease);
+      will-change: transform;
+      transition: transform 0.25s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth);
     }
 
     .highlight-chip:hover {
-      transform: translateY(-1px);
+      transform: translate3d(0, -2px, 0);
+      box-shadow: 0 6px 14px rgba(225, 29, 72, 0.08);
     }
 
     .highlight-chip .h-lbl {
@@ -409,12 +457,14 @@
       border-radius: 10px;
       padding: 8px 10px;
       text-align: center;
-      transition: transform 0.2s var(--ease), border-color 0.2s var(--ease);
+      will-change: transform;
+      transition: transform 0.25s var(--ease-smooth), border-color 0.2s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth);
     }
 
     .stat-box:hover {
-      transform: translateY(-1px);
+      transform: translate3d(0, -2px, 0);
       border-color: #cbd5e1;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.05);
     }
 
     .stat-box .s-lbl {
@@ -443,29 +493,35 @@
 
     .filter-btn {
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.85);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
       color: var(--text);
       border-radius: 999px;
       padding: 7px 14px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.2s var(--ease), background 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease);
+      will-change: transform;
+      transition: transform 0.25s var(--ease-smooth), background 0.22s var(--ease-smooth), border-color 0.22s var(--ease-smooth), color 0.22s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth);
     }
 
     .filter-btn:hover {
       border-color: #cbd5e1;
-      transform: translateY(-1px);
+      background: var(--surface);
+      transform: translate3d(0, -1.5px, 0);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
     }
 
     .filter-btn:active {
-      transform: scale(0.97);
+      transform: scale(0.96);
     }
 
     .filter-btn.active {
       background: var(--accent);
       border-color: var(--accent);
       color: #ffffff;
+      box-shadow: 0 6px 16px rgba(225, 29, 72, 0.22);
     }
 
     .day-card {
@@ -483,18 +539,20 @@
       cursor: pointer;
       font-family: inherit;
       color: inherit;
-      animation: fadeSlideUp 0.32s var(--ease) both;
-      transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease), border-color 0.22s var(--ease);
+      contain: layout style;
+      will-change: transform;
+      animation: smoothEnter 0.36s var(--ease-smooth) both;
+      transition: transform 0.28s var(--ease-smooth), box-shadow 0.28s var(--ease-smooth), border-color 0.22s var(--ease-smooth);
     }
 
     .day-card:hover {
-      transform: translateY(-2px);
+      transform: translate3d(0, -3px, 0);
       box-shadow: var(--shadow-hover);
       border-color: #cbd5e1;
     }
 
     .day-card:active {
-      transform: scale(0.99);
+      transform: scale(0.988);
       border-color: var(--accent);
     }
 
@@ -531,11 +589,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.22s var(--ease);
+      will-change: transform;
+      transition: transform 0.28s var(--ease-smooth), background 0.22s var(--ease-smooth);
     }
 
     .day-card:hover .wx-icon {
-      transform: scale(1.05);
+      transform: scale(1.07);
+      background: #e2e8f0;
     }
 
     .wx-icon svg {
@@ -617,12 +677,13 @@
       font-size: 20px;
       color: #94a3b8;
       margin-left: 2px;
-      transition: transform 0.2s var(--ease), color 0.2s var(--ease);
+      will-change: transform;
+      transition: transform 0.25s var(--ease-smooth), color 0.2s var(--ease-smooth);
     }
 
     .day-card:hover .chev,
     .note-card:hover .chev {
-      transform: translateX(3px);
+      transform: translate3d(4px, 0, 0);
       color: var(--accent);
     }
 
@@ -647,17 +708,20 @@
       cursor: pointer;
       font-family: inherit;
       color: inherit;
-      transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease), border-color 0.22s var(--ease);
+      contain: layout style;
+      will-change: transform;
+      animation: smoothEnter 0.36s var(--ease-smooth) both;
+      transition: transform 0.28s var(--ease-smooth), box-shadow 0.28s var(--ease-smooth), border-color 0.22s var(--ease-smooth);
     }
 
     .note-card:hover {
-      transform: translateY(-2px);
+      transform: translate3d(0, -3px, 0);
       box-shadow: var(--shadow-hover);
       border-color: #cbd5e1;
     }
 
     .note-card:active {
-      transform: scale(0.99);
+      transform: scale(0.988);
       border-color: var(--accent);
     }
 
@@ -716,20 +780,23 @@
 
     .search-input {
       width: 100%;
-      padding: 10px 14px;
+      padding: 11px 14px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.9);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
       color: var(--text);
       font-size: 14px;
       font-family: inherit;
       outline: none;
-      transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+      transition: border-color 0.22s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth), background 0.2s var(--ease-smooth);
     }
 
     .search-input:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12);
+      background: var(--surface);
+      box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.12);
     }
 
     .search-results-list {
@@ -752,59 +819,73 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      transition: transform 0.2s var(--ease), border-color 0.2s var(--ease);
+      animation: smoothEnter 0.25s var(--ease-smooth) both;
+      transition: transform 0.24s var(--ease-smooth), border-color 0.2s var(--ease-smooth), box-shadow 0.24s var(--ease-smooth);
     }
 
     .search-hit-btn:hover {
-      transform: translateY(-1px);
+      transform: translate3d(0, -2px, 0);
       border-color: var(--accent);
+      box-shadow: var(--shadow);
     }
 
     .fun-tabs-bar {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding-bottom: 6px;
+      padding: 5px;
       margin-bottom: 14px;
+      background: rgba(255, 255, 255, 0.65);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      border-radius: 15px;
       scrollbar-width: thin;
     }
 
     .fun-tab-btn {
       flex: 0 0 auto;
-      border: 1px solid var(--border);
-      background: var(--surface);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+      background: rgba(255, 255, 255, 0.8);
       color: var(--text);
-      border-radius: 12px;
-      padding: 9px 14px;
+      border-radius: 11px;
+      padding: 8px 13px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.2s var(--ease), background 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease);
+      will-change: transform;
+      transition: transform 0.25s var(--ease-smooth), background 0.22s var(--ease-smooth), border-color 0.22s var(--ease-smooth), color 0.22s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth);
       white-space: nowrap;
     }
 
     .fun-tab-btn:hover {
-      transform: translateY(-1px);
+      transform: translate3d(0, -1.5px, 0);
       border-color: #cbd5e1;
+      background: var(--surface);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
     }
 
     .fun-tab-btn:active {
-      transform: scale(0.97);
+      transform: scale(0.96);
     }
 
     .fun-tab-btn.active {
       background: #0f172a;
       border-color: #0f172a;
       color: #ffffff;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
     }
 
     .fun-panel {
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.92);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       border: 1px solid var(--border);
       padding: 18px;
-      animation: fadeSlideUp 0.26s var(--ease) both;
+      contain: layout style;
+      animation: tabSwap 0.3s var(--ease-smooth) both;
     }
 
     .fun-panel-header {
@@ -846,18 +927,20 @@
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease), background 0.2s var(--ease);
+      will-change: transform;
+      transition: transform 0.24s var(--ease-smooth), border-color 0.2s var(--ease-smooth), color 0.2s var(--ease-smooth), background 0.2s var(--ease-smooth), box-shadow 0.24s var(--ease-smooth);
     }
 
     .fun-open-btn:hover {
       border-color: var(--accent);
       color: var(--accent);
       background: var(--surface);
-      transform: translateY(-1px);
+      transform: translate3d(0, -1.5px, 0);
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.08);
     }
 
     .fun-open-btn:active {
-      transform: scale(0.97);
+      transform: scale(0.96);
     }
 
     .quiz-options {
@@ -878,12 +961,18 @@
       font-weight: 600;
       font-family: inherit;
       cursor: pointer;
-      transition: transform 0.18s var(--ease), border-color 0.18s var(--ease), background 0.18s var(--ease);
+      will-change: transform;
+      transition: transform 0.22s var(--ease-smooth), border-color 0.2s var(--ease-smooth), background 0.22s var(--ease-smooth);
     }
 
     .quiz-opt-btn:hover {
       border-color: #94a3b8;
-      transform: translateX(2px);
+      background: var(--surface);
+      transform: translate3d(4px, 0, 0);
+    }
+
+    .quiz-opt-btn:active {
+      transform: scale(0.99);
     }
 
     .quiz-opt-btn.correct {
@@ -906,7 +995,7 @@
       font-size: 14px;
       color: #334155;
       margin-bottom: 12px;
-      animation: fadeSlideUp 0.22s var(--ease) both;
+      animation: smoothEnter 0.26s var(--ease-smooth) both;
     }
 
     .notes-form {
@@ -927,13 +1016,13 @@
       font-family: inherit;
       resize: vertical;
       outline: none;
-      transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+      transition: border-color 0.22s var(--ease-smooth), box-shadow 0.25s var(--ease-smooth), background 0.2s var(--ease-smooth);
     }
 
     .notes-textarea:focus {
       border-color: var(--accent);
       background: var(--surface);
-      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.12);
+      box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.12);
     }
 
     .saved-notes-list {
@@ -951,7 +1040,7 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 10px;
-      animation: fadeSlideUp 0.22s var(--ease) both;
+      animation: smoothEnter 0.26s var(--ease-smooth) both;
     }
 
     .saved-note-text {
@@ -977,12 +1066,13 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      transition: color 0.18s var(--ease), border-color 0.18s var(--ease);
+      transition: color 0.2s var(--ease-smooth), border-color 0.2s var(--ease-smooth), transform 0.2s var(--ease-smooth);
     }
 
     .del-note-btn:hover {
       color: var(--accent);
       border-color: #fecdd3;
+      transform: translate3d(0, -1px, 0);
     }
 
     .modal-backdrop {
@@ -992,13 +1082,15 @@
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(3px);
+      background: rgba(15, 23, 42, 0.45);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
       padding: 18px;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: opacity 0.22s var(--ease), visibility 0.22s;
+      will-change: opacity;
+      transition: opacity 0.28s var(--ease-smooth), visibility 0.28s;
     }
 
     .modal-backdrop.open {
@@ -1008,21 +1100,24 @@
     }
 
     .modal-card {
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.96);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
       width: 100%;
       max-width: 560px;
       max-height: 86vh;
       overflow-y: auto;
       border-radius: 18px;
-      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
-      border: 1px solid var(--border);
+      box-shadow: 0 24px 54px rgba(15, 23, 42, 0.26);
+      border: 1px solid rgba(226, 232, 240, 0.9);
       padding: 22px 20px 24px;
-      transform: translateY(10px) scale(0.985);
-      transition: transform 0.24s var(--ease);
+      transform: translate3d(0, 14px, 0) scale(0.975);
+      will-change: transform;
+      transition: transform 0.32s var(--ease-smooth);
     }
 
     .modal-backdrop.open .modal-card {
-      transform: translateY(0) scale(1);
+      transform: translate3d(0, 0, 0) scale(1);
     }
 
     .modal-top {
@@ -1118,16 +1213,17 @@
       letter-spacing: 0.06em;
       text-transform: uppercase;
       cursor: pointer;
-      transition: background 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.18s var(--ease);
+      transition: background 0.22s var(--ease-smooth), border-color 0.22s var(--ease-smooth), transform 0.2s var(--ease-smooth);
     }
 
     .modal-close-pill:hover {
       background: var(--surface-soft);
       border-color: #cbd5e1;
+      transform: translate3d(0, -1px, 0);
     }
 
     .modal-close-pill:active {
-      transform: scale(0.99);
+      transform: scale(0.985);
     }
 
     footer {
@@ -2200,7 +2296,7 @@ Svaki novododati dan automatski dobija prosečnu minimalnu i maksimalnu temperat
           const miniMeta = getCardMiniMeta(item.opis);
           const miniHtml = miniMeta ? `<div class="day-mini-meta">${miniMeta}</div>` : "";
           return `
-            <button class="day-card" style="animation-delay:${idx * 28}ms" id="card-${item.uid}" type="button" onclick="openDay('${item.uid}')">
+            <button class="day-card" style="animation-delay:${Math.min(idx * 24, 180)}ms" id="card-${item.uid}" type="button" onclick="openDay('${item.uid}')">
               <div class="day-badge">
                 <span class="short">${item.skraceno}</span>
                 <span class="d-num">${item.datumKratko}</span>
@@ -2324,8 +2420,8 @@ Svaki novododati dan automatski dobija prosečnu minimalnu i maksimalnu temperat
 
     function renderNotes() {
       const container = document.getElementById("notesContainer");
-      container.innerHTML = PORTALI_I_DUGOROCNO.map(note => `
-        <button class="note-card" type="button" onclick="openNote('${note.id}')">
+      container.innerHTML = PORTALI_I_DUGOROCNO.map((note, idx) => `
+        <button class="note-card" style="animation-delay:${Math.min(idx * 24, 140)}ms" type="button" onclick="openNote('${note.id}')">
           <div class="note-main">
             <div class="note-top">
               <span class="source-pill">${note.izvor}</span>
@@ -2359,6 +2455,10 @@ Svaki novododati dan automatski dobija prosečnu minimalnu i maksimalnu temperat
           >${item.tabNaziv}</button>
         `;
       }).join("");
+
+      panel.style.animation = "none";
+      void panel.offsetWidth;
+      panel.style.animation = "";
 
       panel.innerHTML = `
         <div class="fun-panel-header">
@@ -2505,6 +2605,10 @@ Trenutni pregled za aktivni niz:
         `;
       }
 
+      panel.style.animation = "none";
+      void panel.offsetWidth;
+      panel.style.animation = "";
+
       panel.innerHTML = `
         <div class="fun-panel-header">
           <span class="source-pill">${activeItem.kategorija}</span>
@@ -2562,6 +2666,10 @@ Trenutni pregled za aktivni niz:
         ? `<div class="quiz-feedback"><strong>${isRight ? "Tačan odgovor:" : "Nije taj odgovor:"}</strong> ${escapeHtml(q.explain)}</div>`
         : "";
 
+      panel.style.animation = "none";
+      void panel.offsetWidth;
+      panel.style.animation = "";
+
       panel.innerHTML = `
         <div class="fun-panel-header">
           <span class="source-pill">Pitanje ${QUIZ_INDEX + 1} / ${METEO_KVIZ.length}</span>
@@ -2601,8 +2709,8 @@ Trenutni pregled za aktivni niz:
 
     function renderGuides() {
       const container = document.getElementById("guidesContainer");
-      container.innerHTML = METEO_VODIC.map(guide => `
-        <button class="note-card" type="button" onclick="openGuide('${guide.id}')">
+      container.innerHTML = METEO_VODIC.map((guide, idx) => `
+        <button class="note-card" style="animation-delay:${Math.min(idx * 24, 140)}ms" type="button" onclick="openGuide('${guide.id}')">
           <div class="note-main">
             <div class="note-top">
               <span class="source-pill">${guide.izvor}</span>
