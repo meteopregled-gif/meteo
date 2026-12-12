@@ -190,7 +190,7 @@
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       overflow: hidden;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
       border: 1px solid var(--border);
     }
 
@@ -199,6 +199,7 @@
       color: #f8fafc;
       padding: 16px 18px;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
@@ -232,6 +233,65 @@
       margin: 0;
       color: #475569;
       font-size: 14.5px;
+    }
+
+    .week-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .stat-box .s-lbl {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .stat-box .s-val {
+      display: block;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
     }
 
     .day-card {
@@ -302,11 +362,35 @@
       min-width: 0;
     }
 
+    .day-title-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 2px;
+    }
+
     .day-info .day-name {
       font-size: 16.5px;
       font-weight: 700;
       color: var(--text);
-      margin: 0 0 2px;
+      margin: 0;
+    }
+
+    .rel-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: #0284c7;
+    }
+
+    .rel-badge.today {
+      background: #fff1f2;
+      color: var(--accent);
     }
 
     .day-info .wx-label {
@@ -482,7 +566,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px 14px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
       gap: 12px;
     }
 
@@ -494,6 +578,27 @@
       display: flex;
       align-items: center;
       gap: 12px;
+    }
+
+    .meta-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .meta-chips.hidden {
+      display: none;
+    }
+
+    .meta-chip {
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 9px;
     }
 
     .modal-desc {
@@ -559,9 +664,21 @@
       </div>
       <div class="lead-body">
         <h2>Pregled vremena po danima</h2>
-        <p>Lista uvek čuva 7 dana — kad neki dan prođe, skloni se i na dnu se automatski doda sledeći dan. Klikni na dan za detalje.</p>
+        <p>Lista uvek čuva 7 dana — kad neki dan prođe, skloni se i na dnu se automatski doda sledeći dan sa prosečnom vrednošću niza dok ne stignu novi podaci. Klikni na dan za detalje.</p>
+        <div class="week-stats" id="weekStats">
+          <div class="stat-box"><span class="s-lbl">Najniža min</span><span class="s-val" id="statMin">—</span></div>
+          <div class="stat-box"><span class="s-lbl">Najviša max</span><span class="s-val" id="statMax">—</span></div>
+          <div class="stat-box"><span class="s-lbl">Prosek max</span><span class="s-val" id="statAvg">—</span></div>
+        </div>
       </div>
     </article>
+
+    <div class="filter-bar" role="group" aria-label="Filter dana">
+      <button class="filter-btn active" type="button" data-filter="svi" onclick="setFilter('svi', this)">Svi dani</button>
+      <button class="filter-btn" type="button" data-filter="padavine" onclick="setFilter('padavine', this)">Kiša / padavine</button>
+      <button class="filter-btn" type="button" data-filter="suvo" onclick="setFilter('suvo', this)">Suvo</button>
+      <button class="filter-btn" type="button" data-filter="mraz" onclick="setFilter('mraz', this)">Mraz (≤ 0°)</button>
+    </div>
 
     <div id="daysContainer"></div>
 
@@ -600,6 +717,7 @@
           <span class="t-max" id="modalMax"></span>
         </div>
       </div>
+      <div class="meta-chips hidden" id="modalChips"></div>
       <p class="modal-desc" id="modalDesc"></p>
       <button class="modal-close-pill" type="button" onclick="closeModal()">Nazad na pregled</button>
     </div>
@@ -777,6 +895,8 @@ Svako dobro - Marko Čubrilo.`
     const DANI_PUNO = ["Nedelja", "Ponedeljak", "Utorak", "Sreda", "Četvrtak", "Petak", "Subota"];
     const DANI_KRATKO = ["Ned", "Pon", "Uto", "Sre", "Čet", "Pet", "Sub"];
 
+    let TRENUTNI_FILTER = "svi";
+
     function parseLocalISO(isoStr) {
       const parts = isoStr.split("-").map(Number);
       return new Date(parts[0], parts[1] - 1, parts[2]);
@@ -794,6 +914,15 @@ Svako dobro - Marko Čubrilo.`
       return `${dateObj.getDate()}. ${dateObj.getMonth() + 1}. ${dateObj.getFullYear()}.`;
     }
 
+    function getRelativeDayLabel(dateObj) {
+      const now = new Date();
+      const danas = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffDays = Math.round((dateObj - danas) / (1000 * 60 * 60 * 24));
+      if (diffDays === 0) return { text: "Danas", cls: "today" };
+      if (diffDays === 1) return { text: "Sutra", cls: "" };
+      return null;
+    }
+
     function buildDayObject(baseItem, dateObj, uid) {
       const wd = dateObj.getDay();
       return {
@@ -804,6 +933,35 @@ Svako dobro - Marko Čubrilo.`
         datumObj: dateObj,
         datumKratko: formatKratko(dateObj),
         datumPun: formatPun(dateObj)
+      };
+    }
+
+    function parseTempNum(tempStr) {
+      const m = String(tempStr || "").match(/-?\d+/);
+      return m ? Number(m[0]) : null;
+    }
+
+    function formatTemp(num) {
+      return `${num > 0 ? "+" : ""}${num}°`;
+    }
+
+    function getProsecniPodaci(stavke) {
+      const mins = stavke.map(s => parseTempNum(s.min)).filter(n => n !== null);
+      const maxs = stavke.map(s => parseTempNum(s.max)).filter(n => n !== null);
+
+      const avgMin = mins.length
+        ? Math.round(mins.reduce((a, b) => a + b, 0) / mins.length)
+        : null;
+      const avgMax = maxs.length
+        ? Math.round(maxs.reduce((a, b) => a + b, 0) / maxs.length)
+        : null;
+
+      return {
+        id: "prosek-dan",
+        icon: "oblacno",
+        min: avgMin !== null ? formatTemp(avgMin) : "—",
+        max: avgMax !== null ? formatTemp(avgMax) : "—",
+        opis: `Privremeni proračun na osnovu prosečnih vrednosti trenutnog niza (min ${avgMin !== null ? formatTemp(avgMin) : "—"}, max ${avgMax !== null ? formatTemp(avgMax) : "—"}). Tačna prognoza za ovaj dan biće upisana pri sledećem ažuriranju.`
       };
     }
 
@@ -830,16 +988,11 @@ Svako dobro - Marko Čubrilo.`
         ? addDays(aktivni[aktivni.length - 1].datumObj, 1)
         : (poslednjiReferentni >= danas ? addDays(poslednjiReferentni, 1) : danas);
 
+      const prosekSablon = getProsecniPodaci(sveStavke);
       let dodatih = 0;
+
       while (aktivni.length < targetCount) {
-        const sablon = sveStavke[dodatih % sveStavke.length] || {
-          id: "dan",
-          icon: "oblacno",
-          min: "—",
-          max: "—",
-          opis: `Prognoza za ovaj dan još nije uneta.`
-        };
-        aktivni.push(buildDayObject(sablon, cursor, `next-${dodatih}`));
+        aktivni.push(buildDayObject(prosekSablon, cursor, `avg-${dodatih}`));
         cursor = addDays(cursor, 1);
         dodatih++;
       }
@@ -847,10 +1000,58 @@ Svako dobro - Marko Čubrilo.`
       return aktivni;
     }
 
+    function updateWeekStats(dani) {
+      const mins = dani.map(d => parseTempNum(d.min)).filter(n => n !== null);
+      const maxs = dani.map(d => parseTempNum(d.max)).filter(n => n !== null);
+
+      const minVal = mins.length ? Math.min(...mins) : null;
+      const maxVal = maxs.length ? Math.max(...maxs) : null;
+      const avgMax = maxs.length
+        ? Math.round(maxs.reduce((a, b) => a + b, 0) / maxs.length)
+        : null;
+
+      document.getElementById("statMin").textContent = minVal !== null ? formatTemp(minVal) : "—";
+      document.getElementById("statMax").textContent = maxVal !== null ? formatTemp(maxVal) : "—";
+      document.getElementById("statAvg").textContent = avgMax !== null ? formatTemp(avgMax) : "—";
+    }
+
+    function matchFilter(item) {
+      if (TRENUTNI_FILTER === "svi") return true;
+      const isWet = ["kisa", "sneg", "susnezica", "ledena"].includes(item.icon);
+      const minNum = parseTempNum(item.min);
+      if (TRENUTNI_FILTER === "padavine") return isWet;
+      if (TRENUTNI_FILTER === "suvo") return !isWet;
+      if (TRENUTNI_FILTER === "mraz") return minNum !== null && minNum <= 0;
+      return true;
+    }
+
+    function setFilter(filterName, btnEl) {
+      TRENUTNI_FILTER = filterName;
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderDays();
+    }
+
+    function extractMetaChips(opisText) {
+      const chips = [];
+      const sunMatch = opisText.match(/(\d+\s*h\s*sunca)/i);
+      const windMatch = opisText.match(/Vetar:\s*([^\n.]+)/i);
+      const sunRiseSet = opisText.match(/(izlazak\s*\d{2}:\d{2},\s*zalazak\s*\d{2}:\d{2})/i);
+      const uvMatch = opisText.match(/(UV indeks\s*\d+[^.\n]*)/i);
+
+      if (sunMatch) chips.push("☀ " + sunMatch[1]);
+      if (windMatch) chips.push("💨 " + windMatch[1].trim());
+      if (sunRiseSet) chips.push("🕒 " + sunRiseSet[1].trim());
+      if (uvMatch) chips.push("🔆 " + uvMatch[1].trim());
+      return chips;
+    }
+
     let AKTIVNI_DANI = [];
 
     function renderDays() {
       AKTIVNI_DANI = getAktivniDani();
+      updateWeekStats(AKTIVNI_DANI);
+
       const container = document.getElementById("daysContainer");
 
       if (AKTIVNI_DANI.length > 0) {
@@ -859,27 +1060,38 @@ Svako dobro - Marko Čubrilo.`
         document.getElementById("periodRange").textContent = `${prvi.datumPun} — ${poslednji.datumPun}`;
       }
 
-      container.innerHTML = AKTIVNI_DANI.map(item => {
-        const ik = IKONICE[item.icon] || IKONICE.oblacno;
-        return `
-          <button class="day-card" id="card-${item.uid}" type="button" onclick="openDay('${item.uid}')">
-            <div class="day-badge">
-              <span class="short">${item.skraceno}</span>
-              <span class="d-num">${item.datumKratko}</span>
-            </div>
-            <div class="wx-icon" aria-hidden="true">${ik.svg}</div>
-            <div class="day-info">
-              <div class="day-name">${item.dan}</div>
-              <p class="wx-label">${ik.naziv}</p>
-            </div>
-            <div class="temp-box">
-              <span class="t-min">${item.min}</span>
-              <span class="t-max">${item.max}</span>
-            </div>
-            <span class="chev">›</span>
-          </button>
-        `;
-      }).join("");
+      const filtrirani = AKTIVNI_DANI.filter(matchFilter);
+
+      if (filtrirani.length === 0) {
+        container.innerHTML = `<div class="lead-card"><div class="lead-body"><p>Nema dana koji odgovaraju izabranom filteru.</p></div></div>`;
+      } else {
+        container.innerHTML = filtrirani.map(item => {
+          const ik = IKONICE[item.icon] || IKONICE.oblacno;
+          const rel = getRelativeDayLabel(item.datumObj);
+          const relHtml = rel ? `<span class="rel-badge ${rel.cls}">${rel.text}</span>` : "";
+          return `
+            <button class="day-card" id="card-${item.uid}" type="button" onclick="openDay('${item.uid}')">
+              <div class="day-badge">
+                <span class="short">${item.skraceno}</span>
+                <span class="d-num">${item.datumKratko}</span>
+              </div>
+              <div class="wx-icon" aria-hidden="true">${ik.svg}</div>
+              <div class="day-info">
+                <div class="day-title-row">
+                  <div class="day-name">${item.dan}</div>
+                  ${relHtml}
+                </div>
+                <p class="wx-label">${ik.naziv}</p>
+              </div>
+              <div class="temp-box">
+                <span class="t-min">${item.min}</span>
+                <span class="t-max">${item.max}</span>
+              </div>
+              <span class="chev">›</span>
+            </button>
+          `;
+        }).join("");
+      }
 
       const navList = document.getElementById("drawerNavList");
       const dayLinks = AKTIVNI_DANI.map(item =>
@@ -923,6 +1135,17 @@ Svako dobro - Marko Čubrilo.`
       document.getElementById("modalCondition").textContent = ik.naziv;
       document.getElementById("modalMin").textContent = "Min " + item.min;
       document.getElementById("modalMax").textContent = "Max " + item.max;
+
+      const chips = extractMetaChips(item.opis);
+      const chipsEl = document.getElementById("modalChips");
+      if (chips.length > 0) {
+        chipsEl.innerHTML = chips.map(c => `<span class="meta-chip">${c}</span>`).join("");
+        chipsEl.classList.remove("hidden");
+      } else {
+        chipsEl.innerHTML = "";
+        chipsEl.classList.add("hidden");
+      }
+
       document.getElementById("modalDesc").textContent = item.opis;
       document.getElementById("dayModal").classList.add("open");
     }
@@ -933,6 +1156,7 @@ Svako dobro - Marko Čubrilo.`
       document.getElementById("modalDate").textContent = note.izvor + " • " + note.datum;
       document.getElementById("modalTitle").textContent = note.naslov;
       document.getElementById("modalSummary").classList.add("hidden");
+      document.getElementById("modalChips").classList.add("hidden");
       document.getElementById("modalDesc").textContent = note.tekst;
       document.getElementById("dayModal").classList.add("open");
     }
