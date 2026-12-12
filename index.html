@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Meteo Pregled — Prognoza po danima</title>
+  <title>Meteo Pregled — Prognoza, portali i dugoročno</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -18,6 +18,10 @@
 
     * {
       box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
     }
 
     body {
@@ -107,15 +111,25 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 16px 4px;
+      padding: 15px 4px;
       text-decoration: none;
       color: var(--text);
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 600;
     }
 
     .nav-list a.active {
       color: var(--accent);
+    }
+
+    .nav-divider {
+      padding: 14px 4px 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      border-bottom: none !important;
     }
 
     .container {
@@ -129,11 +143,25 @@
       margin: 0 0 22px;
     }
 
-    .section-title h1 {
+    .section-title h1,
+    .section-title h2 {
       margin: 0 0 8px;
-      font-size: 26px;
       font-weight: 800;
       letter-spacing: -0.02em;
+    }
+
+    .section-title h1 {
+      font-size: 26px;
+    }
+
+    .section-title h2 {
+      font-size: 22px;
+    }
+
+    .section-sub {
+      margin: 8px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
     }
 
     .section-bars {
@@ -173,6 +201,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
     }
 
     .lead-banner .tag {
@@ -205,7 +234,7 @@
       font-size: 14.5px;
     }
 
-    /* Kartica dana na početnoj (samo ikonica + min/max + klik za detalje) */
+    /* Kartica dana na početnoj */
     .day-card {
       width: 100%;
       text-align: left;
@@ -312,7 +341,86 @@
       margin-left: 2px;
     }
 
-    /* Detaljni prikaz kada klikneš na karticu dana */
+    /* Odeljak za portale i dugoročnu prognozu */
+    .extra-section {
+      margin-top: 34px;
+      padding-top: 8px;
+    }
+
+    .note-card {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      color: inherit;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .note-card:active {
+      transform: scale(0.99);
+      border-color: var(--accent);
+    }
+
+    .note-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .note-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .source-pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: #fff1f2;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .note-date {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .note-title {
+      margin: 0 0 5px;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text);
+    }
+
+    .note-preview {
+      margin: 0;
+      font-size: 14px;
+      color: #475569;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Detaljni prozor */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -365,7 +473,7 @@
 
     .modal-title {
       margin: 0;
-      font-size: 22px;
+      font-size: 21px;
       line-height: 1.25;
     }
 
@@ -379,6 +487,10 @@
       padding: 12px 14px;
       margin-bottom: 16px;
       gap: 12px;
+    }
+
+    .modal-summary.hidden {
+      display: none;
     }
 
     .modal-summary-left {
@@ -414,13 +526,13 @@
       text-align: center;
       color: var(--muted);
       font-size: 12.5px;
-      padding: 14px 0 24px;
+      padding: 14px 0 28px;
     }
   </style>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#">Meteo<span>Pregled</span></a>
+    <a class="brand" href="#top">Meteo<span>Pregled</span></a>
     <button class="menu-btn" type="button" aria-label="Otvori meni" onclick="toggleMenu(true)">☰</button>
   </header>
 
@@ -430,7 +542,8 @@
       <button class="close-btn" type="button" aria-label="Zatvori meni" onclick="toggleMenu(false)">✕</button>
     </div>
     <ul class="nav-list">
-      <li><a class="active" href="#top" onclick="toggleMenu(false)">Početna <span>›</span></a></li>
+      <li><a class="active" href="#top" onclick="toggleMenu(false)">Početna (Nedeljno) <span>›</span></a></li>
+      <li class="nav-divider">Dani u nedelji</li>
       <li><a href="#ponedeljak" onclick="openDay('ponedeljak'); toggleMenu(false)">Ponedeljak <span>›</span></a></li>
       <li><a href="#utorak" onclick="openDay('utorak'); toggleMenu(false)">Utorak <span>›</span></a></li>
       <li><a href="#sreda" onclick="openDay('sreda'); toggleMenu(false)">Sreda <span>›</span></a></li>
@@ -438,6 +551,8 @@
       <li><a href="#petak" onclick="openDay('petak'); toggleMenu(false)">Petak <span>›</span></a></li>
       <li><a href="#subota" onclick="openDay('subota'); toggleMenu(false)">Subota <span>›</span></a></li>
       <li><a href="#nedelja" onclick="openDay('nedelja'); toggleMenu(false)">Nedelja <span>›</span></a></li>
+      <li class="nav-divider">Dodatni pregledi</li>
+      <li><a href="#portali-dugorocno" onclick="toggleMenu(false)">Portali i dugoročno <span>›</span></a></li>
     </ul>
   </nav>
 
@@ -459,14 +574,29 @@
       </div>
       <div class="lead-body">
         <h2>Pregled vremena od ponedeljka do nedelje</h2>
-        <p>Klikni na bilo koji dan ispod za detaljno objašnjenje prognoze.</p>
+        <p>Klikni na bilo koji dan za detaljno objašnjenje, a niže imaš i dugoročnu prognozu i osvrte sa drugih portala.</p>
       </div>
     </article>
 
     <div id="daysContainer"></div>
+
+    <section class="extra-section" id="portali-dugorocno" aria-labelledby="extraHeading">
+      <div class="section-title">
+        <h2 id="extraHeading">Portali i dugoročna prognoza</h2>
+        <div class="section-bars">
+          <span class="line"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+        <p class="section-sub">Pregledi sa drugih portala i duži izgledi vremena</p>
+      </div>
+
+      <div id="notesContainer"></div>
+    </section>
   </main>
 
-  <!-- Detaljni prozor kad se klikne na karticu -->
+  <!-- Detaljni prozor za dan ili tekst -->
   <div class="modal-backdrop" id="dayModal" onclick="if(event.target===this) closeModal()">
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div class="modal-top">
@@ -476,7 +606,7 @@
         </div>
         <button class="close-btn" type="button" aria-label="Zatvori" onclick="closeModal()">✕</button>
       </div>
-      <div class="modal-summary">
+      <div class="modal-summary" id="modalSummary">
         <div class="modal-summary-left">
           <div class="wx-icon" id="modalIcon"></div>
           <strong id="modalCondition"></strong>
@@ -497,9 +627,8 @@
 
   <script>
     /* ============================================================
-       OVDE MENJAŠ PODATKE ZA SVAKI DAN:
-       Dostupne ikonice (polje icon):
-       "oblacno" | "kisa" | "sneg" | "susnezica" | "ledena" | "sunce"
+       1. NEDELJNA PROGNOZA (ponedeljak - nedelja)
+       Ikonice: "oblacno" | "kisa" | "sneg" | "susnezica" | "ledena" | "sunce"
        ============================================================ */
     const PROGNOZA = [
       {
@@ -511,7 +640,7 @@
         icon: "kisa",
         min: "-2°",
         max: "5°",
-        opis: "Ovde upiši detaljno objašnjenje vremena za ponedeljak (oblaci, padavine, vetar, temperatura ujutru i tokom dana)."
+        opis: "Ovde upiši detaljno objašnjenje vremena za ponedeljak."
       },
       {
         id: "utorak",
@@ -581,6 +710,34 @@
       }
     ];
 
+    /* ============================================================
+       2. TEKSTOVI SA DRUGIH PORTALA I DUGOROČNA PROGNOZA
+       Slobodno dodaj ili briši stavke u ovom nizu.
+       ============================================================ */
+    const PORTALI_I_DUGOROCNO = [
+      {
+        id: "dugorocna-1",
+        izvor: "Dugoročna prognoza",
+        datum: "Decembar 2026.",
+        naslov: "Duži izgledi vremena za naredne nedelje",
+        tekst: "Ovde upiši dugoročnu prognozu — kakav se trend temperatura i padavina očekuje u narednim nedeljama."
+      },
+      {
+        id: "portal-hils",
+        izvor: "Hils Srbija",
+        datum: "12. 12. 2026.",
+        naslov: "Pregled i napomene sa portala Hils Srbija",
+        tekst: "Ovde upiši svoj pregled ili prenetu analizu sa portala Hils Srbija."
+      },
+      {
+        id: "portal-meteo-srbija",
+        izvor: "Meteo Srbija",
+        datum: "12. 12. 2026.",
+        naslov: "Pregled i napomene sa portala Meteo Srbija",
+        tekst: "Ovde upiši svoj pregled ili prognozu sa portala Meteo Srbija."
+      }
+    ];
+
     const IKONICE = {
       oblacno: {
         naziv: "Oblačno",
@@ -633,17 +790,45 @@
       }).join("");
     }
 
+    function renderNotes() {
+      const container = document.getElementById("notesContainer");
+      container.innerHTML = PORTALI_I_DUGOROCNO.map(note => `
+        <button class="note-card" type="button" onclick="openNote('${note.id}')">
+          <div class="note-main">
+            <div class="note-top">
+              <span class="source-pill">${note.izvor}</span>
+              <span class="note-date">${note.datum}</span>
+            </div>
+            <h3 class="note-title">${note.naslov}</h3>
+            <p class="note-preview">${note.tekst}</p>
+          </div>
+          <span class="chev">›</span>
+        </button>
+      `).join("");
+    }
+
     function openDay(id) {
       const item = PROGNOZA.find(d => d.id === id);
       if (!item) return;
       const ik = IKONICE[item.icon] || IKONICE.oblacno;
       document.getElementById("modalDate").textContent = item.datumPun;
       document.getElementById("modalTitle").textContent = item.dan;
+      document.getElementById("modalSummary").classList.remove("hidden");
       document.getElementById("modalIcon").innerHTML = ik.svg;
       document.getElementById("modalCondition").textContent = ik.naziv;
       document.getElementById("modalMin").textContent = "Min " + item.min;
       document.getElementById("modalMax").textContent = "Max " + item.max;
       document.getElementById("modalDesc").textContent = item.opis;
+      document.getElementById("dayModal").classList.add("open");
+    }
+
+    function openNote(id) {
+      const note = PORTALI_I_DUGOROCNO.find(n => n.id === id);
+      if (!note) return;
+      document.getElementById("modalDate").textContent = note.izvor + " • " + note.datum;
+      document.getElementById("modalTitle").textContent = note.naslov;
+      document.getElementById("modalSummary").classList.add("hidden");
+      document.getElementById("modalDesc").textContent = note.tekst;
       document.getElementById("dayModal").classList.add("open");
     }
 
@@ -658,6 +843,7 @@
     }
 
     renderDays();
+    renderNotes();
   </script>
 </body>
 </html>
