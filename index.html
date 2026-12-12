@@ -1235,7 +1235,7 @@
 
     .hour-slot {
       flex: 0 0 auto;
-      min-width: 64px;
+      min-width: 62px;
       padding: 8px 7px;
       border-radius: 12px;
       background: var(--surface);
@@ -1387,7 +1387,7 @@
         </div>
         <div class="lead-body">
           <h2 id="locationHeading">Pregled vremena po danima</h2>
-          <p id="leadIntroText">Lista uvek čuva 7 dana — kad neki dan prođe, skloni se i na dnu se automatski doda sledeći dan sa prosečnom vrednošću niza dok ne stignu novi podaci. Klikni na dan za satni pregled, AQI i pun opis.</p>
+          <p id="leadIntroText">Lista uvek čuva 7 dana — kad neki dan prođe, skloni se i na dnu se automatski doda sledeći dan sa prosečnom vrednošću niza dok ne stignu novi podaci. Klikni na dan za satni pregled (prva 3 dana), AQI i pun opis.</p>
 
           <div class="week-stats" id="weekStats">
             <div class="stat-box"><span class="s-lbl">Najniža min</span><span class="s-val" id="statMin">—</span></div>
@@ -1598,7 +1598,7 @@
       <div class="meta-chips hidden" id="modalChips"></div>
       <div class="hourly-strip-box hidden" id="hourlyStripBox">
         <div class="hourly-strip-head">
-          <span>Satni pregled</span>
+          <span>Satni pregled (sat po sat)</span>
           <span id="hourlyStripSub">po satima</span>
         </div>
         <div class="hourly-strip" id="hourlyStrip"></div>
@@ -2054,8 +2054,8 @@ S obzirom na sve navedene faktore — istorijski jak El Nino, istorijski novemba
         id: "vodic-uzivo-lokacija",
         izvor: "Meteo vodič",
         datum: "Decembar 2026.",
-        naslov: "Satni pregled, osećaj hladnoće, AQI i GPS lokacija",
-        tekst: `Klikom na bilo koji dan otvara se satni pregled, osećaj hladnoće/mraza, indeks zagađenosti vazduha (AQI) i pun opis dana. Poslednji izabrani tab i filter automatski se pamte.`
+        naslov: "Satni pregled (3 dana), osećaj hladnoće, AQI i GPS lokacija",
+        tekst: `Satni prikaz ide sat po sat isključivo za prva 3 dana kada su modeli najpouzdaniji, dok za tekući dan automatski izbacuje prošle sate. Poslednji izabrani tab i filter automatski se pamte.`
       }
     ];
 
@@ -2351,7 +2351,8 @@ S obzirom na sve navedene faktore — istorijski jak El Nino, istorijski novemba
             if (!ts || !ts.includes("T")) return;
             const [dayStr, hm] = ts.split("T");
             const hh = hm.slice(0, 2);
-            if (!["00", "03", "06", "09", "12", "15", "18", "21"].includes(hh)) return;
+            const hourNum = Number(hh);
+            if (isNaN(hourNum) || hourNum < 0 || hourNum > 23) return;
             if (!hourlyMap[dayStr]) hourlyMap[dayStr] = [];
             const tVal = Array.isArray(h.temperature_2m) ? Math.round(Number(h.temperature_2m[idx] ?? 0)) : 0;
             const wVal = Array.isArray(h.wind_speed_10m) ? Number(h.wind_speed_10m[idx] ?? 0) : 0;
@@ -2361,6 +2362,7 @@ S obzirom na sve navedene faktore — istorijski jak El Nino, istorijski novemba
             const pVal = Array.isArray(h.precipitation) ? Number(h.precipitation[idx] ?? 0) : 0;
             const cVal = Array.isArray(h.weather_code) ? Number(h.weather_code[idx] ?? 3) : 3;
             hourlyMap[dayStr].push({
+              hour: hourNum,
               time: `${hh}:00`,
               temp: tVal,
               feels: appVal,
@@ -2508,16 +2510,20 @@ Zanimljivost: ${zanimljivost}`;
       return `${dateObj.getDate()}. ${dateObj.getMonth() + 1}. ${dateObj.getFullYear()}.`;
     }
 
-    function getRelativeDayLabel(dateObj) {
+    function getDayOffsetFromToday(dateObj) {
       const now = new Date();
       const danas = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const diffDays = Math.round((dateObj - danas) / (1000 * 60 * 60 * 24));
+      return Math.round((dateObj - danas) / (1000 * 60 * 60 * 24));
+    }
+
+    function getRelativeDayLabel(dateObj) {
+      const diffDays = getDayOffsetFromToday(dateObj);
       if (diffDays === 0) return { text: "DANAS", cls: "today" };
       if (diffDays === 1) return { text: "SUTRA", cls: "" };
       return null;
     }
 
-    function buildDayObject(baseItem, dateObj, uid) {
+    function buildDayObject(baseItem, dateObj, uid, dayOffset) {
       const wd = dateObj.getDay();
       const isoStr = toIsoDateStr(dateObj);
       const alerts = getRhmzAlertsForDate(isoStr);
@@ -2543,6 +2549,7 @@ Zanimljivost: ${zanimljivost}`;
       return {
         ...baseItem,
         uid,
+        dayOffset,
         isoDatum: isoStr,
         feelsMin: feelsMinVal,
         aqi: aqiVal,
@@ -2606,10 +2613,10 @@ Zanimljivost: ${zanimljivost}`;
         );
         const fact = (matched && matched.zanimljivost) || SVETSKE_ZANIMLJIVOSTI[i % SVETSKE_ZANIMLJIVOSTI.length];
         if (matched) {
-          aktivni.push(buildDayObject({ ...matched, zanimljivost: fact }, dObj, `${matched.id}-${i}`));
+          aktivni.push(buildDayObject({ ...matched, zanimljivost: fact }, dObj, `${matched.id}-${i}`, i));
         } else {
           const prosekSablon = getProsecniPodaci(sveStavke, i);
-          aktivni.push(buildDayObject(prosekSablon, dObj, `avg-${i}`));
+          aktivni.push(buildDayObject(prosekSablon, dObj, `avg-${i}`, i));
         }
       }
 
@@ -2617,26 +2624,42 @@ Zanimljivost: ${zanimljivost}`;
     }
 
     function getHourlySlotsForDay(item) {
-      if (USE_LIVE_MODE && LIVE_HOURLY_BY_DAY[item.isoDatum] && LIVE_HOURLY_BY_DAY[item.isoDatum].length > 0) {
-        return LIVE_HOURLY_BY_DAY[item.isoDatum];
+      if (item.dayOffset < 0 || item.dayOffset >= 3) {
+        return [];
       }
-      const minN = parseTempNum(item.min) ?? 0;
-      const maxN = parseTempNum(item.max) ?? 5;
-      const midN = Math.round((minN + maxN) / 2);
-      const curve = [
-        { time: "00:00", temp: minN, icon: item.icon, precip: "0.0" },
-        { time: "03:00", temp: minN, icon: item.icon, precip: "0.0" },
-        { time: "06:00", temp: minN, icon: item.icon, precip: "0.1" },
-        { time: "09:00", temp: Math.round(minN + (maxN - minN) * 0.35), icon: item.icon, precip: "0.2" },
-        { time: "12:00", temp: Math.round(minN + (maxN - minN) * 0.8), icon: item.icon, precip: "0.1" },
-        { time: "15:00", temp: maxN, icon: item.icon, precip: "0.0" },
-        { time: "18:00", temp: midN, icon: item.icon, precip: "0.0" },
-        { time: "21:00", temp: Math.max(minN - 1, midN - 3), icon: item.icon, precip: "0.0" }
-      ];
-      return curve.map(s => ({
-        ...s,
-        feels: calcFeelsLikeC(s.temp, 2.0)
-      }));
+
+      const now = new Date();
+      const isToday = item.dayOffset === 0;
+      const currentHour = now.getHours();
+
+      let rawSlots = [];
+      if (USE_LIVE_MODE && LIVE_HOURLY_BY_DAY[item.isoDatum] && LIVE_HOURLY_BY_DAY[item.isoDatum].length > 0) {
+        rawSlots = LIVE_HOURLY_BY_DAY[item.isoDatum].slice();
+      } else {
+        const minN = parseTempNum(item.min) ?? 0;
+        const maxN = parseTempNum(item.max) ?? 5;
+        for (let h = 0; h < 24; h++) {
+          const phase = Math.sin(((h - 7) / 24) * Math.PI * 2);
+          const norm = (phase + 1) / 2;
+          const temp = Math.round(minN + (maxN - minN) * norm);
+          const feels = calcFeelsLikeC(temp, 2.2);
+          rawSlots.push({
+            hour: h,
+            time: `${String(h).padStart(2, "0")}:00`,
+            temp,
+            feels,
+            precip: 0,
+            icon: item.icon
+          });
+        }
+      }
+
+      rawSlots.sort((a, b) => a.hour - b.hour);
+
+      if (isToday) {
+        return rawSlots.filter(s => s.hour >= currentHour);
+      }
+      return rawSlots;
     }
 
     function isWetIcon(iconName) {
@@ -3255,9 +3278,7 @@ Zanimljivost: ${zanimljivost}`;
       const stripSub = document.getElementById("hourlyStripSub");
       if (stripBox && stripEl && slots.length > 0) {
         if (stripSub) {
-          stripSub.textContent = USE_LIVE_MODE && LIVE_HOURLY_BY_DAY[item.isoDatum]
-            ? "uživo • temp / osećaj"
-            : "po satima • temp / osećaj";
+          stripSub.textContent = item.dayOffset === 0 ? "od sada • sat po sat" : "sat po sat";
         }
         stripEl.innerHTML = slots.map(s => {
           const slotIco = IKONICE[s.icon] || ik;
