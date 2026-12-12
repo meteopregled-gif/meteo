@@ -20,7 +20,6 @@
       --radius: 16px;
       --ease-silk: cubic-bezier(0.16, 1, 0.3, 1);
       --ease-spring: cubic-bezier(0.22, 1.15, 0.36, 1);
-      --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
     }
 
     @keyframes fadeSlideUp {
@@ -1196,6 +1195,96 @@
       color: #991b1b;
     }
 
+    .hourly-strip-box {
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .hourly-strip-box.hidden {
+      display: none;
+    }
+
+    .hourly-strip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .hourly-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .hourly-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .hour-slot {
+      flex: 0 0 auto;
+      min-width: 64px;
+      padding: 8px 7px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.25s var(--ease-silk), border-color 0.25s var(--ease-silk);
+    }
+
+    .hour-slot:hover {
+      transform: translate3d(0, -1px, 0);
+      border-color: #cbd5e1;
+    }
+
+    .hour-slot .h-time {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .hour-slot .h-ico {
+      width: 24px;
+      height: 24px;
+      margin: 4px auto;
+      display: grid;
+      place-items: center;
+    }
+
+    .hour-slot .h-ico svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .hour-slot .h-temp {
+      display: block;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .hour-slot .h-sub {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #475569;
+      margin-top: 2px;
+    }
+
     .modal-desc {
       margin: 0 0 18px;
       font-size: 15px;
@@ -1298,7 +1387,7 @@
         </div>
         <div class="lead-body">
           <h2 id="locationHeading">Pregled vremena po danima</h2>
-          <p id="leadIntroText">Lista uvek čuva 7 dana — kad neki dan prođe, skloni se i na dnu se automatski doda sledeći dan sa prosečnom vrednošću niza dok ne stignu novi podaci. Klikni na dan za detalje.</p>
+          <p id="leadIntroText">Lista uvek čuva 7 dana — kad neki dan prođe, skloni se i na dnu se automatski doda sledeći dan sa prosečnom vrednošću niza dok ne stignu novi podaci. Klikni na dan za satni pregled, AQI i pun opis.</p>
 
           <div class="week-stats" id="weekStats">
             <div class="stat-box"><span class="s-lbl">Najniža min</span><span class="s-val" id="statMin">—</span></div>
@@ -1507,6 +1596,13 @@
         </div>
       </div>
       <div class="meta-chips hidden" id="modalChips"></div>
+      <div class="hourly-strip-box hidden" id="hourlyStripBox">
+        <div class="hourly-strip-head">
+          <span>Satni pregled</span>
+          <span id="hourlyStripSub">po satima</span>
+        </div>
+        <div class="hourly-strip" id="hourlyStrip"></div>
+      </div>
       <p class="modal-desc" id="modalDesc"></p>
       <button class="modal-close-pill" type="button" onclick="closeModal()">Nazad na pregled</button>
     </div>
@@ -1606,6 +1702,17 @@ Klikni ispod za zvanični prikaz po datumima i regionima.`,
       return { text: `${val} (veoma zagađen vazduh)`, cls: "aqi-bad" };
     }
 
+    function calcFeelsLikeC(tempC, windMs) {
+      const t = Number(tempC);
+      const wKmh = Math.max(0, Number(windMs || 0) * 3.6);
+      if (isNaN(t)) return null;
+      if (t <= 10 && wKmh > 4.8) {
+        const wc = 13.12 + 0.6215 * t - 11.37 * Math.pow(wKmh, 0.16) + 0.3965 * t * Math.pow(wKmh, 0.16);
+        return Math.round(wc);
+      }
+      return Math.round(t);
+    }
+
     const PROGNOZA = [
       {
         id: "subota-danas",
@@ -1613,6 +1720,7 @@ Klikni ispod za zvanični prikaz po datumima i regionima.`,
         icon: "sneg-slab",
         min: "0°",
         max: "5°",
+        feelsMin: "-3°",
         aqi: 48,
         zanimljivost: SVETSKE_ZANIMLJIVOSTI[0],
         opis: `U subotu promenljivo i hladno uz povremeni slab sneg ili susnežicu. Maksimalna temperatura oko 5 °C.
@@ -1620,6 +1728,7 @@ Klikni ispod za zvanični prikaz po datumima i regionima.`,
 Padavine: 0.6 mm (55% verovatnoća, 1 h sunca) — ujutru oko 0° uz slab sneg, popodne do 5°, uveče pad na 1°.
 Delovi dana: prepodne 1° (55%), popodne 5° (30%), uveče 1° (25%), noću -1° (20%).
 Vetar: maksimalno 5.0 m/s sa Z, udari do 9.0 m/s.
+Osećaj hladnoće: ujutru i uveče oko -3° uz vetar.
 Početak i kraj dana: 07:03–16:00, UV indeks 0 (nizak).
 Indeks zagađenosti vazduha: 48 (umereno zagađen, PM2.5 oko 19 µg/m³).`
       },
@@ -1629,6 +1738,7 @@ Indeks zagađenosti vazduha: 48 (umereno zagađen, PM2.5 oko 19 µg/m³).`
         icon: "oblacno",
         min: "-1°",
         max: "6°",
+        feelsMin: "-2°",
         aqi: 54,
         zanimljivost: SVETSKE_ZANIMLJIVOSTI[1],
         opis: `U nedelju pretežno oblačno i suvo vreme uz hladno jutro. Maksimalna temperatura oko 6 °C.
@@ -1636,6 +1746,7 @@ Indeks zagađenosti vazduha: 48 (umereno zagađen, PM2.5 oko 19 µg/m³).`
 Padavine: 0.0 mm (15% verovatnoća, 1 h sunca) — ujutru slab mraz oko -1°, popodne suvo i oblačno do 6°, uveče oko 2°.
 Delovi dana: prepodne 1° (15%), popodne 6° (15%), uveče 2° (20%), noću 0° (25%).
 Vetar: maksimalno 2.3 m/s sa JZ, udari do 4.5 m/s.
+Osećaj hladnoće: jutarnji mraz oko -2°.
 Početak i kraj dana: 07:04–16:01, UV indeks 1 (nizak).
 Indeks zagađenosti vazduha: 54 (umereno zagađen, slabiji vetar zadržava čestice u kotlini).`
       },
@@ -1645,6 +1756,7 @@ Indeks zagađenosti vazduha: 54 (umereno zagađen, slabiji vetar zadržava čest
         icon: "kisa-umerena",
         min: "0°",
         max: "8°",
+        feelsMin: "0°",
         aqi: 34,
         zanimljivost: SVETSKE_ZANIMLJIVOSTI[2],
         opis: `U ponedeljak oblačno sa kišom, naročito u prvom delu dana i uveče. Maksimalna temperatura oko 8 °C.
@@ -1652,6 +1764,7 @@ Indeks zagađenosti vazduha: 54 (umereno zagađen, slabiji vetar zadržava čest
 Padavine: 3.7 mm (80% verovatnoća, 2 h sunca) — ujutru oko 1° uz kišu, popodne do 8°, uveče povremena kiša i pad na 4°.
 Delovi dana: prepodne 2° (70%), popodne 8° (45%), uveče 4° (80%), noću 3° (40%).
 Vetar: maksimalno 2.3 m/s sa JZ, udari do 4.5 m/s.
+Osećaj hladnoće: oko 0° ujutru, bez jačeg rashlađivanja vetrom.
 Početak i kraj dana: 07:04–16:01, UV indeks 0 (nizak).
 Indeks zagađenosti vazduha: 34 (dobar kvalitet vazduha — padavine ispiraju čestice).`
       },
@@ -1661,6 +1774,7 @@ Indeks zagađenosti vazduha: 34 (dobar kvalitet vazduha — padavine ispiraju č
         icon: "kisa-slaba",
         min: "0°",
         max: "4°",
+        feelsMin: "-1°",
         aqi: 38,
         zanimljivost: SVETSKE_ZANIMLJIVOSTI[3],
         opis: `U utorak oblačno i svežije uz povremenu slabu kišu. Maksimalna temperatura oko 4 °C.
@@ -1668,6 +1782,7 @@ Indeks zagađenosti vazduha: 34 (dobar kvalitet vazduha — padavine ispiraju č
 Padavine: 0.6 mm (50% verovatnoća, 0 h sunca) — ujutru oko 2°, popodne do 4° uz slabu kišu, uveče pad na 1° i suvlje tokom noći.
 Delovi dana: prepodne 2° (45%), popodne 4° (50%), uveče 1° (25%), noću -1° (20%).
 Vetar: maksimalno 2.0 m/s sa SZ, udari do 3.8 m/s.
+Osećaj hladnoće: oko -1° kasno uveče i ujutru.
 Početak i kraj dana: 07:05–16:01, UV indeks 0 (nizak).
 Indeks zagađenosti vazduha: 38 (dobar kvalitet vazduha).`
       },
@@ -1677,6 +1792,7 @@ Indeks zagađenosti vazduha: 38 (dobar kvalitet vazduha).`
         icon: "sunce",
         min: "-1°",
         max: "7°",
+        feelsMin: "-2°",
         aqi: 58,
         zanimljivost: SVETSKE_ZANIMLJIVOSTI[4],
         opis: `U sredu promenljivo oblačno sa sunčanim intervalima i suvo. Maksimalna temperatura oko 7 °C.
@@ -1684,6 +1800,7 @@ Indeks zagađenosti vazduha: 38 (dobar kvalitet vazduha).`
 Padavine: 0.0 mm (20% verovatnoća, 3 h sunca) — prohladno jutro uz oko 2°, popodne sunčani intervali i vrh do 7°, uveče brže zahlađenje na -1°.
 Delovi dana: prepodne 2° (20%), popodne 7° (10%), uveče -1° (10%), noću -3° (10%).
 Vetar: slab vetar sa JZ (1.0 m/s), udari do 4.0 m/s.
+Osećaj hladnoće: jutarnji i večernji mraz oko -2° do -3°.
 Početak i kraj dana: 07:06–16:01, UV indeks 1 (nizak).
 Indeks zagađenosti vazduha: 58 (umereno zagađen, moguća večernja magla i dim).`
       },
@@ -1693,6 +1810,7 @@ Indeks zagađenosti vazduha: 58 (umereno zagađen, moguća večernja magla i dim
         icon: "sunce",
         min: "-3°",
         max: "7°",
+        feelsMin: "-4°",
         aqi: 64,
         zanimljivost: SVETSKE_ZANIMLJIVOSTI[5],
         opis: `U četvrtak promenljivo oblačno sa sunčanim intervalima i suvo. Maksimalna temperatura oko 7 °C.
@@ -1700,6 +1818,7 @@ Indeks zagađenosti vazduha: 58 (umereno zagađen, moguća večernja magla i dim
 Padavine: 0.0 mm (10% verovatnoća, 6 h sunca) — hladno jutro oko -3° (uz mraz), popodne najviše sunca i prijatnih 7°, uveče ponovo oko 0°.
 Delovi dana: prepodne 0° (10%), popodne 7° (10%), uveče 0° (10%), noću -3° (10%).
 Vetar: slab vetar sa JZ (1.0 m/s), udari do 4.0 m/s.
+Osećaj hladnoće: izražen jutarnji mraz oko -4°.
 Početak i kraj dana: 07:07–16:01, UV indeks 2 (nizak).
 Indeks zagađenosti vazduha: 64 (zagađen — temperaturna inverzija u jutarnjim i večernjim satima).`
       },
@@ -1709,6 +1828,7 @@ Indeks zagađenosti vazduha: 64 (zagađen — temperaturna inverzija u jutarnjim
         icon: "sunce",
         min: "-3°",
         max: "5°",
+        feelsMin: "-4°",
         aqi: 52,
         zanimljivost: SVETSKE_ZANIMLJIVOSTI[6],
         opis: `U petak promenljivo oblačno sa sunčanim intervalima i suvo. Maksimalna temperatura oko 5 °C.
@@ -1716,6 +1836,7 @@ Indeks zagađenosti vazduha: 64 (zagađen — temperaturna inverzija u jutarnjim
 Padavine: 0.0 mm (20% verovatnoća, 4 h sunca) — hladno jutro oko -3° uz smenu oblaka i sunca, popodne umeren porast do 5°, uveče oko 0°.
 Delovi dana: prepodne 1° (20%), popodne 5° (20%), uveče 0° (20%), noću -1° (20%).
 Vetar: slab vetar sa J (2.0 m/s), udari do 5.0 m/s.
+Osećaj hladnoće: jutarnji mraz oko -4°.
 Početak i kraj dana: 07:07–16:02, UV indeks 2 (nizak).
 Indeks zagađenosti vazduha: 52 (umereno zagađen).`
       }
@@ -1735,7 +1856,7 @@ KAKVA BI ZIMA MOGLA BITI
 Ova zima neće ličiti na zonalne, tople i monotone atlantske sezone na koje smo navikli, pred nama je režim visoke dinamike, velikih kontrasta i dominantno meridionalno strujanje. Sezona će se kretati i kao što smo rekli imati velike kontraste, od kraćih toplotnih talasa i jakih južina do brutalnih, jakih i dužih meridionalnih prodora arktičkog i kontinentalnog vazduha koji donose ozbiljnije ledene talase, mrazeve i sneg, kao što će biti sad temperature znatno iznad proseka južina i onda znatno hladnije, ali normalno malo slabija varijanta jer je i dalje jesen.
 
 ZAŠTO MISLIMO DA BI TAKO MOGLO BITI
-Meteorološki modeli u dužem ali i srednjem periodu na svojim mapama imaju zonalno projektovanje ne zato što je to realno stanje u atmosferi, nego zato što ako je atmosfera dinamična kao što i jeste, onda meteorološki modeli ne znaju kako će se ponašati sinoptika i onda se oni oslanjaju na klimatološku statistiku i prosek. Oni su napravljeni u periodu gde je u većini sezona polarni vrtlog pretežno bio jak i stabilan, pa na duge i srednje staze automatski vraćaju sistem u prosek. Međutim, kada se fizički temelji atmosfere odnosno stratosfera sruše u samom startu a to je slabljenje, zagrevanje i raspad polarnog vrtloga, kompjuterski modeli i njihove projekcije u ovakvim atmosferskim faktorima fizički nemaju smisla.
+Meteorološki modeli u dužem ali i srednjem periodu na svojim mapama imaju zonalno projektovanje ne zato što je to realno stanje u atmosferi, nego zato što ako je atmosfera dinamična kao što i jeste, onda meteorološki modeli ne znaju kako će se ponašati sinoptika i onda se oni oslanjaju na klimatološku statistiku i prosek. Oni su napravljeni u periodu gde je u većini sezona polarni vrtlog pretežno bio jak i stabilan, pa na duge i srednje staze automatski vraćaju sistem u prosek. Međutim, kada se fizički temelji atmosfere odnosno stratosfera sruše u samom startu a to je slabljenje, zagrevanje i raspad polarnog vrtloga, kompjuterski modeli i njihove projekcije u ovakvim atmosferskih faktorima fizički nemaju smisla.
 
 ISTORIJSKI EL NINO I NJEGOVA ULOGA
 Ove sezone uključen je i istorijski jak El Nino, koji deluje kao moćan globalni faktor. Istorijski snažan El Nino drastično menja raspored konvekcije u tropskim područjima Tihog okeana i lansira gigantske planetarne Rossbyjeve talase visoko u troposferu, a odatle direktno u stratosferu. Ovi tropski signali deluju tako što udaraju u temelje ionako osetljivog i znatno oslabljenog polarnog vrtloga, onemogućavajući mu da se stabilizuje.
@@ -1933,8 +2054,8 @@ S obzirom na sve navedene faktore — istorijski jak El Nino, istorijski novemba
         id: "vodic-uzivo-lokacija",
         izvor: "Meteo vodič",
         datum: "Decembar 2026.",
-        naslov: "Uživo prognoza, indeks zagađenosti i GPS lokacija",
-        tekst: `Dugme „Moja GPS lokacija“ koristi tvoju lokaciju bez ispisa koordinata, a „Lokalni niz“ vraća lokalne podatke. U detaljima svakog dana prikazuje se i indeks zagađenosti vazduha (EAQI).`
+        naslov: "Satni pregled, osećaj hladnoće, AQI i GPS lokacija",
+        tekst: `Klikom na bilo koji dan otvara se satni pregled, osećaj hladnoće/mraza, indeks zagađenosti vazduha (AQI) i pun opis dana. Poslednji izabrani tab i filter automatski se pamte.`
       }
     ];
 
@@ -1945,7 +2066,7 @@ S obzirom na sve navedene faktore — istorijski jak El Nino, istorijski novemba
       return `<path d="M${x} ${y}c-${1.6 * scale} ${2.1 * scale}-${2.1 * scale} ${3.3 * scale}-${2.1 * scale} ${4.3 * scale}a${2.1 * scale} ${2.1 * scale} 0 0 0 ${4.2 * scale} 0c0-${1 * scale}-${0.5 * scale}-${2.2 * scale}-${2.1 * scale}-${4.3 * scale}Z" fill="#3b82f6"/>`;
     }
 
-    function flakeSvg(cx, cy, r = 3.1) {
+    function flakeSvg(cx, cy, r = 2.35) {
       const d = r * 0.866;
       const h = r * 0.5;
       const b1 = r * 0.56;
@@ -1959,9 +2080,9 @@ S obzirom na sve navedene faktore — istorijski jak El Nino, istorijski novemba
         M${cx - s} ${cy + b2}L${cx} ${cy + b1}L${cx + s} ${cy + b2}
       `;
       return `
-        <path d="${strokes}" stroke="#64748b" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="${strokes}" stroke="#ffffff" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="${cx}" cy="${cy}" r="1.15" fill="#ffffff" stroke="#94a3b8" stroke-width="0.45"/>
+        <path d="${strokes}" stroke="#64748b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="${strokes}" stroke="#ffffff" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="${cx}" cy="${cy}" r="0.9" fill="#ffffff" stroke="#94a3b8" stroke-width="0.4"/>
       `;
     }
 
@@ -1970,7 +2091,7 @@ S obzirom na sve navedene faktore — istorijski jak El Nino, istorijski novemba
     }
 
     function iceDiamondSvg(cx, cy) {
-      return `<path d="M${cx} ${cy - 2.7}l2.2 2.7-2.2 2.7-2.2-2.7 2.2-2.7Z" fill="#ffffff" stroke="#3b82f6" stroke-width="1.2" stroke-linejoin="round"/>`;
+      return `<path d="M${cx} ${cy - 2.3}l1.9 2.3-1.9 2.3-1.9-2.3 1.9-2.3Z" fill="#ffffff" stroke="#3b82f6" stroke-width="1.1" stroke-linejoin="round"/>`;
     }
 
     const IKONICE = {
@@ -2000,15 +2121,15 @@ S obzirom na sve navedene faktore — istorijski jak El Nino, istorijski novemba
       },
       "sneg-slab": {
         naziv: "Slab sneg",
-        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${flakeSvg(16, 23.4, 3.6)}</svg>`
+        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${flakeSvg(16, 22.8, 2.45)}</svg>`
       },
       "sneg-umeren": {
         naziv: "Umeren sneg",
-        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${flakeSvg(11.8, 23.4, 3.2)}${flakeSvg(20.2, 23.4, 3.2)}</svg>`
+        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${flakeSvg(12.4, 22.8, 2.25)}${flakeSvg(19.6, 22.8, 2.25)}</svg>`
       },
       "sneg-jak": {
         naziv: "Jak sneg",
-        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${flakeSvg(9.0, 23.4, 2.85)}${flakeSvg(16, 23.4, 2.85)}${flakeSvg(23.0, 23.4, 2.85)}</svg>`
+        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${flakeSvg(10.0, 22.8, 2.05)}${flakeSvg(16, 22.8, 2.05)}${flakeSvg(22.0, 22.8, 2.05)}</svg>`
       },
       "grmljavina-samo": {
         naziv: "Grmljavina",
@@ -2028,23 +2149,25 @@ S obzirom na sve navedene faktore — istorijski jak El Nino, istorijski novemba
       },
       "ledena-slaba": {
         naziv: "Slaba ledena kiša",
-        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${dropSvg(12.5, 19.5, 0.95)}${iceDiamondSvg(20.2, 23.2)}</svg>`
+        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${dropSvg(12.5, 19.5, 0.95)}${iceDiamondSvg(20.2, 22.8)}</svg>`
       },
       "ledena-umerena": {
         naziv: "Umerena ledena kiša",
-        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${dropSvg(10, 19.5, 0.9)}${dropSvg(15.5, 19.5, 0.9)}${iceDiamondSvg(22, 23.2)}</svg>`
+        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${dropSvg(10, 19.5, 0.9)}${dropSvg(15.5, 19.5, 0.9)}${iceDiamondSvg(22, 22.8)}</svg>`
       },
       "ledena-jaka": {
         naziv: "Jaka ledena kiša",
-        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${dropSvg(8.5, 19.5, 0.85)}${dropSvg(13, 19.5, 0.85)}${dropSvg(17.5, 19.5, 0.85)}${iceDiamondSvg(23.5, 23.2)}</svg>`
+        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${dropSvg(8.5, 19.5, 0.85)}${dropSvg(13, 19.5, 0.85)}${dropSvg(17.5, 19.5, 0.85)}${iceDiamondSvg(23.5, 22.8)}</svg>`
       }
     };
 
     const DANI_PUNO = ["Nedelja", "Ponedeljak", "Utorak", "Sreda", "Četvrtak", "Petak", "Subota"];
     const DANI_KRATKO = ["Ned", "Pon", "Uto", "Sre", "Čet", "Pet", "Sub"];
     const NOTES_STORAGE_KEY = "meteopregled_saved_notes_v1";
+    const PREFS_STORAGE_KEY = "meteopregled_prefs_v1";
 
     let LIVE_FORECAST_ITEMS = null;
+    let LIVE_HOURLY_BY_DAY = {};
     let USE_LIVE_MODE = true;
     let TRENUTNI_VIEW = "prognoza";
     let TRENUTNI_FILTER = "svi";
@@ -2061,6 +2184,28 @@ S obzirom na sve navedene faktore — istorijski jak El Nino, istorijski novemba
       glossary: { items: RECNIK_POJMOVA, barId: "glossaryTabsBar", panelId: "glossaryPanel", viewName: "recnik", activeId: RECNIK_POJMOVA[0].id },
       archive: { items: ARHIVA_BELESKE, barId: "archiveTabsBar", panelId: "archivePanel", viewName: "beleske", activeId: ARHIVA_BELESKE[0].id }
     };
+
+    function loadSavedPrefs() {
+      try {
+        const raw = localStorage.getItem(PREFS_STORAGE_KEY);
+        const p = JSON.parse(raw || "{}");
+        if (p && typeof p.view === "string" && document.getElementById("view-" + p.view)) {
+          TRENUTNI_VIEW = p.view;
+        }
+        if (p && typeof p.filter === "string" && ["svi", "padavine", "suvo", "mraz"].includes(p.filter)) {
+          TRENUTNI_FILTER = p.filter;
+        }
+      } catch (e) {}
+    }
+
+    function savePrefs() {
+      try {
+        localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({
+          view: TRENUTNI_VIEW,
+          filter: TRENUTNI_FILTER
+        }));
+      } catch (e) {}
+    }
 
     function getIntensityLevelByMm(mm) {
       const val = Number(mm || 0);
@@ -2181,7 +2326,7 @@ S obzirom na sve navedene faktore — istorijski jak El Nino, istorijski novemba
         setLiveStatusUI("Osvežavam uživo...", true);
       }
 
-      const wxUrl = `https://api.open-meteo.com/v1/forecast?latitude=${ACTIVE_LOCATION.lat}&longitude=${ACTIVE_LOCATION.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunshine_duration,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunrise,sunset,uv_index_max&hourly=temperature_2m,precipitation_probability&wind_speed_unit=ms&timezone=${encodeURIComponent(ACTIVE_LOCATION.tz)}&forecast_days=7`;
+      const wxUrl = `https://api.open-meteo.com/v1/forecast?latitude=${ACTIVE_LOCATION.lat}&longitude=${ACTIVE_LOCATION.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_min,precipitation_sum,precipitation_probability_max,sunshine_duration,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunrise,sunset,uv_index_max&hourly=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m&wind_speed_unit=ms&timezone=${encodeURIComponent(ACTIVE_LOCATION.tz)}&forecast_days=7`;
       const aqiUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${ACTIVE_LOCATION.lat}&longitude=${ACTIVE_LOCATION.lon}&hourly=european_aqi,pm2_5,pm10&timezone=${encodeURIComponent(ACTIVE_LOCATION.tz)}&forecast_days=7`;
 
       try {
@@ -2199,6 +2344,32 @@ S obzirom na sve navedene faktore — istorijski jak El Nino, istorijski novemba
         if (!d || !Array.isArray(d.time) || d.time.length === 0) {
           throw new Error("Nema dnevnih podataka");
         }
+
+        const hourlyMap = {};
+        if (h && Array.isArray(h.time)) {
+          h.time.forEach((ts, idx) => {
+            if (!ts || !ts.includes("T")) return;
+            const [dayStr, hm] = ts.split("T");
+            const hh = hm.slice(0, 2);
+            if (!["00", "03", "06", "09", "12", "15", "18", "21"].includes(hh)) return;
+            if (!hourlyMap[dayStr]) hourlyMap[dayStr] = [];
+            const tVal = Array.isArray(h.temperature_2m) ? Math.round(Number(h.temperature_2m[idx] ?? 0)) : 0;
+            const wVal = Array.isArray(h.wind_speed_10m) ? Number(h.wind_speed_10m[idx] ?? 0) : 0;
+            const appVal = (Array.isArray(h.apparent_temperature) && h.apparent_temperature[idx] !== null && h.apparent_temperature[idx] !== undefined)
+              ? Math.round(Number(h.apparent_temperature[idx]))
+              : calcFeelsLikeC(tVal, wVal);
+            const pVal = Array.isArray(h.precipitation) ? Number(h.precipitation[idx] ?? 0) : 0;
+            const cVal = Array.isArray(h.weather_code) ? Number(h.weather_code[idx] ?? 3) : 3;
+            hourlyMap[dayStr].push({
+              time: `${hh}:00`,
+              temp: tVal,
+              feels: appVal,
+              precip: pVal,
+              icon: mapWmoAndMmToIcon(cVal, pVal)
+            });
+          });
+        }
+        LIVE_HOURLY_BY_DAY = hourlyMap;
 
         const getDailyAqiStats = (isoDate) => {
           const ah = aqiData && aqiData.hourly;
@@ -2223,10 +2394,14 @@ S obzirom na sve navedene faktore — istorijski jak El Nino, istorijski novemba
           const code = Number(d.weather_code[idx] ?? 3);
           const minNum = Math.round(Number(d.temperature_2m_min[idx] ?? 0));
           const maxNum = Math.round(Number(d.temperature_2m_max[idx] ?? 0));
+          const windMaxNum = Number(d.wind_speed_10m_max[idx] ?? 0);
+          const feelsMinNum = (Array.isArray(d.apparent_temperature_min) && d.apparent_temperature_min[idx] !== null && d.apparent_temperature_min[idx] !== undefined)
+            ? Math.round(Number(d.apparent_temperature_min[idx]))
+            : calcFeelsLikeC(minNum, windMaxNum);
           const precipSum = Number(d.precipitation_sum[idx] ?? 0);
           const precipProb = Math.round(Number(d.precipitation_probability_max[idx] ?? 0));
           const sunHours = Math.round(Number(d.sunshine_duration[idx] ?? 0) / 3600);
-          const windMs = Number(d.wind_speed_10m_max[idx] ?? 0).toFixed(1);
+          const windMs = windMaxNum.toFixed(1);
           const gustMs = Number(d.wind_gusts_10m_max[idx] ?? 0).toFixed(1);
           const windDir = degToDirSr(Number(d.wind_direction_10m_dominant[idx]));
           const sunriseStr = formatHhMm(d.sunrise[idx]);
@@ -2256,7 +2431,7 @@ S obzirom na sve navedene faktore — istorijski jak El Nino, istorijski novemba
           const tNoc = getHourTemp(23);
 
           const prefixPlace = ACTIVE_LOCATION.name ? `${ACTIVE_LOCATION.name} • ` : "";
-          const opis = `${prefixPlace}${isoDate}: očekuje se ${desc}. Maksimalna temperatura oko ${maxNum} °C, minimalna oko ${minNum} °C.
+          const opis = `${prefixPlace}${isoDate}: očekuje se ${desc}. Maksimalna temperatura oko ${maxNum} °C, minimalna oko ${minNum} °C (osećaj hladnoće do ${feelsMinNum}°).
 
 Padavine: ${precipSum.toFixed(1)} mm (${precipProb}% verovatnoća, oko ${sunHours} h sunca).
 Delovi dana: prepodne ${tPre}, popodne ${tPop}, uveče ${tUve}, noću ${tNoc}.
@@ -2271,6 +2446,7 @@ Zanimljivost: ${zanimljivost}`;
             icon: mapWmoAndMmToIcon(code, precipSum),
             min: formatTemp(minNum),
             max: formatTemp(maxNum),
+            feelsMin: formatTemp(feelsMinNum),
             aqi: aqiNum,
             zanimljivost,
             opis
@@ -2293,6 +2469,7 @@ Zanimljivost: ${zanimljivost}`;
     function switchMainView(viewName) {
       const target = document.getElementById("view-" + viewName) ? viewName : "prognoza";
       TRENUTNI_VIEW = target;
+      savePrefs();
 
       document.querySelectorAll(".view-panel").forEach(panel => {
         panel.classList.toggle("active", panel.id === "view-" + target);
@@ -2348,6 +2525,8 @@ Zanimljivost: ${zanimljivost}`;
       const fact = baseItem.zanimljivost || SVETSKE_ZANIMLJIVOSTI[0];
       const aqiVal = baseItem.aqi !== undefined ? baseItem.aqi : 45;
       const aqiInfo = describeAqiValue(aqiVal);
+      const minNum = parseTempNum(baseItem.min);
+      const feelsMinVal = baseItem.feelsMin || (minNum !== null ? formatTemp(minNum - 1) : "—");
 
       let fullDesc = baseItem.opis || "";
       if (!/Indeks zagađenosti vazduha:/i.test(fullDesc)) {
@@ -2365,6 +2544,7 @@ Zanimljivost: ${zanimljivost}`;
         ...baseItem,
         uid,
         isoDatum: isoStr,
+        feelsMin: feelsMinVal,
         aqi: aqiVal,
         hasRhmzAlert,
         rhmzAlerts: alerts,
@@ -2394,6 +2574,7 @@ Zanimljivost: ${zanimljivost}`;
         icon: "oblacno",
         min: avgMin !== null ? formatTemp(avgMin) : "—",
         max: avgMax !== null ? formatTemp(avgMax) : "—",
+        feelsMin: avgMin !== null ? formatTemp(avgMin - 1) : "—",
         aqi: avgAqi,
         zanimljivost,
         opis: `Prosečna vrednost trenutnog niza (min ${avgMin !== null ? formatTemp(avgMin) : "—"}, max ${avgMax !== null ? formatTemp(avgMax) : "—"}). Padavine: 0.0 mm. Vetar: slab promenljiv. Početak i kraj dana: zavisi od datuma.\nIndeks zagađenosti vazduha: ${aqiInfo.text}.\nZanimljivost: ${zanimljivost}`
@@ -2435,6 +2616,29 @@ Zanimljivost: ${zanimljivost}`;
       return aktivni;
     }
 
+    function getHourlySlotsForDay(item) {
+      if (USE_LIVE_MODE && LIVE_HOURLY_BY_DAY[item.isoDatum] && LIVE_HOURLY_BY_DAY[item.isoDatum].length > 0) {
+        return LIVE_HOURLY_BY_DAY[item.isoDatum];
+      }
+      const minN = parseTempNum(item.min) ?? 0;
+      const maxN = parseTempNum(item.max) ?? 5;
+      const midN = Math.round((minN + maxN) / 2);
+      const curve = [
+        { time: "00:00", temp: minN, icon: item.icon, precip: "0.0" },
+        { time: "03:00", temp: minN, icon: item.icon, precip: "0.0" },
+        { time: "06:00", temp: minN, icon: item.icon, precip: "0.1" },
+        { time: "09:00", temp: Math.round(minN + (maxN - minN) * 0.35), icon: item.icon, precip: "0.2" },
+        { time: "12:00", temp: Math.round(minN + (maxN - minN) * 0.8), icon: item.icon, precip: "0.1" },
+        { time: "15:00", temp: maxN, icon: item.icon, precip: "0.0" },
+        { time: "18:00", temp: midN, icon: item.icon, precip: "0.0" },
+        { time: "21:00", temp: Math.max(minN - 1, midN - 3), icon: item.icon, precip: "0.0" }
+      ];
+      return curve.map(s => ({
+        ...s,
+        feels: calcFeelsLikeC(s.temp, 2.0)
+      }));
+    }
+
     function isWetIcon(iconName) {
       return String(iconName || "").startsWith("kisa") ||
         String(iconName || "").startsWith("sneg") ||
@@ -2465,38 +2669,44 @@ Zanimljivost: ${zanimljivost}`;
       return true;
     }
 
+    function syncFilterButtonsUI() {
+      document.querySelectorAll(".filter-btn").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-filter") === TRENUTNI_FILTER);
+      });
+    }
+
     function setFilter(filterName, btnEl) {
       TRENUTNI_FILTER = filterName;
-      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
-      if (btnEl) btnEl.classList.add("active");
+      savePrefs();
+      syncFilterButtonsUI();
       renderDays();
     }
 
-    function getCardMiniMeta(opisText) {
+    function getCardMiniMeta(opisText, item) {
       const mmMatch = opisText.match(/Padavine:\s*([0-9]+(?:[.,][0-9]+)?\s*mm)/i);
       const windMatch = opisText.match(/Vetar:\s*([^\n(]+)/i);
-      const dayBounds = opisText.match(/(\d{2}:\d{2})–(\d{2}:\d{2})/);
       const parts = [];
       if (mmMatch) parts.push("💧 " + mmMatch[1]);
+      if (item && item.feelsMin) parts.push("🥶 Osećaj " + item.feelsMin);
       if (windMatch) parts.push("💨 " + windMatch[1].trim());
-      if (dayBounds) parts.push(`🌅 ${dayBounds[1]}–${dayBounds[2]}`);
       return parts.join(" • ");
     }
 
-    function extractMetaChips(opisText, aqiVal) {
+    function extractMetaChips(opisText, item) {
       const chips = [];
       const mmMatch = opisText.match(/Padavine:\s*([0-9]+(?:[.,][0-9]+)?\s*mm)/i);
       const windMatch = opisText.match(/Vetar:\s*([^\n.]+)/i);
       const dayBounds = opisText.match(/(\d{2}:\d{2})–(\d{2}:\d{2})/);
       const uvMatch = opisText.match(/(UV indeks\s*\d+[^.\n]*)/i);
 
+      if (item && item.feelsMin) chips.push({ text: "🥶 Osećaj hladnoće: " + item.feelsMin, cls: "" });
       if (mmMatch) chips.push({ text: "💧 Padavine: " + mmMatch[1], cls: "" });
       if (windMatch) chips.push({ text: "💨 Vetar: " + windMatch[1].trim(), cls: "" });
       if (dayBounds) chips.push({ text: `🌅 Dan: ${dayBounds[1]}–${dayBounds[2]}`, cls: "" });
       if (uvMatch) chips.push({ text: "🔆 " + uvMatch[1].trim(), cls: "" });
 
-      if (aqiVal !== undefined && aqiVal !== null && !isNaN(Number(aqiVal))) {
-        const aqiInfo = describeAqiValue(aqiVal);
+      if (item && item.aqi !== undefined && item.aqi !== null && !isNaN(Number(item.aqi))) {
+        const aqiInfo = describeAqiValue(item.aqi);
         chips.push({ text: "🌫️ Zagađenost (AQI): " + aqiInfo.text, cls: aqiInfo.cls });
       }
       return chips;
@@ -2507,6 +2717,7 @@ Zanimljivost: ${zanimljivost}`;
     function renderDays() {
       AKTIVNI_DANI = getAktivniDani();
       updateWeekStats(AKTIVNI_DANI);
+      syncFilterButtonsUI();
 
       const container = document.getElementById("daysContainer");
       const rangeEl = document.getElementById("periodRange");
@@ -2526,7 +2737,7 @@ Zanimljivost: ${zanimljivost}`;
           const bangHtml = item.hasRhmzAlert
             ? `<span class="rhmz-bang-badge" title="Aktivno RHMZ upozorenje">!</span>`
             : "";
-          const miniMeta = getCardMiniMeta(item.opis);
+          const miniMeta = getCardMiniMeta(item.opis, item);
           const miniHtml = miniMeta ? `<div class="day-mini-meta">${miniMeta}</div>` : "";
           return `
             <button class="day-card" style="animation-delay:${Math.min(idx * 28, 200)}ms" id="card-${item.uid}" type="button" onclick="openDay('${item.uid}')">
@@ -2635,6 +2846,7 @@ Zanimljivost: ${zanimljivost}`;
       document.getElementById("modalTitle").textContent = item.naslov;
       document.getElementById("modalSummary").classList.add("hidden");
       document.getElementById("modalChips").classList.add("hidden");
+      document.getElementById("hourlyStripBox").classList.add("hidden");
       document.getElementById("modalDesc").textContent = item.tekst;
       openModalBackdrop();
     }
@@ -2782,6 +2994,7 @@ Zanimljivost: ${zanimljivost}`;
       document.getElementById("modalTitle").textContent = item.naslov;
       document.getElementById("modalSummary").classList.add("hidden");
       document.getElementById("modalChips").classList.add("hidden");
+      document.getElementById("hourlyStripBox").classList.add("hidden");
       document.getElementById("modalDesc").textContent = item.tekst;
       openModalBackdrop();
     }
@@ -2924,6 +3137,7 @@ Zanimljivost: ${zanimljivost}`;
       document.getElementById("modalTitle").textContent = item.naslov;
       document.getElementById("modalSummary").classList.add("hidden");
       document.getElementById("modalChips").classList.add("hidden");
+      document.getElementById("hourlyStripBox").classList.add("hidden");
       document.getElementById("modalDesc").textContent = displayText;
       openModalBackdrop();
     }
@@ -3024,7 +3238,7 @@ Zanimljivost: ${zanimljivost}`;
       document.getElementById("modalMin").textContent = "Min " + item.min;
       document.getElementById("modalMax").textContent = "Max " + item.max;
 
-      const chips = extractMetaChips(item.opis, item.aqi);
+      const chips = extractMetaChips(item.opis, item);
       if (item.hasRhmzAlert) chips.unshift({ text: "! RHMZ upozorenje", cls: "aqi-bad" });
       const chipsEl = document.getElementById("modalChips");
       if (chips.length > 0) {
@@ -3033,6 +3247,34 @@ Zanimljivost: ${zanimljivost}`;
       } else {
         chipsEl.innerHTML = "";
         chipsEl.classList.add("hidden");
+      }
+
+      const slots = getHourlySlotsForDay(item);
+      const stripBox = document.getElementById("hourlyStripBox");
+      const stripEl = document.getElementById("hourlyStrip");
+      const stripSub = document.getElementById("hourlyStripSub");
+      if (stripBox && stripEl && slots.length > 0) {
+        if (stripSub) {
+          stripSub.textContent = USE_LIVE_MODE && LIVE_HOURLY_BY_DAY[item.isoDatum]
+            ? "uživo • temp / osećaj"
+            : "po satima • temp / osećaj";
+        }
+        stripEl.innerHTML = slots.map(s => {
+          const slotIco = IKONICE[s.icon] || ik;
+          const pNum = Number(s.precip || 0);
+          const subText = pNum > 0.05 ? `💧 ${pNum.toFixed(1)}` : `🥶 ${formatTemp(s.feels)}`;
+          return `
+            <div class="hour-slot">
+              <span class="h-time">${s.time}</span>
+              <span class="h-ico" aria-hidden="true">${slotIco.svg}</span>
+              <span class="h-temp">${formatTemp(s.temp)}</span>
+              <span class="h-sub">${subText}</span>
+            </div>
+          `;
+        }).join("");
+        stripBox.classList.remove("hidden");
+      } else if (stripBox) {
+        stripBox.classList.add("hidden");
       }
 
       document.getElementById("modalDesc").textContent = item.opis;
@@ -3046,6 +3288,7 @@ Zanimljivost: ${zanimljivost}`;
       document.getElementById("modalTitle").textContent = note.naslov;
       document.getElementById("modalSummary").classList.add("hidden");
       document.getElementById("modalChips").classList.add("hidden");
+      document.getElementById("hourlyStripBox").classList.add("hidden");
       document.getElementById("modalDesc").textContent = note.tekst;
       openModalBackdrop();
     }
@@ -3057,6 +3300,7 @@ Zanimljivost: ${zanimljivost}`;
       document.getElementById("modalTitle").textContent = guide.naslov;
       document.getElementById("modalSummary").classList.add("hidden");
       document.getElementById("modalChips").classList.add("hidden");
+      document.getElementById("hourlyStripBox").classList.add("hidden");
       document.getElementById("modalDesc").textContent = guide.tekst;
       openModalBackdrop();
     }
@@ -3084,6 +3328,7 @@ Zanimljivost: ${zanimljivost}`;
       }
     });
 
+    loadSavedPrefs();
     updateLocationLabels();
     renderDays();
     renderRhmzTabs();
@@ -3092,8 +3337,17 @@ Zanimljivost: ${zanimljivost}`;
     Object.keys(TAB_SECTIONS).forEach(renderTopicSection);
     renderQuiz();
     renderGuides();
+    if (TRENUTNI_VIEW !== "prognoza") {
+      document.querySelectorAll(".view-panel").forEach(panel => {
+        panel.classList.toggle("active", panel.id === "view-" + TRENUTNI_VIEW);
+      });
+      document.querySelectorAll(".page-tab-btn").forEach(btn => {
+        const isActive = btn.id === "tab-" + TRENUTNI_VIEW;
+        btn.classList.toggle("active", isActive);
+        btn.setAttribute("aria-selected", String(isActive));
+      });
+    }
     fetchLiveForecast(false);
   </script>
 </body>
 </html>
-
