@@ -224,9 +224,16 @@
     }
 
     .lead-body h2 {
-      margin: 0 0 6px;
+      margin: 0 0 4px;
       font-size: 19px;
       line-height: 1.3;
+    }
+
+    .lead-subtitle {
+      margin: 0 0 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--accent);
     }
 
     .lead-body p {
@@ -242,6 +249,13 @@
       margin-top: 14px;
       padding-top: 14px;
       border-top: 1px solid var(--border);
+    }
+
+    .week-stats-secondary {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
     }
 
     .stat-box {
@@ -399,6 +413,15 @@
       margin: 0;
     }
 
+    .day-mini-meta {
+      font-size: 11.5px;
+      color: #475569;
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .temp-box {
       display: flex;
       align-items: baseline;
@@ -500,6 +523,89 @@
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
+    }
+
+    .fun-tabs-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      scrollbar-width: thin;
+    }
+
+    .fun-tab-btn {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .fun-tab-btn.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+
+    .fun-panel {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 18px;
+    }
+
+    .fun-panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .fun-panel h3 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      line-height: 1.3;
+      color: var(--text);
+    }
+
+    .fun-panel p {
+      margin: 0 0 14px;
+      font-size: 14.5px;
+      color: #334155;
+      line-height: 1.65;
+      white-space: pre-line;
+    }
+
+    .fun-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .fun-open-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .fun-open-btn:active {
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
     .modal-backdrop {
@@ -664,11 +770,16 @@
       </div>
       <div class="lead-body">
         <h2>Pregled vremena po danima</h2>
+        <div class="lead-subtitle">Prognoza za narednih 7 dana</div>
         <p>Lista uvek čuva 7 dana — kad neki dan prođe, skloni se i na dnu se automatski doda sledeći dan sa prosečnom vrednošću niza dok ne stignu novi podaci. Klikni na dan za detalje.</p>
         <div class="week-stats" id="weekStats">
           <div class="stat-box"><span class="s-lbl">Najniža min</span><span class="s-val" id="statMin">—</span></div>
           <div class="stat-box"><span class="s-lbl">Najviša max</span><span class="s-val" id="statMax">—</span></div>
           <div class="stat-box"><span class="s-lbl">Prosek max</span><span class="s-val" id="statAvg">—</span></div>
+        </div>
+        <div class="week-stats-secondary">
+          <div class="stat-box"><span class="s-lbl">Dani sa mrazom (≤ 0°)</span><span class="s-val" id="statFrost">—</span></div>
+          <div class="stat-box"><span class="s-lbl">Dani sa padavinama</span><span class="s-val" id="statWet">—</span></div>
         </div>
       </div>
     </article>
@@ -695,6 +806,37 @@
       </div>
 
       <div id="notesContainer"></div>
+    </section>
+
+    <section class="extra-section" id="zanimljivosti" aria-labelledby="funHeading">
+      <div class="section-title">
+        <h2 id="funHeading">Zanimljivosti</h2>
+        <div class="section-bars">
+          <span class="line"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+        <p class="section-sub">Izaberi tab i čitaj zanimljivosti o vremenskim pojavama</p>
+      </div>
+
+      <div class="fun-tabs-bar" id="funTabsBar" role="tablist" aria-label="Tabovi zanimljivosti o vremenskim pojavama"></div>
+      <div class="fun-panel" id="funPanel" role="tabpanel"></div>
+    </section>
+
+    <section class="extra-section" id="meteo-vodic" aria-labelledby="guideHeading">
+      <div class="section-title">
+        <h2 id="guideHeading">Meteorološki vodič i napomene</h2>
+        <div class="section-bars">
+          <span class="line"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+        <p class="section-sub">Korisna objašnjenja modela, pragova i dnevnih uslova</p>
+      </div>
+
+      <div id="guidesContainer"></div>
     </section>
   </main>
 
@@ -865,6 +1007,82 @@ Svako dobro - Marko Čubrilo.`
       }
     ];
 
+    const ZANIMLJIVOSTI = [
+      {
+        id: "virga",
+        tabNaziv: "Virga (kiša u vazduhu)",
+        kategorija: "Padavine",
+        naslov: "Virga — padavine koje ispare pre nego što dotaknu tlo",
+        tekst: `Virga izgleda kao tamne ili svetle zavese kiše ili snega koje vise ispod oblaka, ali nestaju pre nego što stignu do zemlje.
+
+Dešava se kada ispod oblaka postoji suv i topliji sloj vazduha: kapi kiše ili pahulje snega padaju naniže, ali potpuno ispare i pretvore se u vodenu paru dok još putuju kroz atmosferu.`
+      },
+      {
+        id: "halo",
+        tabNaziv: "Halo oko Sunca",
+        kategorija: "Optika u atmosferi",
+        naslov: "Zašto se ponekad pojavljuje svetlosni prsten oko Sunca ili Meseca",
+        tekst: `Halo nastaje kada sunčeva ili mesečeva svetlost prolazi kroz visoke ledene kristale u tankim cirusnim oblacima.
+
+Kristali leda imaju šestougaoni oblik i prelamaju svetlost pod uglom od oko 22 stepena, pa oko izvora svetlosti vidimo kružni luk. Često najavljuje promenu vremena u narednim satima ili danima.`
+      },
+      {
+        id: "inverzija",
+        tabNaziv: "Temperaturna inverzija",
+        kategorija: "Temperatura i magla",
+        naslov: "Temperaturna inverzija — kada je na brdu toplije nego u dolini",
+        tekst: `Obično temperatura opada sa visinom, ali tokom temperaturne inverzije hladan, teži vazduh ostane zarobljen u kotlinama i dolinama, dok je iznad njega topliji sloj.
+
+Tada se u nižim predelima često zadržava dugotrajna magla ili niska oblačnost i hladnije je nego na okolnim planinama i višim tačkama.`
+      },
+      {
+        id: "mraz-slana",
+        tabNaziv: "Mraz i slana",
+        kategorija: "Hladne pojave",
+        naslov: "Po čemu se razlikuju mraz, slana i inje",
+        tekst: `Slana (beli pokrivač na travi i vozilima) nastaje kada se vodena para direktno pretvara u led na površinama čija je temperatura ispod 0 °C.
+
+Suvi mraz (crni mraz) je opasniji za biljke jer vazduh nema dovoljno vlage da napravi vidljivu belu slanu, ali temperatura ipak padne ispod nule i ošteti osetljivo tkivo.`
+      },
+      {
+        id: "zimske-grmljavine",
+        tabNaziv: "Grmljavina zimi",
+        kategorija: "Olujne pojave",
+        naslov: "Može li da grmi dok pada sneg ili susnežica?",
+        tekst: `Može, i ta pojava se zove zimska grmljavina (ili „thundersnow“ kada pada sneg).
+
+Potreban je snažan uzlazni vazdušni tok i dovoljno nestabilnosti u atmosferi da se u oblaku sudaraju ledeni kristali i krupa, čime se razdvaja naelektrisanje. Pošto sneg prigušuje zvuk, grom se zimi često čuje tiše i bliže nego leti.`
+      }
+    ];
+
+    const METEO_VODIC = [
+      {
+        id: "vodic-mraz-prag",
+        izvor: "Meteo vodič • Temperature",
+        datum: "Decembar 2026.",
+        naslov: "Prag mraza (≤ 0°) i dnevni raspon temperatura",
+        tekst: `Minimalna temperatura predstavlja najnižu očekivanu vrednost (najčešće u ranim jutarnjim satima ili kasno uveče), dok maksimalna pokazuje dnevni vrh zagrevanja.
+
+Kada je minimalna temperatura 0 °C ili niža, postoji rizik od mraza i poledice na vlažnim površinama i trotoarima, naročito pri vedrijem nebu i slabijem vetru.`
+      },
+      {
+        id: "vodic-rotacija-prosek",
+        izvor: "Meteo vodič • Sistem",
+        datum: "Decembar 2026.",
+        naslov: "Kako rade rotacija 7 dana i privremeni prosek",
+        tekst: `Lista uvek zadržava 7 aktivnih dana. Čim neki datum prođe, stranica ga uklanja sa vrha i na dno dodaje sledeći datum.
+
+Svaki novododati dan automatski dobija prosečnu minimalnu i maksimalnu temperaturu iz postojećeg niza dok ne stignu i ne upišu se zvanični podaci za taj novi datum.`
+      },
+      {
+        id: "vodic-dugorocno-modeli",
+        izvor: "Meteo vodič • Sinoptika",
+        datum: "Decembar 2026.",
+        naslov: "Zašto su dugoročniji izgledi podložniji promenama",
+        tekst: `Prognoze za 5–7 dana su znatno pouzdanije od sinoptičkih trendova posle 10+ dana. Kod duže prognoze prate se širi obrasci (poput promene vazdušnog strujanja, anticiklona i ciklona), pa se tačni datumi i količine padavina mogu pomerati iz dana u dan.`
+      }
+    ];
+
     const IKONICE = {
       oblacno: {
         naziv: "Oblačno",
@@ -896,6 +1114,7 @@ Svako dobro - Marko Čubrilo.`
     const DANI_KRATKO = ["Ned", "Pon", "Uto", "Sre", "Čet", "Pet", "Sub"];
 
     let TRENUTNI_FILTER = "svi";
+    let AKTIVNI_FUN_TAB = ZANIMLJIVOSTI[0] ? ZANIMLJIVOSTI[0].id : "";
 
     function parseLocalISO(isoStr) {
       const parts = isoStr.split("-").map(Number);
@@ -1000,6 +1219,10 @@ Svako dobro - Marko Čubrilo.`
       return aktivni;
     }
 
+    function isWetIcon(iconName) {
+      return ["kisa", "sneg", "susnezica", "ledena"].includes(iconName);
+    }
+
     function updateWeekStats(dani) {
       const mins = dani.map(d => parseTempNum(d.min)).filter(n => n !== null);
       const maxs = dani.map(d => parseTempNum(d.max)).filter(n => n !== null);
@@ -1010,14 +1233,23 @@ Svako dobro - Marko Čubrilo.`
         ? Math.round(maxs.reduce((a, b) => a + b, 0) / maxs.length)
         : null;
 
+      const frostCount = dani.filter(d => {
+        const m = parseTempNum(d.min);
+        return m !== null && m <= 0;
+      }).length;
+
+      const wetCount = dani.filter(d => isWetIcon(d.icon)).length;
+
       document.getElementById("statMin").textContent = minVal !== null ? formatTemp(minVal) : "—";
       document.getElementById("statMax").textContent = maxVal !== null ? formatTemp(maxVal) : "—";
       document.getElementById("statAvg").textContent = avgMax !== null ? formatTemp(avgMax) : "—";
+      document.getElementById("statFrost").textContent = `${frostCount} / ${dani.length}`;
+      document.getElementById("statWet").textContent = `${wetCount} / ${dani.length}`;
     }
 
     function matchFilter(item) {
       if (TRENUTNI_FILTER === "svi") return true;
-      const isWet = ["kisa", "sneg", "susnezica", "ledena"].includes(item.icon);
+      const isWet = isWetIcon(item.icon);
       const minNum = parseTempNum(item.min);
       if (TRENUTNI_FILTER === "padavine") return isWet;
       if (TRENUTNI_FILTER === "suvo") return !isWet;
@@ -1030,6 +1262,15 @@ Svako dobro - Marko Čubrilo.`
       document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
       if (btnEl) btnEl.classList.add("active");
       renderDays();
+    }
+
+    function getCardMiniMeta(opisText) {
+      const sunMatch = opisText.match(/(\d+\s*h\s*sunca)/i);
+      const windMatch = opisText.match(/Vetar:\s*([^\n(]+)/i);
+      const parts = [];
+      if (sunMatch) parts.push("☀ " + sunMatch[1]);
+      if (windMatch) parts.push("💨 " + windMatch[1].trim());
+      return parts.join(" • ");
     }
 
     function extractMetaChips(opisText) {
@@ -1069,6 +1310,8 @@ Svako dobro - Marko Čubrilo.`
           const ik = IKONICE[item.icon] || IKONICE.oblacno;
           const rel = getRelativeDayLabel(item.datumObj);
           const relHtml = rel ? `<span class="rel-badge ${rel.cls}">${rel.text}</span>` : "";
+          const miniMeta = getCardMiniMeta(item.opis);
+          const miniHtml = miniMeta ? `<div class="day-mini-meta">${miniMeta}</div>` : "";
           return `
             <button class="day-card" id="card-${item.uid}" type="button" onclick="openDay('${item.uid}')">
               <div class="day-badge">
@@ -1082,6 +1325,7 @@ Svako dobro - Marko Čubrilo.`
                   ${relHtml}
                 </div>
                 <p class="wx-label">${ik.naziv}</p>
+                ${miniHtml}
               </div>
               <div class="temp-box">
                 <span class="t-min">${item.min}</span>
@@ -1104,6 +1348,8 @@ Svako dobro - Marko Čubrilo.`
         ${dayLinks}
         <li class="nav-divider">Dodatni pregledi</li>
         <li><a href="#portali-dugorocno" onclick="toggleMenu(false)">Portali i dugoročno <span>›</span></a></li>
+        <li><a href="#zanimljivosti" onclick="openFunSectionAndTab(AKTIVNI_FUN_TAB); toggleMenu(false)">Zanimljivosti <span>›</span></a></li>
+        <li><a href="#meteo-vodic" onclick="toggleMenu(false)">Meteorološki vodič <span>›</span></a></li>
       `;
     }
 
@@ -1118,6 +1364,80 @@ Svako dobro - Marko Čubrilo.`
             </div>
             <h3 class="note-title">${note.naslov}</h3>
             <p class="note-preview">${note.tekst}</p>
+          </div>
+          <span class="chev">›</span>
+        </button>
+      `).join("");
+    }
+
+    function renderFunTabs() {
+      const tabsBar = document.getElementById("funTabsBar");
+      const panel = document.getElementById("funPanel");
+      if (!tabsBar || !panel || ZANIMLJIVOSTI.length === 0) return;
+
+      const activeItem = ZANIMLJIVOSTI.find(z => z.id === AKTIVNI_FUN_TAB) || ZANIMLJIVOSTI[0];
+      AKTIVNI_FUN_TAB = activeItem.id;
+
+      tabsBar.innerHTML = ZANIMLJIVOSTI.map(item => {
+        const isSelected = item.id === activeItem.id;
+        return `
+          <button
+            class="fun-tab-btn ${isSelected ? "active" : ""}"
+            type="button"
+            role="tab"
+            aria-selected="${isSelected}"
+            onclick="selectFunTab('${item.id}')"
+          >${item.tabNaziv}</button>
+        `;
+      }).join("");
+
+      panel.innerHTML = `
+        <div class="fun-panel-header">
+          <span class="source-pill">${activeItem.kategorija}</span>
+          <span class="note-date">Vremenska pojava</span>
+        </div>
+        <h3>${activeItem.naslov}</h3>
+        <p>${activeItem.tekst}</p>
+        <div class="fun-actions">
+          <button class="fun-open-btn" type="button" onclick="openFunModal('${activeItem.id}')">Otvori u prozoru ›</button>
+        </div>
+      `;
+    }
+
+    function selectFunTab(id) {
+      AKTIVNI_FUN_TAB = id;
+      renderFunTabs();
+    }
+
+    function openFunSectionAndTab(id) {
+      if (id) AKTIVNI_FUN_TAB = id;
+      renderFunTabs();
+      const sec = document.getElementById("zanimljivosti");
+      if (sec) sec.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function openFunModal(id) {
+      const item = ZANIMLJIVOSTI.find(z => z.id === id);
+      if (!item) return;
+      document.getElementById("modalDate").textContent = "Zanimljivosti • " + item.kategorija;
+      document.getElementById("modalTitle").textContent = item.naslov;
+      document.getElementById("modalSummary").classList.add("hidden");
+      document.getElementById("modalChips").classList.add("hidden");
+      document.getElementById("modalDesc").textContent = item.tekst;
+      document.getElementById("dayModal").classList.add("open");
+    }
+
+    function renderGuides() {
+      const container = document.getElementById("guidesContainer");
+      container.innerHTML = METEO_VODIC.map(guide => `
+        <button class="note-card" type="button" onclick="openGuide('${guide.id}')">
+          <div class="note-main">
+            <div class="note-top">
+              <span class="source-pill">${guide.izvor}</span>
+              <span class="note-date">${guide.datum}</span>
+            </div>
+            <h3 class="note-title">${guide.naslov}</h3>
+            <p class="note-preview">${guide.tekst}</p>
           </div>
           <span class="chev">›</span>
         </button>
@@ -1161,6 +1481,17 @@ Svako dobro - Marko Čubrilo.`
       document.getElementById("dayModal").classList.add("open");
     }
 
+    function openGuide(id) {
+      const guide = METEO_VODIC.find(g => g.id === id);
+      if (!guide) return;
+      document.getElementById("modalDate").textContent = guide.izvor + " • " + guide.datum;
+      document.getElementById("modalTitle").textContent = guide.naslov;
+      document.getElementById("modalSummary").classList.add("hidden");
+      document.getElementById("modalChips").classList.add("hidden");
+      document.getElementById("modalDesc").textContent = guide.tekst;
+      document.getElementById("dayModal").classList.add("open");
+    }
+
     function closeModal() {
       document.getElementById("dayModal").classList.remove("open");
     }
@@ -1173,6 +1504,8 @@ Svako dobro - Marko Čubrilo.`
 
     renderDays();
     renderNotes();
+    renderFunTabs();
+    renderGuides();
   </script>
 </body>
 </html>
