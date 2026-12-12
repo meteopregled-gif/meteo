@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MeteoPregled — Prognoza, portali i dugoročno</title>
+  <title>MeteoPregled — Prognoza i sporedni tabovi</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -48,22 +48,11 @@
       }
     }
 
-    @keyframes modalPop {
-      from {
-        opacity: 0;
-        transform: translateY(10px) scale(0.985);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
     .topbar {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
@@ -206,7 +195,7 @@
       padding: 20px 16px 48px;
     }
 
-    .quick-nav {
+    .page-switch-bar {
       display: flex;
       gap: 7px;
       overflow-x: auto;
@@ -215,27 +204,46 @@
       scrollbar-width: none;
     }
 
-    .quick-nav::-webkit-scrollbar {
+    .page-switch-bar::-webkit-scrollbar {
       display: none;
     }
 
-    .quick-pill {
+    .page-tab-btn {
       flex: 0 0 auto;
-      text-decoration: none;
       font-size: 12.5px;
       font-weight: 700;
       color: #334155;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 6px 12px;
+      padding: 7px 13px;
+      cursor: pointer;
+      font-family: inherit;
       transition: transform 0.2s var(--ease), border-color 0.2s var(--ease), color 0.2s var(--ease), background 0.2s var(--ease);
     }
 
-    .quick-pill:hover {
-      border-color: var(--accent);
-      color: var(--accent);
+    .page-tab-btn:hover {
+      border-color: #cbd5e1;
       transform: translateY(-1px);
+    }
+
+    .page-tab-btn:active {
+      transform: scale(0.97);
+    }
+
+    .page-tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .view-panel {
+      display: none;
+    }
+
+    .view-panel.active {
+      display: block;
+      animation: fadeSlideUp 0.25s var(--ease) both;
     }
 
     .section-title {
@@ -619,8 +627,8 @@
     }
 
     .extra-section {
-      margin-top: 34px;
-      padding-top: 8px;
+      margin-top: 28px;
+      padding-top: 6px;
     }
 
     .note-card {
@@ -1149,7 +1157,7 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#top">Meteo<span>Pregled</span></a>
+    <a class="brand" href="#top" onclick="switchMainView('prognoza')">Meteo<span>Pregled</span></a>
     <button class="menu-btn" type="button" aria-label="Otvori meni" onclick="toggleMenu(true)">☰</button>
   </header>
 
@@ -1162,83 +1170,87 @@
   </nav>
 
   <main class="container" id="top">
-    <div class="quick-nav" aria-label="Brza navigacija">
-      <a class="quick-pill" href="#top">7 dana</a>
-      <a class="quick-pill" href="#portali-dugorocno">Dugoročno i portali</a>
-      <a class="quick-pill" href="#zanimljivosti">Zanimljivosti</a>
-      <a class="quick-pill" href="#rekordi-ekstremi">Rekordi Srbije</a>
-      <a class="quick-pill" href="#oblaci-padavine">Oblaci i padavine</a>
-      <a class="quick-pill" href="#biometeorologija">Saveti</a>
-      <a class="quick-pill" href="#recnik-pojmova">Rečnik</a>
-      <a class="quick-pill" href="#kviz-sekcija">Kviz</a>
-      <a class="quick-pill" href="#arhiva-beleske">Beleške</a>
+    <div class="page-switch-bar" role="tablist" aria-label="Izbor strane i tabova">
+      <button class="page-tab-btn active" id="tab-prognoza" type="button" role="tab" aria-selected="true" onclick="switchMainView('prognoza')">Prognoza</button>
+      <button class="page-tab-btn" id="tab-zanimljivosti" type="button" role="tab" aria-selected="false" onclick="switchMainView('zanimljivosti')">Zanimljivosti</button>
+      <button class="page-tab-btn" id="tab-rekordi" type="button" role="tab" aria-selected="false" onclick="switchMainView('rekordi')">Rekordi Srbije</button>
+      <button class="page-tab-btn" id="tab-oblaci" type="button" role="tab" aria-selected="false" onclick="switchMainView('oblaci')">Oblaci i padavine</button>
+      <button class="page-tab-btn" id="tab-saveti" type="button" role="tab" aria-selected="false" onclick="switchMainView('saveti')">Saveti</button>
+      <button class="page-tab-btn" id="tab-recnik" type="button" role="tab" aria-selected="false" onclick="switchMainView('recnik')">Rečnik</button>
+      <button class="page-tab-btn" id="tab-kviz" type="button" role="tab" aria-selected="false" onclick="switchMainView('kviz')">Kviz</button>
+      <button class="page-tab-btn" id="tab-beleske" type="button" role="tab" aria-selected="false" onclick="switchMainView('beleske')">Arhiva i beleške</button>
+      <button class="page-tab-btn" id="tab-vodic" type="button" role="tab" aria-selected="false" onclick="switchMainView('vodic')">Vodič</button>
     </div>
 
-    <div class="section-title">
-      <h1>Prognoza po danima</h1>
-      <div class="section-bars">
-        <span class="line"></span>
-        <span class="dot"></span>
-        <span class="dot"></span>
-        <span class="dot"></span>
-      </div>
-    </div>
-
-    <article class="lead-card">
-      <div class="lead-banner">
-        <span class="tag">7-dnevni pregled</span>
-        <span class="range" id="periodRange">14. 12. 2026. — 20. 12. 2026.</span>
-      </div>
-      <div class="lead-body">
-        <h2>Pregled vremena po danima</h2>
-        <div class="lead-subtitle">Prognoza za narednih 7 dana</div>
-        <p>Dnevni rasponi minimalnih i maksimalnih temperatura, verovatnoća padavina, vetar i sunčani intervali za naredni sedmodnevni period. Izaberi dan za kompletan pregled po delovima dana.</p>
-
-        <div class="highlights-strip" id="weekHighlights">
-          <div class="highlight-chip"><span class="h-lbl">Najtopliji dan</span><span class="h-val" id="hlWarmest">—</span></div>
-          <div class="highlight-chip"><span class="h-lbl">Najhladniji jutarnji min</span><span class="h-val" id="hlColdest">—</span></div>
-          <div class="highlight-chip"><span class="h-lbl">Najviše sunca</span><span class="h-val" id="hlSunniest">—</span></div>
-        </div>
-
-        <div class="week-stats" id="weekStats">
-          <div class="stat-box"><span class="s-lbl">Najniža min</span><span class="s-val" id="statMin">—</span></div>
-          <div class="stat-box"><span class="s-lbl">Najviša max</span><span class="s-val" id="statMax">—</span></div>
-          <div class="stat-box"><span class="s-lbl">Prosek max</span><span class="s-val" id="statAvg">—</span></div>
-        </div>
-        <div class="week-stats-secondary">
-          <div class="stat-box"><span class="s-lbl">Dani sa mrazom (≤ 0°)</span><span class="s-val" id="statFrost">—</span></div>
-          <div class="stat-box"><span class="s-lbl">Dani sa padavinama</span><span class="s-val" id="statWet">—</span></div>
-        </div>
-      </div>
-    </article>
-
-    <div class="filter-bar" role="group" aria-label="Filter dana">
-      <button class="filter-btn active" type="button" data-filter="svi" onclick="setFilter('svi', this)">Svi dani</button>
-      <button class="filter-btn" type="button" data-filter="padavine" onclick="setFilter('padavine', this)">Kiša / padavine</button>
-      <button class="filter-btn" type="button" data-filter="suvo" onclick="setFilter('suvo', this)">Suvo</button>
-      <button class="filter-btn" type="button" data-filter="mraz" onclick="setFilter('mraz', this)">Mraz (≤ 0°)</button>
-    </div>
-
-    <div id="daysContainer"></div>
-
-    <section class="extra-section" id="portali-dugorocno" aria-labelledby="extraHeading">
+    <!-- GLAVNA STRANA: SAMO PROGNOZE -->
+    <div class="view-panel active" id="view-prognoza" role="tabpanel" aria-labelledby="tab-prognoza">
       <div class="section-title">
-        <h2 id="extraHeading">Portali i dugoročna prognoza</h2>
+        <h1>Prognoza po danima</h1>
         <div class="section-bars">
           <span class="line"></span>
           <span class="dot"></span>
           <span class="dot"></span>
           <span class="dot"></span>
         </div>
-        <p class="section-sub">Pregledi sa drugih portala i duži izgledi vremena</p>
       </div>
 
-      <div id="notesContainer"></div>
-    </section>
+      <article class="lead-card">
+        <div class="lead-banner">
+          <span class="tag">7-dnevni pregled</span>
+          <span class="range" id="periodRange">14. 12. 2026. — 20. 12. 2026.</span>
+        </div>
+        <div class="lead-body">
+          <h2>Pregled vremena po danima</h2>
+          <div class="lead-subtitle">Prognoza za narednih 7 dana</div>
+          <p>Dnevni rasponi minimalnih i maksimalnih temperatura, verovatnoća padavina, vetar i sunčani intervali za naredni sedmodnevni period. Izaberi dan za kompletan pregled po delovima dana.</p>
 
-    <section class="extra-section" id="zanimljivosti" aria-labelledby="funHeading">
+          <div class="highlights-strip" id="weekHighlights">
+            <div class="highlight-chip"><span class="h-lbl">Najtopliji dan</span><span class="h-val" id="hlWarmest">—</span></div>
+            <div class="highlight-chip"><span class="h-lbl">Najhladniji jutarnji min</span><span class="h-val" id="hlColdest">—</span></div>
+            <div class="highlight-chip"><span class="h-lbl">Najviše sunca</span><span class="h-val" id="hlSunniest">—</span></div>
+          </div>
+
+          <div class="week-stats" id="weekStats">
+            <div class="stat-box"><span class="s-lbl">Najniža min</span><span class="s-val" id="statMin">—</span></div>
+            <div class="stat-box"><span class="s-lbl">Najviša max</span><span class="s-val" id="statMax">—</span></div>
+            <div class="stat-box"><span class="s-lbl">Prosek max</span><span class="s-val" id="statAvg">—</span></div>
+          </div>
+          <div class="week-stats-secondary">
+            <div class="stat-box"><span class="s-lbl">Dani sa mrazom (≤ 0°)</span><span class="s-val" id="statFrost">—</span></div>
+            <div class="stat-box"><span class="s-lbl">Dani sa padavinama</span><span class="s-val" id="statWet">—</span></div>
+          </div>
+        </div>
+      </article>
+
+      <div class="filter-bar" role="group" aria-label="Filter dana">
+        <button class="filter-btn active" type="button" data-filter="svi" onclick="setFilter('svi', this)">Svi dani</button>
+        <button class="filter-btn" type="button" data-filter="padavine" onclick="setFilter('padavine', this)">Kiša / padavine</button>
+        <button class="filter-btn" type="button" data-filter="suvo" onclick="setFilter('suvo', this)">Suvo</button>
+        <button class="filter-btn" type="button" data-filter="mraz" onclick="setFilter('mraz', this)">Mraz (≤ 0°)</button>
+      </div>
+
+      <div id="daysContainer"></div>
+
+      <section class="extra-section" id="portali-dugorocno" aria-labelledby="extraHeading">
+        <div class="section-title">
+          <h2 id="extraHeading">Dugoročne prognoze i portali</h2>
+          <div class="section-bars">
+            <span class="line"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+          <p class="section-sub">Sezonski izgledi za ovu zimu, duži pregledi modela i izveštaji portala</p>
+        </div>
+
+        <div id="notesContainer"></div>
+      </section>
+    </div>
+
+    <!-- SPOREDNI TAB 1: ZANIMLJIVOSTI -->
+    <div class="view-panel" id="view-zanimljivosti" role="tabpanel" aria-labelledby="tab-zanimljivosti">
       <div class="section-title">
-        <h2 id="funHeading">Zanimljivosti</h2>
+        <h2>Zanimljivosti</h2>
         <div class="section-bars">
           <span class="line"></span>
           <span class="dot"></span>
@@ -1261,11 +1273,12 @@
 
       <div class="fun-tabs-bar" id="funTabsBar" role="tablist" aria-label="Tabovi zanimljivosti o vremenskim pojavama"></div>
       <div class="fun-panel" id="funPanel" role="tabpanel"></div>
-    </section>
+    </div>
 
-    <section class="extra-section" id="rekordi-ekstremi" aria-labelledby="recordsHeading">
+    <!-- SPOREDNI TAB 2: REKORDI I EKSTREMI -->
+    <div class="view-panel" id="view-rekordi" role="tabpanel" aria-labelledby="tab-rekordi">
       <div class="section-title">
-        <h2 id="recordsHeading">Rekordi i ekstremi u Srbiji</h2>
+        <h2>Rekordi i ekstremi u Srbiji</h2>
         <div class="section-bars">
           <span class="line"></span>
           <span class="dot"></span>
@@ -1277,11 +1290,12 @@
 
       <div class="fun-tabs-bar" id="recordsTabsBar" role="tablist" aria-label="Tabovi rekorda i ekstrema"></div>
       <div class="fun-panel" id="recordsPanel" role="tabpanel"></div>
-    </section>
+    </div>
 
-    <section class="extra-section" id="oblaci-padavine" aria-labelledby="cloudsHeading">
+    <!-- SPOREDNI TAB 3: OBLACI I PADAVINE -->
+    <div class="view-panel" id="view-oblaci" role="tabpanel" aria-labelledby="tab-oblaci">
       <div class="section-title">
-        <h2 id="cloudsHeading">Oblaci i padavine</h2>
+        <h2>Oblaci i padavine</h2>
         <div class="section-bars">
           <span class="line"></span>
           <span class="dot"></span>
@@ -1293,11 +1307,12 @@
 
       <div class="fun-tabs-bar" id="cloudsTabsBar" role="tablist" aria-label="Tabovi oblaka i padavina"></div>
       <div class="fun-panel" id="cloudsPanel" role="tabpanel"></div>
-    </section>
+    </div>
 
-    <section class="extra-section" id="biometeorologija" aria-labelledby="bioHeading">
+    <!-- SPOREDNI TAB 4: BIOMETEOROLOGIJA I SAVETI -->
+    <div class="view-panel" id="view-saveti" role="tabpanel" aria-labelledby="tab-saveti">
       <div class="section-title">
-        <h2 id="bioHeading">Biometeorologija i saveti</h2>
+        <h2>Biometeorologija i saveti</h2>
         <div class="section-bars">
           <span class="line"></span>
           <span class="dot"></span>
@@ -1309,11 +1324,12 @@
 
       <div class="fun-tabs-bar" id="bioTabsBar" role="tablist" aria-label="Tabovi biometeorologije i saveta"></div>
       <div class="fun-panel" id="bioPanel" role="tabpanel"></div>
-    </section>
+    </div>
 
-    <section class="extra-section" id="recnik-pojmova" aria-labelledby="glossaryHeading">
+    <!-- SPOREDNI TAB 5: REČNIK POJMOVA -->
+    <div class="view-panel" id="view-recnik" role="tabpanel" aria-labelledby="tab-recnik">
       <div class="section-title">
-        <h2 id="glossaryHeading">Rečnik pojmova</h2>
+        <h2>Rečnik pojmova</h2>
         <div class="section-bars">
           <span class="line"></span>
           <span class="dot"></span>
@@ -1325,11 +1341,12 @@
 
       <div class="fun-tabs-bar" id="glossaryTabsBar" role="tablist" aria-label="Tabovi rečnika pojmova"></div>
       <div class="fun-panel" id="glossaryPanel" role="tabpanel"></div>
-    </section>
+    </div>
 
-    <section class="extra-section" id="kviz-sekcija" aria-labelledby="quizHeading">
+    <!-- SPOREDNI TAB 6: KVIZ -->
+    <div class="view-panel" id="view-kviz" role="tabpanel" aria-labelledby="tab-kviz">
       <div class="section-title">
-        <h2 id="quizHeading">Meteo kviz</h2>
+        <h2>Meteo kviz</h2>
         <div class="section-bars">
           <span class="line"></span>
           <span class="dot"></span>
@@ -1340,11 +1357,12 @@
       </div>
 
       <div class="fun-panel" id="quizPanel"></div>
-    </section>
+    </div>
 
-    <section class="extra-section" id="arhiva-beleske" aria-labelledby="archiveHeading">
+    <!-- SPOREDNI TAB 7: ARHIVA I BELEŠKE -->
+    <div class="view-panel" id="view-beleske" role="tabpanel" aria-labelledby="tab-beleske">
       <div class="section-title">
-        <h2 id="archiveHeading">Arhiva i beleške</h2>
+        <h2>Arhiva i beleške</h2>
         <div class="section-bars">
           <span class="line"></span>
           <span class="dot"></span>
@@ -1356,11 +1374,12 @@
 
       <div class="fun-tabs-bar" id="archiveTabsBar" role="tablist" aria-label="Tabovi arhive i beleški"></div>
       <div class="fun-panel" id="archivePanel" role="tabpanel"></div>
-    </section>
+    </div>
 
-    <section class="extra-section" id="meteo-vodic" aria-labelledby="guideHeading">
+    <!-- SPOREDNI TAB 8: METEOROLOŠKI VODIČ -->
+    <div class="view-panel" id="view-vodic" role="tabpanel" aria-labelledby="tab-vodic">
       <div class="section-title">
-        <h2 id="guideHeading">Meteorološki vodič i napomene</h2>
+        <h2>Meteorološki vodič i napomene</h2>
         <div class="section-bars">
           <span class="line"></span>
           <span class="dot"></span>
@@ -1371,7 +1390,7 @@
       </div>
 
       <div id="guidesContainer"></div>
-    </section>
+    </div>
   </main>
 
   <div class="modal-backdrop" id="dayModal" onclick="if(event.target===this) closeModal()">
@@ -1502,6 +1521,37 @@ Sunce i UV: izlazak 07:08, zalazak 16:03, UV indeks 0 (nizak).`
     ];
 
     const PORTALI_I_DUGOROCNO = [
+      {
+        id: "dugorocna-meteo-srbija-zima",
+        izvor: "Dugoročna prognoza • Meteo Srbija",
+        datum: "Zima 2026/2027.",
+        naslov: "METEO ANALIZA ZA ZIMU: Istorijski El Nino, rano slabljenje, zagrevanje i raspad polarnog vrtloga",
+        tekst: `Dok meteorološki modeli imaju svoje dugoročne klasične mape toplije atlantske zime i zonalnog strujanja, u višim slojevima atmosfere odvija se istorijski, nezabeleženi događaj koji demantuje takve mape.
+
+KAKVA BI ZIMA MOGLA BITI
+Ova zima neće ličiti na zonalne, tople i monotone atlantske sezone na koje smo navikli — pred nama je režim visoke dinamike, velikih kontrasta i dominantno meridionalnog strujanja. Sezona će imati velike kontraste: od kraćih toplotnih talasa i jakih južina do snažnih i dužih meridionalnih prodora arktičkog i kontinentalnog vazduha koji donose ozbiljnije ledene talase, mrazeve i sneg.
+
+ZAŠTO MISLIMO DA BI TAKO MOGLO BITI
+Meteorološki modeli na duge i srednje staze često daju zonalno projektovanje kada je atmosfera izrazito dinamična i oslanjaju se na klimatološku statistiku i prosek iz perioda kada je polarni vrtlog pretežno bio jak i stabilan. Kada se fizički temelji stratosfere sruše već u startu kroz slabljenje, zagrevanje i raspad polarnog vrtloga, standardne zonalne projekcije gube smisao.
+
+ISTORIJSKI EL NINO I NJEGOVA ULOGA
+Ove sezone uključen je i istorijski jak El Nino koji menja raspored konvekcije u tropskim područjima Tihog okeana i lansira snažne planetarne Rossbyjeve talase visoko u troposferu, a odatle u stratosferu, dodatno udarajući u temelje oslabljenog polarnog vrtloga i otežavajući njegovu stabilizaciju.
+
+ISTORIJSKO SLABLJENJE I ZAGREVANJE POLARNOG VRTLOGA
+Polarni vrtlog beleži istorijski rano slabljenje, zagrevanje i raspad, sa temperaturnom anomalijom od oko +30 °C na 30 km visine u novembru. Kada se temelj stratosfere tako rano naruši, ponovno uspostavljanje stabilnih, jakih zapadnih vetrova i jakog polarnog vrtloga zahteva duži vremenski period (najmanje 6 do 8 nedelja, pa i do nekoliko meseci).
+
+ZONALNI VETROVI I ZABLUDA O NJIHOVOM BRZOM JAČANJU
+Prelazak u istočne vetrove označava kolaps polarnog vrtloga, dok modeli često prebrzo vraćaju sistem ka jakim zonalnim vetrovima. U realnoj atmosferi stratosfera ima veliku inercijsku memoriju, pa sistem koji je već u novembru doživeo jak poremećaj nema snagu da se naglo katapultira u natprosečno jak zonalni režim.
+
+SINERGIJA EL NINA I RASPADA POLARNOG VRTLOGA
+Kombinacija istorijski jakog El Nina i ranog stratosferskog zagrevanja / raspada polarnog vrtloga pogoduje blokiranju Atlantika, uzdizanje anticiklona ka severu/Atlantiku i otvaranje koridora za spuštanje hladnog arktičkog i kontinentalnog vazduha ka Evropi i našim krajevima.
+
+ISTORIJSKI EKVIVALENTI I EFEKAT KASNOG JAČANJA
+Ranija slabljenja i raspadi polarnog vrtloga početkom decembra uz jak El Nino viđana su u sezonama poput 2009/2010. i 1984/1985, ali se ovde poremećaj javlja još ranije — već u novembru. Zbog sporog oporavka stratosfere, kasno i sporo jačanje vrtloga može se preliti na kraj zime i proleće, uz rizik od produžene zime, kasnih mrazeva i hladnijih prodora.
+
+ZAKLJUČAK
+Uz istorijski jak El Nino, novembarski poremećaj u stratosferi (oko +30 °C iznad proseka na 30 km visine) i prelazak vetrova u istočne, ova zima ima uslove za izrazitu dinamiku: smene jakih južina i temperatura iznad proseka sa potencijalnim ledenim talasima, mrazevima i obilnijim snegom.`
+      },
       {
         id: "dugorocna-1",
         izvor: "Dugoročna prognoza • Marko Čubrilo",
@@ -1745,7 +1795,7 @@ Kako dani prolaze, sistem automatski čuva 7 stavki i dopunjava sledeće dane pr
         tabNaziv: "Status portala",
         kategorija: "Arhiva i beleške",
         naslov: "Evidencija dodatnih portala u sekciji",
-        tekst: `U odeljku „Portali i dugoročna prognoza“ nalaze se dugoročni izgledi (Marko Čubrilo) kao i kartice za portale Hailz Srbija i Meteo Srbija sa trenutnim statusom „Prognoza nije dostupna.“`
+        tekst: `U odeljku „Dugoročne prognoze i portali“ nalaze se sezonska analiza za zimu (Meteo Srbija), dugoročni izgledi (Marko Čubrilo) i kartice za portale Hailz Srbija i Meteo Srbija sa trenutnim statusom „Prognoza nije dostupna.“`
       },
       {
         id: "arhiva-licne-beleske",
@@ -1858,6 +1908,7 @@ Svaki novododati dan automatski dobija prosečnu minimalnu i maksimalnu temperat
     const DANI_KRATKO = ["Ned", "Pon", "Uto", "Sre", "Čet", "Pet", "Sub"];
     const NOTES_STORAGE_KEY = "meteopregled_saved_notes_v1";
 
+    let TRENUTNI_VIEW = "prognoza";
     let TRENUTNI_FILTER = "svi";
     let AKTIVNI_FUN_TAB = ZANIMLJIVOSTI[0] ? ZANIMLJIVOSTI[0].id : "";
     let QUIZ_INDEX = 0;
@@ -1869,38 +1920,55 @@ Svaki novododati dan automatski dobija prosečnu minimalnu i maksimalnu temperat
         items: REKORDI_EKSTREMI,
         barId: "recordsTabsBar",
         panelId: "recordsPanel",
-        sectionId: "rekordi-ekstremi",
+        viewName: "rekordi",
         activeId: REKORDI_EKSTREMI[0] ? REKORDI_EKSTREMI[0].id : ""
       },
       clouds: {
         items: OBLACI_PADAVINE,
         barId: "cloudsTabsBar",
         panelId: "cloudsPanel",
-        sectionId: "oblaci-padavine",
+        viewName: "oblaci",
         activeId: OBLACI_PADAVINE[0] ? OBLACI_PADAVINE[0].id : ""
       },
       bio: {
         items: BIOMETEOROLOGIJA_SAVETI,
         barId: "bioTabsBar",
         panelId: "bioPanel",
-        sectionId: "biometeorologija",
+        viewName: "saveti",
         activeId: BIOMETEOROLOGIJA_SAVETI[0] ? BIOMETEOROLOGIJA_SAVETI[0].id : ""
       },
       glossary: {
         items: RECNIK_POJMOVA,
         barId: "glossaryTabsBar",
         panelId: "glossaryPanel",
-        sectionId: "recnik-pojmova",
+        viewName: "recnik",
         activeId: RECNIK_POJMOVA[0] ? RECNIK_POJMOVA[0].id : ""
       },
       archive: {
         items: ARHIVA_BELESKE,
         barId: "archiveTabsBar",
         panelId: "archivePanel",
-        sectionId: "arhiva-beleske",
+        viewName: "beleske",
         activeId: ARHIVA_BELESKE[0] ? ARHIVA_BELESKE[0].id : ""
       }
     };
+
+    function switchMainView(viewName) {
+      const target = document.getElementById("view-" + viewName) ? viewName : "prognoza";
+      TRENUTNI_VIEW = target;
+
+      document.querySelectorAll(".view-panel").forEach(panel => {
+        panel.classList.toggle("active", panel.id === "view-" + target);
+      });
+
+      document.querySelectorAll(".page-tab-btn").forEach(btn => {
+        const isActive = btn.id === "tab-" + target;
+        btn.classList.toggle("active", isActive);
+        btn.setAttribute("aria-selected", String(isActive));
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
 
     function parseLocalISO(isoStr) {
       const parts = isoStr.split("-").map(Number);
@@ -2158,23 +2226,22 @@ Svaki novododati dan automatski dobija prosečnu minimalnu i maksimalnu temperat
 
       const navList = document.getElementById("drawerNavList");
       const dayLinks = AKTIVNI_DANI.map(item =>
-        `<li><a href="#card-${item.uid}" onclick="openDay('${item.uid}'); toggleMenu(false)">${item.dan} (${item.datumKratko}) <span>›</span></a></li>`
+        `<li><a href="#top" onclick="switchMainView('prognoza'); openDay('${item.uid}'); toggleMenu(false)">${item.dan} (${item.datumKratko}) <span>›</span></a></li>`
       ).join("");
 
       navList.innerHTML = `
-        <li><a class="active" href="#top" onclick="toggleMenu(false)">Početna (7 dana) <span>›</span></a></li>
+        <li><a class="active" href="#top" onclick="switchMainView('prognoza'); toggleMenu(false)">Prognoza (glavna strana) <span>›</span></a></li>
         <li class="nav-divider">Aktivni dani</li>
         ${dayLinks}
-        <li class="nav-divider">Odeljci sajta</li>
-        <li><a href="#portali-dugorocno" onclick="toggleMenu(false)">Portali i dugoročno <span>›</span></a></li>
-        <li><a href="#zanimljivosti" onclick="toggleMenu(false)">Zanimljivosti i pretraga <span>›</span></a></li>
-        <li><a href="#rekordi-ekstremi" onclick="toggleMenu(false)">Rekordi i ekstremi u Srbiji <span>›</span></a></li>
-        <li><a href="#oblaci-padavine" onclick="toggleMenu(false)">Oblaci i padavine <span>›</span></a></li>
-        <li><a href="#biometeorologija" onclick="toggleMenu(false)">Biometeorologija i saveti <span>›</span></a></li>
-        <li><a href="#recnik-pojmova" onclick="toggleMenu(false)">Rečnik pojmova <span>›</span></a></li>
-        <li><a href="#kviz-sekcija" onclick="toggleMenu(false)">Meteo kviz <span>›</span></a></li>
-        <li><a href="#arhiva-beleske" onclick="toggleMenu(false)">Arhiva i beleške <span>›</span></a></li>
-        <li><a href="#meteo-vodic" onclick="toggleMenu(false)">Meteorološki vodič <span>›</span></a></li>
+        <li class="nav-divider">Sporedni tabovi</li>
+        <li><a href="#top" onclick="switchMainView('zanimljivosti'); toggleMenu(false)">Zanimljivosti i pretraga <span>›</span></a></li>
+        <li><a href="#top" onclick="switchMainView('rekordi'); toggleMenu(false)">Rekordi i ekstremi u Srbiji <span>›</span></a></li>
+        <li><a href="#top" onclick="switchMainView('oblaci'); toggleMenu(false)">Oblaci i padavine <span>›</span></a></li>
+        <li><a href="#top" onclick="switchMainView('saveti'); toggleMenu(false)">Biometeorologija i saveti <span>›</span></a></li>
+        <li><a href="#top" onclick="switchMainView('recnik'); toggleMenu(false)">Rečnik pojmova <span>›</span></a></li>
+        <li><a href="#top" onclick="switchMainView('kviz'); toggleMenu(false)">Meteo kviz <span>›</span></a></li>
+        <li><a href="#top" onclick="switchMainView('beleske'); toggleMenu(false)">Arhiva i beleške <span>›</span></a></li>
+        <li><a href="#top" onclick="switchMainView('vodic'); toggleMenu(false)">Meteorološki vodič <span>›</span></a></li>
       `;
 
       Object.keys(TAB_SECTIONS).forEach(renderTopicSection);
@@ -2187,7 +2254,10 @@ Svaki novododati dan automatski dobija prosečnu minimalnu i maksimalnu temperat
           title: item.naslov,
           tag: "Zanimljivosti • " + item.kategorija,
           text: item.tekst,
-          onOpen: () => openFunModal(item.id)
+          onOpen: () => {
+            switchMainView("zanimljivosti");
+            openFunModal(item.id);
+          }
         });
       });
       Object.keys(TAB_SECTIONS).forEach(key => {
@@ -2197,7 +2267,10 @@ Svaki novododati dan automatski dobija prosečnu minimalnu i maksimalnu temperat
             title: item.naslov,
             tag: item.kategorija + " • " + item.tabNaziv,
             text: key === "bio" ? getDynamicBioText(item) : item.tekst,
-            onOpen: () => openTopicModal(key, item.id)
+            onOpen: () => {
+              switchMainView(cfg.viewName);
+              openTopicModal(key, item.id);
+            }
           });
         });
       });
