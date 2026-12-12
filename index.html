@@ -395,6 +395,56 @@
       font-size: 14.5px;
     }
 
+    .live-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .live-status-text {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .live-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .live-mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: transform 0.22s var(--ease-smooth), border-color 0.2s var(--ease-smooth), color 0.2s var(--ease-smooth), background 0.2s var(--ease-smooth);
+    }
+
+    .live-mini-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translate3d(0, -1px, 0);
+    }
+
+    .live-mini-btn.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #ffffff;
+    }
+
     .highlights-strip {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -1292,13 +1342,22 @@
 
       <article class="lead-card">
         <div class="lead-banner">
-          <span class="tag">7-dnevni pregled</span>
-          <span class="range" id="periodRange">14. 12. 2026. — 20. 12. 2026.</span>
+          <span class="tag">7-dnevni pregled • Čačak</span>
+          <span class="range" id="periodRange"></span>
         </div>
         <div class="lead-body">
           <h2>Pregled vremena po danima</h2>
-          <div class="lead-subtitle">Prognoza za narednih 7 dana</div>
+          <div class="lead-subtitle">Prognoza za narednih 7 dana (Čačak)</div>
           <p>Dnevni rasponi minimalnih i maksimalnih temperatura, verovatnoća padavina, vetar i sunčani intervali za naredni sedmodnevni period. Izaberi dan za kompletan pregled po delovima dana.</p>
+
+          <div class="live-toolbar">
+            <span class="live-status-text" id="liveStatusText">Režim: Automatski uživo za Čačak...</span>
+            <div class="live-btns">
+              <button class="live-mini-btn active" id="btnLiveMode" type="button" onclick="fetchCacakLiveForecast(true)">Osveži uživo</button>
+              <button class="live-mini-btn" id="btnLocalMode" type="button" onclick="useLocalFallbackForecast()">Ručni / lokalni niz</button>
+              <a class="live-mini-btn" href="https://www.hidmet.gov.rs/ciril/osmotreni/radarska.php" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Radar RHMZ ↗</a>
+            </div>
+          </div>
 
           <div class="highlights-strip" id="weekHighlights">
             <div class="highlight-chip"><span class="h-lbl">Najtopliji dan</span><span class="h-val" id="hlWarmest">—</span></div>
@@ -1519,6 +1578,8 @@
   </footer>
 
   <script>
+    const CACAK_COORDS = { lat: 43.8914, lon: 20.3497, tz: "Europe/Belgrade" };
+
     const PROGNOZA = [
       {
         id: "ponedeljak",
@@ -1879,12 +1940,10 @@ Pri kiši i pljuskovima računaj na duži zaustavni put, prskanje i slabiju vidl
     const ARHIVA_BELESKE = [
       {
         id: "arhiva-ciklus",
-        tabNaziv: "Ciklus 14–20. 12. 2026.",
+        tabNaziv: "Ciklus 7 dana • Čačak",
         kategorija: "Arhiva i beleške",
-        naslov: "Osnovni 7-dnevni ciklus u prognozi",
-        tekst: `Osnovni niz obuhvata dane od ponedeljka 14. 12. 2026. do nedelje 20. 12. 2026.
-
-Kako dani prolaze, sistem automatski čuva 7 stavki i dopunjava sledeće dane prosečnim vrednostima niza dok ne uneseš nove podatke.`
+        naslov: "Automatski 7-dnevni niz za Čačak",
+        tekst: `Sistem povlači 7-dnevnu prognozu za Čačak uživo preko Open-Meteo API-ja, a ako želiš ili nema veze, možeš prebaciti na lokalni niz ili ručne podatke.`
       },
       {
         id: "arhiva-portali",
@@ -1906,7 +1965,7 @@ Kako dani prolaze, sistem automatski čuva 7 stavki i dopunjava sledeće dane pr
       {
         question: "Šta je virga?",
         options: [
-          "Padavine koje ispare pre nego što stignu do tla",
+          "Padavine koje ispare pre nego što dotaknu tlo",
           "Svetlosni prsten oko Sunca zbog ledenih kristala",
           "Hladan vetar koji duva sa severa Vojvodine"
         ],
@@ -1956,13 +2015,13 @@ Kako dani prolaze, sistem automatski čuva 7 stavki i dopunjava sledeće dane pr
 Kada je minimalna temperatura 0 °C ili niža, postoji rizik od mraza i poledice na vlažnim površinama i trotoarima, naročito pri vedrijem nebu i slabijem vetru.`
       },
       {
-        id: "vodic-rotacija-prosek",
-        izvor: "Meteo vodič • Sistem",
+        id: "vodic-uzivo-cacak",
+        izvor: "Meteo vodič • Uživo Čačak",
         datum: "Decembar 2026.",
-        naslov: "Kako rade rotacija 7 dana i privremeni prosek",
-        tekst: `Lista uvek zadržava 7 aktivnih dana. Čim neki datum prođe, stranica ga uklanja sa vrha i na dno dodaje sledeći datum.
+        naslov: "Kako funkcioniše uživo 7-dnevni režim za Čačak",
+        tekst: `Stranica automatski povlači dnevne i satne podatke za Čačak (43.8914°N, 20.3497°E) sa Open-Meteo servisa i pretvara ih u iste kartice, statistiku i pregled po delovima dana.
 
-Svaki novododati dan automatski dobija prosečnu minimalnu i maksimalnu temperaturu iz postojećeg niza dok ne stignu i ne upišu se zvanični podaci za taj novi datum.`
+Ako želiš da uporediš sa lokalnim nizom ili ako nema interneta, dugmad ispod uvoda ti omogućavaju prebacivanje bez gubitka podataka.`
       },
       {
         id: "vodic-dugorocno-modeli",
@@ -2004,6 +2063,8 @@ Svaki novododati dan automatski dobija prosečnu minimalnu i maksimalnu temperat
     const DANI_KRATKO = ["Ned", "Pon", "Uto", "Sre", "Čet", "Pet", "Sub"];
     const NOTES_STORAGE_KEY = "meteopregled_saved_notes_v1";
 
+    let LIVE_FORECAST_ITEMS = null;
+    let USE_LIVE_MODE = true;
     let TRENUTNI_VIEW = "prognoza";
     let TRENUTNI_FILTER = "svi";
     let AKTIVNI_FUN_TAB = ZANIMLJIVOSTI[0] ? ZANIMLJIVOSTI[0].id : "";
@@ -2048,6 +2109,144 @@ Svaki novododati dan automatski dobija prosečnu minimalnu i maksimalnu temperat
         activeId: ARHIVA_BELESKE[0] ? ARHIVA_BELESKE[0].id : ""
       }
     };
+
+    function mapWmoToIcon(code) {
+      if ([71, 73, 75, 77, 85, 86].includes(code)) return "sneg";
+      if ([56, 57, 66, 67].includes(code)) return "ledena";
+      if ([51, 53, 55, 61, 63, 65, 80, 81, 82, 95, 96, 99].includes(code)) return "kisa";
+      if ([0, 1, 2].includes(code)) return "sunce";
+      return "oblacno";
+    }
+
+    function describeWmoCode(code) {
+      const map = {
+        0: "vedro uz sunčane intervale",
+        1: "uglavnom vedro i sunčano",
+        2: "promenljivo oblačno uz sunčane periode",
+        3: "potpuno oblačno",
+        45: "magla u nižim predelima",
+        48: "magla sa injem",
+        51: "slaba rosulja",
+        53: "umerena rosulja",
+        55: "jača rosulja",
+        56: "slaba ledena rosulja",
+        57: "jača ledena rosulja",
+        61: "slaba kiša",
+        63: "umerena kiša",
+        65: "jača kiša",
+        66: "slaba ledena kiša",
+        67: "jača ledena kiša",
+        71: "slab sneg",
+        73: "umeren sneg",
+        75: "obilniji sneg",
+        77: "zrnast sneg / krupa",
+        80: "slabi pljuskovi kiše",
+        81: "umereni pljuskovi kiše",
+        82: "jači pljuskovi kiše",
+        85: "slabi snežni pljuskovi",
+        86: "jači snežni pljuskovi",
+        95: "grmljavina uz pljuskove",
+        96: "grmljavina sa slabim gradom",
+        99: "grmljavina sa jačim gradom"
+      };
+      return map[code] || "promenljivo vreme";
+    }
+
+    function degToDirSr(deg) {
+      if (deg === null || deg === undefined || isNaN(deg)) return "promenljiv";
+      const dirs = ["S", "SI", "I", "JI", "J", "JZ", "Z", "SZ"];
+      return dirs[Math.round(((deg % 360) / 45)) % 8];
+    }
+
+    function formatHhMm(isoDateTime) {
+      if (!isoDateTime || !isoDateTime.includes("T")) return "—";
+      return isoDateTime.split("T")[1].slice(0, 5);
+    }
+
+    function setLiveStatusUI(text, isLive) {
+      const statusEl = document.getElementById("liveStatusText");
+      const btnLive = document.getElementById("btnLiveMode");
+      const btnLocal = document.getElementById("btnLocalMode");
+      if (statusEl) statusEl.textContent = text;
+      if (btnLive) btnLive.classList.toggle("active", Boolean(isLive));
+      if (btnLocal) btnLocal.classList.toggle("active", !isLive);
+    }
+
+    function useLocalFallbackForecast() {
+      USE_LIVE_MODE = false;
+      setLiveStatusUI("Režim: Lokalni / ručni niz podataka", false);
+      renderDays();
+    }
+
+    async function fetchCacakLiveForecast(showFeedback) {
+      USE_LIVE_MODE = true;
+      if (showFeedback) {
+        setLiveStatusUI("Osvežavam 7-dnevnu prognozu za Čačak uživo...", true);
+      }
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${CACAK_COORDS.lat}&longitude=${CACAK_COORDS.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunshine_duration,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunrise,sunset,uv_index_max&hourly=temperature_2m,precipitation_probability&wind_speed_unit=ms&timezone=${encodeURIComponent(CACAK_COORDS.tz)}&forecast_days=7`;
+
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        const d = data.daily;
+        const h = data.hourly;
+        if (!d || !Array.isArray(d.time) || d.time.length === 0) {
+          throw new Error("Nema dnevnih podataka");
+        }
+
+        const mapped = d.time.slice(0, 7).map((isoDate, idx) => {
+          const code = Number(d.weather_code[idx] ?? 3);
+          const minNum = Math.round(Number(d.temperature_2m_min[idx] ?? 0));
+          const maxNum = Math.round(Number(d.temperature_2m_max[idx] ?? 0));
+          const precipSum = Number(d.precipitation_sum[idx] ?? 0);
+          const precipProb = Math.round(Number(d.precipitation_probability_max[idx] ?? 0));
+          const sunHours = Math.round(Number(d.sunshine_duration[idx] ?? 0) / 3600);
+          const windMs = Number(d.wind_speed_10m_max[idx] ?? 0).toFixed(1);
+          const gustMs = Number(d.wind_gusts_10m_max[idx] ?? 0).toFixed(1);
+          const windDir = degToDirSr(Number(d.wind_direction_10m_dominant[idx]));
+          const sunriseStr = formatHhMm(d.sunrise[idx]);
+          const sunsetStr = formatHhMm(d.sunset[idx]);
+          const uvMax = Number(d.uv_index_max[idx] ?? 0).toFixed(0);
+          const desc = describeWmoCode(code);
+
+          const getHourTemp = (hh) => {
+            const targetPrefix = `${isoDate}T${String(hh).padStart(2, "0")}:00`;
+            const pos = h && Array.isArray(h.time) ? h.time.indexOf(targetPrefix) : -1;
+            if (pos !== -1 && Array.isArray(h.temperature_2m)) {
+              return formatTemp(Math.round(Number(h.temperature_2m[pos])));
+            }
+            return "—";
+          };
+
+          const opis = `Čačak (${isoDate}): očekuje se ${desc}. Maksimalna temperatura oko ${maxNum} °C, minimalna oko ${minNum} °C.
+
+Padavine: ${precipProb}% verovatnoća, ukupno ${precipSum.toFixed(1)} mm, oko ${sunHours} h sunca.
+Delovi dana: prepodne ${getHourTemp(9)}, popodne ${getHourTemp(15)}, uveče ${getHourTemp(20)}, noću ${getHourTemp(23)}.
+Vetar: maksimalno ${windMs} m/s sa ${windDir}, udari do ${gustMs} m/s.
+Sunce i UV: izlazak ${sunriseStr}, zalazak ${sunsetStr}, UV indeks ${uvMax}.`;
+
+          return {
+            id: "live-" + isoDate,
+            isoDatum: isoDate,
+            icon: mapWmoToIcon(code),
+            min: formatTemp(minNum),
+            max: formatTemp(maxNum),
+            opis
+          };
+        });
+
+        LIVE_FORECAST_ITEMS = mapped;
+        const now = new Date();
+        const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+        setLiveStatusUI(`Uživo za Čačak (Open-Meteo) • ažurirano u ${hhmm}`, true);
+        renderDays();
+      } catch (err) {
+        USE_LIVE_MODE = false;
+        setLiveStatusUI("Uživo API trenutno nedostupan — prikazan lokalni niz", false);
+        renderDays();
+      }
+    }
 
     function switchMainView(viewName) {
       const target = document.getElementById("view-" + viewName) ? viewName : "prognoza";
@@ -2140,35 +2339,34 @@ Svaki novododati dan automatski dobija prosečnu minimalnu i maksimalnu temperat
     }
 
     function getAktivniDani() {
-      const targetCount = Math.max(7, PROGNOZA.length);
+      const izvorNiz = (USE_LIVE_MODE && Array.isArray(LIVE_FORECAST_ITEMS) && LIVE_FORECAST_ITEMS.length > 0)
+        ? LIVE_FORECAST_ITEMS
+        : PROGNOZA;
+
+      const targetCount = 7;
       const now = new Date();
       const danas = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-      const sveStavke = PROGNOZA.map((item, idx) => ({
+      const sveStavke = izvorNiz.map((item, idx) => ({
         ...item,
         _idx: idx,
         datumObj: parseLocalISO(item.isoDatum)
       }));
 
-      let aktivni = sveStavke
-        .filter(item => item.datumObj >= danas)
-        .map((item, i) => buildDayObject(item, item.datumObj, `${item.id}-${i}`));
-
-      const poslednjiReferentni = sveStavke.length
-        ? sveStavke[sveStavke.length - 1].datumObj
-        : danas;
-
-      let cursor = aktivni.length > 0
-        ? addDays(aktivni[aktivni.length - 1].datumObj, 1)
-        : (poslednjiReferentni >= danas ? addDays(poslednjiReferentni, 1) : danas);
-
-      const prosekSablon = getProsecniPodaci(sveStavke);
-      let dodatih = 0;
-
-      while (aktivni.length < targetCount) {
-        aktivni.push(buildDayObject(prosekSablon, cursor, `avg-${dodatih}`));
-        cursor = addDays(cursor, 1);
-        dodatih++;
+      let aktivni = [];
+      for (let i = 0; i < targetCount; i++) {
+        const dObj = addDays(danas, i);
+        const matched = sveStavke.find(s =>
+          s.datumObj.getFullYear() === dObj.getFullYear() &&
+          s.datumObj.getMonth() === dObj.getMonth() &&
+          s.datumObj.getDate() === dObj.getDate()
+        );
+        if (matched) {
+          aktivni.push(buildDayObject(matched, dObj, `${matched.id}-${i}`));
+        } else {
+          const prosekSablon = getProsecniPodaci(sveStavke);
+          aktivni.push(buildDayObject(prosekSablon, dObj, `avg-${i}`));
+        }
       }
 
       return aktivni;
@@ -2277,12 +2475,8 @@ Svaki novododati dan automatski dobija prosečnu minimalnu i maksimalnu temperat
       updateWeekStats(AKTIVNI_DANI);
 
       const container = document.getElementById("daysContainer");
-
-      if (AKTIVNI_DANI.length > 0) {
-        const prvi = AKTIVNI_DANI[0];
-        const poslednji = AKTIVNI_DANI[AKTIVNI_DANI.length - 1];
-        document.getElementById("periodRange").textContent = `${prvi.datumPun} — ${poslednji.datumPun}`;
-      }
+      const rangeEl = document.getElementById("periodRange");
+      if (rangeEl) rangeEl.textContent = "";
 
       const filtrirani = AKTIVNI_DANI.filter(matchFilter);
 
@@ -2795,6 +2989,7 @@ Trenutni pregled za aktivni niz:
     Object.keys(TAB_SECTIONS).forEach(renderTopicSection);
     renderQuiz();
     renderGuides();
+    fetchCacakLiveForecast(false);
   </script>
 </body>
 </html>
