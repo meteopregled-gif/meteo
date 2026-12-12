@@ -649,8 +649,8 @@
     }
 
     .wx-icon svg {
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
     }
 
     .day-info {
@@ -1342,19 +1342,20 @@
 
       <article class="lead-card">
         <div class="lead-banner">
-          <span class="tag">7-dnevni pregled • Čačak</span>
+          <span class="tag" id="bannerLocationTag">7-dnevni pregled • Trnava</span>
           <span class="range" id="periodRange"></span>
         </div>
         <div class="lead-body">
-          <h2>Pregled vremena po danima</h2>
-          <div class="lead-subtitle">Prognoza za narednih 7 dana (Čačak)</div>
-          <p>Dnevni rasponi minimalnih i maksimalnih temperatura, verovatnoća padavina, vetar i sunčani intervali za naredni sedmodnevni period. Izaberi dan za kompletan pregled po delovima dana.</p>
+          <h2 id="locationHeading">Prognoza po danima — Trnava</h2>
+          <div class="lead-subtitle" id="locationSubtitle">Prognoza za narednih 7 dana (Trnava)</div>
+          <p>Dnevni rasponi minimalnih i maksimalnih temperatura, količina i verovatnoća padavina, vetar, početak i kraj dana i sunčani intervali za naredni sedmodnevni period. Izaberi dan za kompletan pregled po delovima dana.</p>
 
           <div class="live-toolbar">
-            <span class="live-status-text" id="liveStatusText">Režim: Automatski uživo za Čačak...</span>
+            <span class="live-status-text" id="liveStatusText">Režim: Automatski uživo za lokaciju Trnava...</span>
             <div class="live-btns">
-              <button class="live-mini-btn active" id="btnLiveMode" type="button" onclick="fetchCacakLiveForecast(true)">Osveži uživo</button>
-              <button class="live-mini-btn" id="btnLocalMode" type="button" onclick="useLocalFallbackForecast()">Ručni / lokalni niz</button>
+              <button class="live-mini-btn active" id="btnLiveMode" type="button" onclick="fetchLiveForecast(true)">Osveži uživo</button>
+              <button class="live-mini-btn" id="btnGpsMode" type="button" onclick="useDeviceGpsLocation()">Moja GPS lokacija</button>
+              <button class="live-mini-btn" id="btnLocalMode" type="button" onclick="useLocalFallbackForecast()">Lokalni niz</button>
               <a class="live-mini-btn" href="https://www.hidmet.gov.rs/ciril/osmotreni/radarska.php" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Radar RHMZ ↗</a>
             </div>
           </div>
@@ -1578,22 +1579,28 @@
   </footer>
 
   <script>
-    const CACAK_COORDS = { lat: 43.8914, lon: 20.3497, tz: "Europe/Belgrade" };
+    const ACTIVE_LOCATION = {
+      name: "Trnava",
+      lat: 43.8764,
+      lon: 20.3886,
+      tz: "Europe/Belgrade"
+    };
 
     const PROGNOZA = [
       {
         id: "ponedeljak",
         isoDatum: "2026-12-14",
-        icon: "kisa",
+        icon: "kisa-umerena",
         min: "-2°",
         max: "7°",
         opis: `U ponedeljak ujutru biće mestimične slabe kiše, a popodne će nebo ostati sasvim oblačno. Maksimalna temperatura oko 7 °C.
 
-Tokom dana: 80% verovatnoća padavina, 2–5 mm, 3 h sunca.
+Tokom dana: 80% verovatnoća padavina, ukupno 3.5 mm, 3 h sunca.
 Uveče / noću: 80% verovatnoća padavina, 1–2 mm, 2 h.
 Delovi dana: prepodne 1° (50%), popodne 7° (40%), uveče 4° (80%), noću 3° (40%).
-Vetar: slab vetar sa Z (3 m/s), udari do 7 m/s.
-Sunce i UV: izlazak 07:04, zalazak 16:01, UV indeks 0 (nizak).`
+Padavine: 3.5 mm.
+Vetar: slab vetar sa Z (3.0 m/s), udari do 7.0 m/s.
+Početak i kraj dana: početak dana 07:04, kraj dana 16:01, UV indeks 0 (nizak).`
       },
       {
         id: "utorak",
@@ -1603,10 +1610,10 @@ Sunce i UV: izlazak 07:04, zalazak 16:01, UV indeks 0 (nizak).`
         max: "6°",
         opis: `U utorak će biti potpuno oblačno, ali će se zadržati suvo vreme. Maksimalna temperatura oko 6 °C.
 
-Padavine: 20% verovatnoća, 0 h sunca.
+Padavine: 20% verovatnoća, ukupno 0.0 mm, 0 h sunca.
 Delovi dana: prepodne 4° (20%), popodne 6° (20%), uveče 4° (20%), noću -1° (20%).
-Vetar: umeren vetar sa SZ (4 m/s), udari do 8 m/s.
-Sunce i UV: izlazak 07:05, zalazak 16:01, UV indeks 0 (nizak).`
+Vetar: umeren vetar sa SZ (4.0 m/s), udari do 8.0 m/s.
+Početak i kraj dana: početak dana 07:05, kraj dana 16:01, UV indeks 0 (nizak).`
       },
       {
         id: "sreda",
@@ -1616,10 +1623,10 @@ Sunce i UV: izlazak 07:05, zalazak 16:01, UV indeks 0 (nizak).`
         max: "7°",
         opis: `U sredu će biti promenljivo oblačno sa sunčanim intervalima, ali će ostati suvo. Maksimalna temperatura oko 7 °C.
 
-Padavine: 20% verovatnoća, 3 h sunca.
+Padavine: 20% verovatnoća, ukupno 0.0 mm, 3 h sunca.
 Delovi dana: prepodne 2° (20%), popodne 7° (10%), uveče -1° (10%), noću -3° (10%).
-Vetar: slab vetar sa JZ (1 m/s), udari do 4 m/s.
-Sunce i UV: izlazak 07:06, zalazak 16:01, UV indeks 1 (nizak).`
+Vetar: slab vetar sa JZ (1.0 m/s), udari do 4.0 m/s.
+Početak i kraj dana: početak dana 07:06, kraj dana 16:01, UV indeks 1 (nizak).`
       },
       {
         id: "cetvrtak",
@@ -1629,10 +1636,10 @@ Sunce i UV: izlazak 07:06, zalazak 16:01, UV indeks 1 (nizak).`
         max: "7°",
         opis: `U četvrtak (17. 12.) biće promenljivo oblačno sa sunčanim intervalima, ali će ostati suvo. Maksimalna temperatura oko 7 °C.
 
-Padavine: 10% verovatnoća, 6 h sunca.
+Padavine: 10% verovatnoća, ukupno 0.0 mm, 6 h sunca.
 Delovi dana: prepodne 0° (10%), popodne 7° (10%), uveče 0° (10%), noću -3° (10%).
-Vetar: slab vetar sa JZ (1 m/s), udari do 4 m/s.
-Sunce i UV: izlazak 07:07, zalazak 16:01, UV indeks 2 (nizak).`
+Vetar: slab vetar sa JZ (1.0 m/s), udari do 4.0 m/s.
+Početak i kraj dana: početak dana 07:07, kraj dana 16:01, UV indeks 2 (nizak).`
       },
       {
         id: "petak",
@@ -1642,10 +1649,10 @@ Sunce i UV: izlazak 07:07, zalazak 16:01, UV indeks 2 (nizak).`
         max: "5°",
         opis: `U petak (18. 12.) biće promenljivo oblačno sa sunčanim intervalima, ali će ostati suvo. Maksimalna temperatura oko 5 °C.
 
-Padavine: 20% verovatnoća, 4 h sunca.
+Padavine: 20% verovatnoća, ukupno 0.0 mm, 4 h sunca.
 Delovi dana: prepodne 1° (20%), popodne 5° (20%), uveče 0° (20%), noću -1° (20%).
-Vetar: slab vetar sa J (2 m/s), udari do 5 m/s.
-Sunce i UV: izlazak 07:07, zalazak 16:02, UV indeks 2 (nizak).`
+Vetar: slab vetar sa J (2.0 m/s), udari do 5.0 m/s.
+Početak i kraj dana: početak dana 07:07, kraj dana 16:02, UV indeks 2 (nizak).`
       },
       {
         id: "subota",
@@ -1655,25 +1662,25 @@ Sunce i UV: izlazak 07:07, zalazak 16:02, UV indeks 2 (nizak).`
         max: "7°",
         opis: `U subotu će biti pretežno oblačno. Maksimalna temperatura oko 7 °C.
 
-Tokom dana: 20% verovatnoća padavina, uglavnom suvo, 2 h sunca.
+Tokom dana: 20% verovatnoća padavina, uglavnom suvo, ukupno 0.0 mm, 2 h sunca.
 Uveče / noću: 60% verovatnoća padavina, 0–1 mm, 0–1 h.
 Delovi dana: prepodne 2° (20%), popodne 7° (20%), uveče 4° (20%), noću 1° (50%).
-Vetar: slab vetar sa JI (2 m/s), udari do 6 m/s.
-Sunce i UV: izlazak 07:08, zalazak 16:02, UV indeks 1 (nizak).`
+Vetar: slab vetar sa JI (2.0 m/s), udari do 6.0 m/s.
+Početak i kraj dana: početak dana 07:08, kraj dana 16:02, UV indeks 1 (nizak).`
       },
       {
         id: "nedelja",
         isoDatum: "2026-12-20",
-        icon: "kisa",
+        icon: "kisa-slaba",
         min: "1°",
         max: "8°",
         opis: `U nedelju se očekuje pljusak. Maksimalna temperatura oko 8 °C.
 
-Tokom dana: 60% verovatnoća padavina, 1–2 mm, 0–1 h, 1 h sunca.
+Tokom dana: 60% verovatnoća padavina, ukupno 1.5 mm, 0–1 h, 1 h sunca.
 Uveče / noću: 50% verovatnoća padavina, 0–1 mm, <1 h.
 Delovi dana: prepodne 5° (60%), popodne 8° (40%), uveče 4° (30%), noću 2° (50%).
-Vetar: slab vetar sa JI (2 m/s), udari do 5 m/s.
-Sunce i UV: izlazak 07:08, zalazak 16:03, UV indeks 0 (nizak).`
+Vetar: slab vetar sa JI (2.0 m/s), udari do 5.0 m/s.
+Početak i kraj dana: početak dana 07:08, kraj dana 16:03, UV indeks 0 (nizak).`
       }
     ];
 
@@ -1940,10 +1947,10 @@ Pri kiši i pljuskovima računaj na duži zaustavni put, prskanje i slabiju vidl
     const ARHIVA_BELESKE = [
       {
         id: "arhiva-ciklus",
-        tabNaziv: "Ciklus 7 dana • Čačak",
+        tabNaziv: "Ciklus 7 dana",
         kategorija: "Arhiva i beleške",
-        naslov: "Automatski 7-dnevni niz za Čačak",
-        tekst: `Sistem povlači 7-dnevnu prognozu za Čačak uživo preko Open-Meteo API-ja, a ako želiš ili nema veze, možeš prebaciti na lokalni niz ili ručne podatke.`
+        naslov: "Automatski 7-dnevni niz za izabranu lokaciju",
+        tekst: `Sistem povlači 7-dnevnu prognozu uživo preko Open-Meteo API-ja za aktivnu lokaciju (Trnava ili tvoje GPS koordinate), a ako želiš ili nema veze, možeš prebaciti na lokalni niz.`
       },
       {
         id: "arhiva-portali",
@@ -2015,11 +2022,11 @@ Pri kiši i pljuskovima računaj na duži zaustavni put, prskanje i slabiju vidl
 Kada je minimalna temperatura 0 °C ili niža, postoji rizik od mraza i poledice na vlažnim površinama i trotoarima, naročito pri vedrijem nebu i slabijem vetru.`
       },
       {
-        id: "vodic-uzivo-cacak",
-        izvor: "Meteo vodič • Uživo Čačak",
+        id: "vodic-uzivo-lokacija",
+        izvor: "Meteo vodič • Uživo lokacija",
         datum: "Decembar 2026.",
-        naslov: "Kako funkcioniše uživo 7-dnevni režim za Čačak",
-        tekst: `Stranica automatski povlači dnevne i satne podatke za Čačak (43.8914°N, 20.3497°E) sa Open-Meteo servisa i pretvara ih u iste kartice, statistiku i pregled po delovima dana.
+        naslov: "Kako funkcioniše uživo 7-dnevni režim za lokaciju",
+        tekst: `Stranica automatski povlači dnevne i satne podatke sa Open-Meteo servisa za aktivnu lokaciju (Trnava ili tvoje GPS koordinate) i pretvara ih u iste kartice, statistiku i pregled po delovima dana.
 
 Ako želiš da uporediš sa lokalnim nizom ili ako nema interneta, dugmad ispod uvoda ti omogućavaju prebacivanje bez gubitka podataka.`
       },
@@ -2032,34 +2039,86 @@ Ako želiš da uporediš sa lokalnim nizom ili ako nema interneta, dugmad ispod 
       }
     ];
 
+    const CLOUD_TOP = '<path d="M9.5 17.5h13a4.6 4.6 0 0 0 .4-9.18A6.1 6.1 0 0 0 9.8 7.2 4.6 4.6 0 0 0 9.5 17.5Z" fill="#94a3b8"/>';
+    const CLOUD_STORM = '<path d="M9.5 16.5h13a4.4 4.4 0 0 0 .4-8.78A5.9 5.9 0 0 0 9.9 6.7 4.4 4.4 0 0 0 9.5 16.5Z" fill="#64748b"/>';
+
+    function dropSvg(x, y, scale = 1) {
+      return `<path d="M${x} ${y}c-${1.6 * scale} ${2.1 * scale}-${2.1 * scale} ${3.3 * scale}-${2.1 * scale} ${4.3 * scale}a${2.1 * scale} ${2.1 * scale} 0 0 0 ${4.2 * scale} 0c0-${1 * scale}-${0.5 * scale}-${2.2 * scale}-${2.1 * scale}-${4.3 * scale}Z" fill="#0284c7"/>`;
+    }
+
+    function flakeSvg(cx, cy, r = 2.6) {
+      const d = r * 0.85;
+      return `<path d="M${cx} ${cy - r}v${r * 2}M${cx - d} ${cy - d * 0.58}l${d * 2} ${d * 1.16}M${cx + d} ${cy - d * 0.58}l-${d * 2} ${d * 1.16}" stroke="#0284c7" stroke-width="1.45" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="0.95" fill="#38bdf8"/>`;
+    }
+
+    function boltSvg(x, y) {
+      return `<path d="M${x} ${y}l-3.1 4.6h2.7l-1.4 4.8 4.4-5.9h-2.7l1.1-3.5Z" fill="#f59e0b"/>`;
+    }
+
+    function iceDiamondSvg(cx, cy) {
+      return `<path d="M${cx} ${cy - 2.7}l2.2 2.7-2.2 2.7-2.2-2.7 2.2-2.7Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.2" stroke-linejoin="round"/>`;
+    }
+
     const IKONICE = {
       oblacno: {
         naziv: "Oblačno",
         svg: '<svg viewBox="0 0 32 32" fill="none"><path d="M9.5 23h13a5.5 5.5 0 0 0 .6-10.97A7 7 0 0 0 9.4 10.6 5.5 5.5 0 0 0 9.5 23Z" fill="#94a3b8"/></svg>'
       },
-      kisa: {
-        naziv: "Kiša",
-        svg: '<svg viewBox="0 0 32 32" fill="none"><path d="M9.5 20h13a5 5 0 0 0 .5-9.97A6.5 6.5 0 0 0 9.6 8.8 5 5 0 0 0 9.5 20Z" fill="#94a3b8"/><path d="M11 23l-1.5 4M16 23l-1.5 4M21 23l-1.5 4" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round"/></svg>'
-      },
-      sneg: {
-        naziv: "Sneg",
-        svg: '<svg viewBox="0 0 32 32" fill="none"><path d="M9.5 18.5h13a4.8 4.8 0 0 0 .5-9.57A6.3 6.3 0 0 0 9.7 7.8 4.8 4.8 0 0 0 9.5 18.5Z" fill="#94a3b8"/><path d="M16 20.5v7.5M12.7 22.4l6.6 3.7M19.3 22.4l-6.6 3.7" stroke="#0284c7" stroke-width="1.9" stroke-linecap="round"/><circle cx="16" cy="24.25" r="1.4" fill="#38bdf8"/></svg>'
-      },
-      susnezica: {
-        naziv: "Susnežica",
-        svg: '<svg viewBox="0 0 32 32" fill="none"><path d="M9.5 19h13a4.9 4.9 0 0 0 .5-9.77A6.4 6.4 0 0 0 9.65 8.1 4.9 4.9 0 0 0 9.5 19Z" fill="#94a3b8"/><path d="M11.2 21.8l-1.6 4.4" stroke="#0284c7" stroke-width="2.1" stroke-linecap="round"/><path d="M18.8 21.2v5.4M16.4 22.6l4.8 2.6M21.2 22.6l-4.8 2.6" stroke="#38bdf8" stroke-width="1.7" stroke-linecap="round"/></svg>'
-      },
-      ledena: {
-        naziv: "Ledena kiša",
-        svg: '<svg viewBox="0 0 32 32" fill="none"><path d="M9.5 19h13a4.9 4.9 0 0 0 .5-9.77A6.4 6.4 0 0 0 9.65 8.1 4.9 4.9 0 0 0 9.5 19Z" fill="#94a3b8"/><path d="M11.5 21.5c-1.8 2.3-2.3 3.7-2.3 4.8a2.3 2.3 0 0 0 4.6 0c0-1.1-.5-2.5-2.3-4.8Z" fill="#0284c7"/><path d="M20.5 21.2l2.5 3.1-2.5 3.1-2.5-3.1 2.5-3.1Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.4" stroke-linejoin="round"/></svg>'
-      },
-      grmljavina: {
-        naziv: "Grmljavina",
-        svg: '<svg viewBox="0 0 32 32" fill="none"><path d="M9.5 18.5h13a4.8 4.8 0 0 0 .5-9.57A6.3 6.3 0 0 0 9.7 7.8 4.8 4.8 0 0 0 9.5 18.5Z" fill="#64748b"/><path d="M17.2 17.5l-3.4 5h3l-1.6 5.2 4.8-6.4h-3l1.2-3.8Z" fill="#f59e0b"/><path d="M10.5 22l-1.4 3.6M22.5 22l-1.4 3.6" stroke="#0284c7" stroke-width="2" stroke-linecap="round"/></svg>'
-      },
       sunce: {
         naziv: "Promenljivo / sunčano",
         svg: '<svg viewBox="0 0 32 32" fill="none"><circle cx="12.5" cy="12.5" r="5" fill="#f59e0b"/><path d="M12.5 4.5v2M12.5 18.5v2M4.5 12.5h2M18.5 12.5h2M6.8 6.8l1.4 1.4M16.8 16.8l1.4 1.4M18.2 6.8l-1.4 1.4M8.2 16.8l-1.4 1.4" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/><path d="M13 23.5h10.5a4.2 4.2 0 0 0 .4-8.38A5.4 5.4 0 0 0 13.3 14a4.2 4.2 0 0 0-.3 9.5Z" fill="#cbd5e1"/></svg>'
+      },
+      "kisa-slaba": {
+        naziv: "Slaba kiša",
+        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${dropSvg(16, 19.5, 1.05)}</svg>`
+      },
+      "kisa-umerena": {
+        naziv: "Umerena kiša",
+        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${dropSvg(12.2, 19.5, 1.0)}${dropSvg(19.8, 19.5, 1.0)}</svg>`
+      },
+      "kisa-jaka": {
+        naziv: "Jaka kiša",
+        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${dropSvg(9.5, 19.5, 0.95)}${dropSvg(16, 19.5, 0.95)}${dropSvg(22.5, 19.5, 0.95)}</svg>`
+      },
+      "sneg-slab": {
+        naziv: "Slab sneg",
+        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${flakeSvg(16, 23.2, 3.3)}</svg>`
+      },
+      "sneg-umeren": {
+        naziv: "Umeren sneg",
+        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${flakeSvg(12, 23.2, 3.0)}${flakeSvg(20, 23.2, 3.0)}</svg>`
+      },
+      "sneg-jak": {
+        naziv: "Jak sneg",
+        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${flakeSvg(9.2, 23.2, 2.7)}${flakeSvg(16, 23.2, 2.7)}${flakeSvg(22.8, 23.2, 2.7)}</svg>`
+      },
+      "grmljavina-samo": {
+        naziv: "Grmljavina",
+        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_STORM}${boltSvg(17.5, 16.5)}</svg>`
+      },
+      "grmljavina-slaba": {
+        naziv: "Grmljavina i slaba kiša",
+        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_STORM}${boltSvg(13.5, 16.5)}${dropSvg(20.5, 19.5, 0.95)}</svg>`
+      },
+      "grmljavina-umerena": {
+        naziv: "Grmljavina i umerena kiša",
+        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_STORM}${boltSvg(11.5, 16.5)}${dropSvg(18, 19.5, 0.9)}${dropSvg(23, 19.5, 0.9)}</svg>`
+      },
+      "grmljavina-jaka": {
+        naziv: "Grmljavina i jaka kiša",
+        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_STORM}${boltSvg(9.5, 16.5)}${dropSvg(15.2, 19.5, 0.85)}${dropSvg(19.6, 19.5, 0.85)}${dropSvg(24, 19.5, 0.85)}</svg>`
+      },
+      "ledena-slaba": {
+        naziv: "Slaba ledena kiša",
+        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${dropSvg(12.5, 19.5, 0.95)}${iceDiamondSvg(20.2, 23.2)}</svg>`
+      },
+      "ledena-umerena": {
+        naziv: "Umerena ledena kiša",
+        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${dropSvg(10, 19.5, 0.9)}${dropSvg(15.5, 19.5, 0.9)}${iceDiamondSvg(22, 23.2)}</svg>`
+      },
+      "ledena-jaka": {
+        naziv: "Jaka ledena kiša",
+        svg: `<svg viewBox="0 0 32 32" fill="none">${CLOUD_TOP}${dropSvg(8.5, 19.5, 0.85)}${dropSvg(13, 19.5, 0.85)}${dropSvg(17.5, 19.5, 0.85)}${iceDiamondSvg(23.5, 23.2)}</svg>`
       }
     };
 
@@ -2114,45 +2173,62 @@ Ako želiš da uporediš sa lokalnim nizom ili ako nema interneta, dugmad ispod 
       }
     };
 
-    function mapWmoToIcon(code) {
-      if ([95, 96, 99].includes(code)) return "grmljavina";
-      if ([71, 73, 75, 77, 85, 86].includes(code)) return "sneg";
-      if ([56, 57, 66, 67].includes(code)) return "ledena";
-      if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) return "kisa";
+    function getIntensityLevelByMm(mm) {
+      const val = Number(mm || 0);
+      if (val >= 8) return "jaka";
+      if (val >= 2.5) return "umerena";
+      return "slaba";
+    }
+
+    function mapWmoAndMmToIcon(code, precipSum) {
+      const mm = Number(precipSum || 0);
+      const lvl = getIntensityLevelByMm(mm);
+
+      if ([95, 96, 99].includes(code)) {
+        if (mm <= 0.05) return "grmljavina-samo";
+        return "grmljavina-" + lvl;
+      }
+      if ([56, 57, 66, 67].includes(code)) {
+        return "ledena-" + lvl;
+      }
+      if ([71, 73, 75, 77, 85, 86].includes(code)) {
+        const snowLvl = lvl === "jaka" ? "jak" : (lvl === "umerena" ? "umeren" : "slab");
+        return "sneg-" + snowLvl;
+      }
+      if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) {
+        return "kisa-" + lvl;
+      }
+      if (mm >= 8) return "kisa-jaka";
+      if (mm >= 2.5) return "kisa-umerena";
+      if (mm > 0.2) return "kisa-slaba";
       if ([0, 1, 2].includes(code)) return "sunce";
       return "oblacno";
     }
 
-    function describeWmoCode(code) {
+    function describeWmoCode(code, precipSum) {
+      const mm = Number(precipSum || 0);
+      const lvl = getIntensityLevelByMm(mm);
+      if ([95, 96, 99].includes(code)) {
+        if (mm <= 0.05) return "grmljavina bez jačih padavina";
+        return `grmljavina i ${lvl === "jaka" ? "jaka kiša" : lvl === "umerena" ? "umerena kiša" : "slaba kiša"}`;
+      }
+      if ([56, 57, 66, 67].includes(code)) {
+        return `${lvl === "jaka" ? "jaka" : lvl === "umerena" ? "umerena" : "slaba"} ledena kiša`;
+      }
+      if ([71, 73, 75, 77, 85, 86].includes(code)) {
+        return `${lvl === "jaka" ? "jak" : lvl === "umerena" ? "umeren" : "slab"} sneg`;
+      }
+      if ([51, 53, 55, 61, 63, 65, 80, 81, 82].includes(code)) {
+        return `${lvl === "jaka" ? "jaka" : lvl === "umerena" ? "umerena" : "slaba"} kiša`;
+      }
+
       const map = {
         0: "vedro uz sunčane intervale",
         1: "uglavnom vedro i sunčano",
         2: "promenljivo oblačno uz sunčane periode",
         3: "potpuno oblačno",
         45: "magla u nižim predelima",
-        48: "magla sa injem",
-        51: "slaba rosulja",
-        53: "umerena rosulja",
-        55: "jača rosulja",
-        56: "slaba ledena rosulja",
-        57: "jača ledena rosulja",
-        61: "slaba kiša",
-        63: "umerena kiša",
-        65: "jača kiša",
-        66: "slaba ledena kiša",
-        67: "jača ledena kiša",
-        71: "slab sneg",
-        73: "umeren sneg",
-        75: "obilniji sneg",
-        77: "zrnast sneg / krupa",
-        80: "slabi pljuskovi kiše",
-        81: "umereni pljuskovi kiše",
-        82: "jači pljuskovi kiše",
-        85: "slabi snežni pljuskovi",
-        86: "jači snežni pljuskovi",
-        95: "grmljavina uz pljuskove",
-        96: "grmljavina sa slabim gradom",
-        99: "grmljavina sa jačim gradom"
+        48: "magla sa injem"
       };
       return map[code] || "promenljivo vreme";
     }
@@ -2168,6 +2244,15 @@ Ako želiš da uporediš sa lokalnim nizom ili ako nema interneta, dugmad ispod 
       return isoDateTime.split("T")[1].slice(0, 5);
     }
 
+    function updateLocationLabels() {
+      const tagEl = document.getElementById("bannerLocationTag");
+      const headEl = document.getElementById("locationHeading");
+      const subEl = document.getElementById("locationSubtitle");
+      if (tagEl) tagEl.textContent = `7-dnevni pregled • ${ACTIVE_LOCATION.name}`;
+      if (headEl) headEl.textContent = `Prognoza po danima — ${ACTIVE_LOCATION.name}`;
+      if (subEl) subEl.textContent = `Prognoza za narednih 7 dana (${ACTIVE_LOCATION.name})`;
+    }
+
     function setLiveStatusUI(text, isLive) {
       const statusEl = document.getElementById("liveStatusText");
       const btnLive = document.getElementById("btnLiveMode");
@@ -2179,16 +2264,39 @@ Ako želiš da uporediš sa lokalnim nizom ili ako nema interneta, dugmad ispod 
 
     function useLocalFallbackForecast() {
       USE_LIVE_MODE = false;
-      setLiveStatusUI("Režim: Lokalni / ručni niz podataka", false);
+      updateLocationLabels();
+      setLiveStatusUI(`Režim: Lokalni niz (${ACTIVE_LOCATION.name})`, false);
       renderDays();
     }
 
-    async function fetchCacakLiveForecast(showFeedback) {
-      USE_LIVE_MODE = true;
-      if (showFeedback) {
-        setLiveStatusUI("Osvežavam 7-dnevnu prognozu za Čačak uživo...", true);
+    function useDeviceGpsLocation() {
+      if (!navigator.geolocation) {
+        setLiveStatusUI(`GPS nije podržan — ostaje ${ACTIVE_LOCATION.name}`, USE_LIVE_MODE);
+        return;
       }
-      const url = `https://api.open-meteo.com/v1/forecast?latitude=${CACAK_COORDS.lat}&longitude=${CACAK_COORDS.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunshine_duration,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunrise,sunset,uv_index_max&hourly=temperature_2m,precipitation_probability&wind_speed_unit=ms&timezone=${encodeURIComponent(CACAK_COORDS.tz)}&forecast_days=7`;
+      setLiveStatusUI("Učitavam tvoju tačnu GPS lokaciju...", USE_LIVE_MODE);
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          ACTIVE_LOCATION.name = `Moja lokacija (${pos.coords.latitude.toFixed(4)}°, ${pos.coords.longitude.toFixed(4)}°)`;
+          ACTIVE_LOCATION.lat = pos.coords.latitude;
+          ACTIVE_LOCATION.lon = pos.coords.longitude;
+          updateLocationLabels();
+          fetchLiveForecast(true);
+        },
+        () => {
+          setLiveStatusUI(`Dozvola za GPS nije data — ostaje ${ACTIVE_LOCATION.name}`, USE_LIVE_MODE);
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    async function fetchLiveForecast(showFeedback) {
+      USE_LIVE_MODE = true;
+      updateLocationLabels();
+      if (showFeedback) {
+        setLiveStatusUI(`Osvežavam 7-dnevnu prognozu za ${ACTIVE_LOCATION.name} uživo...`, true);
+      }
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${ACTIVE_LOCATION.lat}&longitude=${ACTIVE_LOCATION.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,sunshine_duration,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunrise,sunset,uv_index_max&hourly=temperature_2m,precipitation_probability&wind_speed_unit=ms&timezone=${encodeURIComponent(ACTIVE_LOCATION.tz)}&forecast_days=7`;
 
       try {
         const res = await fetch(url, { cache: "no-store" });
@@ -2213,7 +2321,7 @@ Ako želiš da uporediš sa lokalnim nizom ili ako nema interneta, dugmad ispod 
           const sunriseStr = formatHhMm(d.sunrise[idx]);
           const sunsetStr = formatHhMm(d.sunset[idx]);
           const uvMax = Number(d.uv_index_max[idx] ?? 0).toFixed(0);
-          const desc = describeWmoCode(code);
+          const desc = describeWmoCode(code, precipSum);
 
           const getHourTemp = (hh) => {
             const targetPrefix = `${isoDate}T${String(hh).padStart(2, "0")}:00`;
@@ -2224,17 +2332,18 @@ Ako želiš da uporediš sa lokalnim nizom ili ako nema interneta, dugmad ispod 
             return "—";
           };
 
-          const opis = `Čačak (${isoDate}): očekuje se ${desc}. Maksimalna temperatura oko ${maxNum} °C, minimalna oko ${minNum} °C.
+          const opis = `${ACTIVE_LOCATION.name} (${isoDate}): očekuje se ${desc}. Maksimalna temperatura oko ${maxNum} °C, minimalna oko ${minNum} °C.
 
-Padavine: ${precipProb}% verovatnoća, ukupno ${precipSum.toFixed(1)} mm, oko ${sunHours} h sunca.
+Padavine: ${precipSum.toFixed(1)} mm (${precipProb}% verovatnoća), oko ${sunHours} h sunca.
 Delovi dana: prepodne ${getHourTemp(9)}, popodne ${getHourTemp(15)}, uveče ${getHourTemp(20)}, noću ${getHourTemp(23)}.
+Padavine: ${precipSum.toFixed(1)} mm.
 Vetar: maksimalno ${windMs} m/s sa ${windDir}, udari do ${gustMs} m/s.
-Sunce i UV: izlazak ${sunriseStr}, zalazak ${sunsetStr}, UV indeks ${uvMax}.`;
+Početak i kraj dana: početak dana ${sunriseStr}, kraj dana ${sunsetStr}, UV indeks ${uvMax}.`;
 
           return {
             id: "live-" + isoDate,
             isoDatum: isoDate,
-            icon: mapWmoToIcon(code),
+            icon: mapWmoAndMmToIcon(code, precipSum),
             min: formatTemp(minNum),
             max: formatTemp(maxNum),
             opis
@@ -2244,11 +2353,11 @@ Sunce i UV: izlazak ${sunriseStr}, zalazak ${sunsetStr}, UV indeks ${uvMax}.`;
         LIVE_FORECAST_ITEMS = mapped;
         const now = new Date();
         const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-        setLiveStatusUI(`Uživo za Čačak (Open-Meteo) • ažurirano u ${hhmm}`, true);
+        setLiveStatusUI(`Uživo za ${ACTIVE_LOCATION.name} (Open-Meteo) • ažurirano u ${hhmm}`, true);
         renderDays();
       } catch (err) {
         USE_LIVE_MODE = false;
-        setLiveStatusUI("Uživo API trenutno nedostupan — prikazan lokalni niz", false);
+        setLiveStatusUI(`Uživo API trenutno nedostupan — prikazan lokalni niz (${ACTIVE_LOCATION.name})`, false);
         renderDays();
       }
     }
@@ -2339,7 +2448,7 @@ Sunce i UV: izlazak ${sunriseStr}, zalazak ${sunsetStr}, UV indeks ${uvMax}.`;
         icon: "oblacno",
         min: avgMin !== null ? formatTemp(avgMin) : "—",
         max: avgMax !== null ? formatTemp(avgMax) : "—",
-        opis: `Privremeni proračun na osnovu prosečnih vrednosti trenutnog niza (min ${avgMin !== null ? formatTemp(avgMin) : "—"}, max ${avgMax !== null ? formatTemp(avgMax) : "—"}). Tačna prognoza za ovaj dan biće upisana pri sledećem ažuriranju.`
+        opis: `Privremeni proračun na osnovu prosečnih vrednosti trenutnog niza (min ${avgMin !== null ? formatTemp(avgMin) : "—"}, max ${avgMax !== null ? formatTemp(avgMax) : "—"}). Padavine: 0.0 mm. Vetar: slab promenljiv. Početak i kraj dana: zavisi od datuma.`
       };
     }
 
@@ -2378,7 +2487,10 @@ Sunce i UV: izlazak ${sunriseStr}, zalazak ${sunsetStr}, UV indeks ${uvMax}.`;
     }
 
     function isWetIcon(iconName) {
-      return ["kisa", "sneg", "susnezica", "ledena", "grmljavina"].includes(iconName);
+      return String(iconName || "").startsWith("kisa") ||
+        String(iconName || "").startsWith("sneg") ||
+        String(iconName || "").startsWith("grmljavina") ||
+        String(iconName || "").startsWith("ledena");
     }
 
     function updateWeekStats(dani) {
@@ -2451,24 +2563,26 @@ Sunce i UV: izlazak ${sunriseStr}, zalazak ${sunsetStr}, UV indeks ${uvMax}.`;
     }
 
     function getCardMiniMeta(opisText) {
-      const sunMatch = opisText.match(/(\d+\s*h\s*sunca)/i);
+      const mmMatch = opisText.match(/Padavine:\s*([0-9]+(?:[.,][0-9]+)?\s*mm)/i);
       const windMatch = opisText.match(/Vetar:\s*([^\n(]+)/i);
+      const dayBounds = opisText.match(/početak dana\s*(\d{2}:\d{2}),\s*kraj dana\s*(\d{2}:\d{2})/i);
       const parts = [];
-      if (sunMatch) parts.push("☀ " + sunMatch[1]);
+      if (mmMatch) parts.push("💧 " + mmMatch[1]);
       if (windMatch) parts.push("💨 " + windMatch[1].trim());
+      if (dayBounds) parts.push(`🌅 ${dayBounds[1]}–${dayBounds[2]}`);
       return parts.join(" • ");
     }
 
     function extractMetaChips(opisText) {
       const chips = [];
-      const sunMatch = opisText.match(/(\d+\s*h\s*sunca)/i);
+      const mmMatch = opisText.match(/Padavine:\s*([0-9]+(?:[.,][0-9]+)?\s*mm)/i);
       const windMatch = opisText.match(/Vetar:\s*([^\n.]+)/i);
-      const sunRiseSet = opisText.match(/(izlazak\s*\d{2}:\d{2},\s*zalazak\s*\d{2}:\d{2})/i);
+      const dayBounds = opisText.match(/početak dana\s*(\d{2}:\d{2}),\s*kraj dana\s*(\d{2}:\d{2})/i);
       const uvMatch = opisText.match(/(UV indeks\s*\d+[^.\n]*)/i);
 
-      if (sunMatch) chips.push("☀ " + sunMatch[1]);
-      if (windMatch) chips.push("💨 " + windMatch[1].trim());
-      if (sunRiseSet) chips.push("🕒 " + sunRiseSet[1].trim());
+      if (mmMatch) chips.push("💧 Padavine: " + mmMatch[1]);
+      if (windMatch) chips.push("💨 Vetar: " + windMatch[1].trim());
+      if (dayBounds) chips.push(`🌅 Početak–kraj dana: ${dayBounds[1]}–${dayBounds[2]}`);
       if (uvMatch) chips.push("🔆 " + uvMatch[1].trim());
       return chips;
     }
@@ -2988,13 +3102,14 @@ Trenutni pregled za aktivni niz:
       }
     });
 
+    updateLocationLabels();
     renderDays();
     renderNotes();
     renderFunTabs();
     Object.keys(TAB_SECTIONS).forEach(renderTopicSection);
     renderQuiz();
     renderGuides();
-    fetchCacakLiveForecast(false);
+    fetchLiveForecast(false);
   </script>
 </body>
 </html>
