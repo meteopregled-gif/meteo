@@ -15,12 +15,29 @@
       --accent: #e11d48;
       --accent-dark: #be123c;
       --accent-soft: #fff1f2;
+      --banner-grad: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      --brand-mark-grad: linear-gradient(135deg, #0f172a 0%, #e11d48 100%);
       --shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
       --radius: 16px;
       --ease-ios: cubic-bezier(0.25, 0.8, 0.25, 1);
       --ease-sheet: cubic-bezier(0.2, 0.9, 0.3, 1);
       --ease-tactile: cubic-bezier(0.32, 0.72, 0, 1);
       --ease-spring: cubic-bezier(0.22, 1.15, 0.36, 1);
+    }
+
+    body.holiday-theme {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --muted: #52637a;
+      --border: #dce5f0;
+      --accent: #c81e3a;
+      --accent-dark: #9f1229;
+      --accent-soft: #fff1f3;
+      --banner-grad: linear-gradient(135deg, #0b192c 0%, #14362d 55%, #2a1424 100%);
+      --brand-mark-grad: linear-gradient(135deg, #14532d 0%, #c81e3a 100%);
+      --shadow: 0 4px 16px rgba(11, 25, 44, 0.06);
     }
 
     * {
@@ -39,6 +56,7 @@
       line-height: 1.55;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+      transition: background 0.35s var(--ease-ios), color 0.35s var(--ease-ios);
     }
 
     button,
@@ -142,6 +160,10 @@
       transform: translateZ(0);
     }
 
+    body.holiday-theme .topbar {
+      border-bottom: 1px solid rgba(200, 30, 58, 0.2);
+    }
+
     .brand {
       display: inline-flex;
       align-items: center;
@@ -173,13 +195,13 @@
       width: 30px;
       height: 30px;
       border-radius: 9px;
-      background: linear-gradient(135deg, #0f172a 0%, #e11d48 100%);
+      background: var(--brand-mark-grad);
       color: #ffffff;
       display: grid;
       place-items: center;
       flex-shrink: 0;
       box-shadow: 0 3px 8px rgba(15, 23, 42, 0.16);
-      transition: transform 0.42s var(--ease-spring), box-shadow 0.34s var(--ease-ios);
+      transition: transform 0.42s var(--ease-spring), box-shadow 0.34s var(--ease-ios), background 0.35s var(--ease-ios);
       will-change: transform;
     }
 
@@ -423,7 +445,7 @@
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
-      box-shadow: 0 6px 16px rgba(225, 29, 72, 0.25);
+      box-shadow: 0 6px 16px rgba(200, 30, 58, 0.24);
     }
 
     .view-panel {
@@ -484,8 +506,12 @@
       transition: box-shadow 0.34s var(--ease-ios), border-color 0.34s var(--ease-ios);
     }
 
+    body.holiday-theme .lead-card {
+      border-color: rgba(20, 83, 45, 0.22);
+    }
+
     .lead-banner {
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      background: var(--banner-grad);
       color: #fff;
       padding: 18px 20px;
       border-radius: var(--radius) var(--radius) 0 0;
@@ -494,10 +520,11 @@
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
+      transition: background 0.35s var(--ease-ios);
     }
 
     .lead-banner .tag {
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.15);
       padding: 5px 11px;
       border-radius: 999px;
       font-size: 12px;
@@ -508,8 +535,45 @@
 
     .lead-banner .range {
       font-size: 13px;
-      color: #cbd5e1;
+      color: #e2e8f0;
       font-weight: 600;
+    }
+
+    .holiday-ribbon {
+      margin-top: 12px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(20, 83, 45, 0.08) 0%, rgba(200, 30, 58, 0.08) 100%);
+      border: 1px solid rgba(200, 30, 58, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .holiday-ribbon.hidden {
+      display: none;
+    }
+
+    .holiday-countdowns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .holiday-chip {
+      background: var(--surface);
+      border: 1px solid rgba(20, 83, 45, 0.22);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #14532d;
+      font-variant-numeric: tabular-nums;
     }
 
     .lead-body {
@@ -580,6 +644,12 @@
       background: var(--accent-soft);
       border-color: #fecdd3;
       color: var(--accent-dark);
+    }
+
+    .insight-pill.holiday {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      color: #166534;
     }
 
     .week-stats {
@@ -681,7 +751,7 @@
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
-      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.22);
+      box-shadow: 0 4px 12px rgba(200, 30, 58, 0.22);
     }
 
     .city-search-wrap {
@@ -1007,7 +1077,7 @@
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
-      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.22);
+      box-shadow: 0 4px 12px rgba(200, 30, 58, 0.22);
     }
 
     .day-card {
@@ -1026,6 +1096,10 @@
       transition: transform 0.36s var(--ease-spring), box-shadow 0.32s var(--ease-ios), border-color 0.32s var(--ease-ios), background 0.28s var(--ease-ios), padding 0.26s var(--ease-ios);
       animation: cardRise 0.4s var(--ease-sheet) both;
       will-change: transform;
+    }
+
+    body.holiday-theme .day-card {
+      border-left: 4px solid #14532d;
     }
 
     .day-card.compact {
@@ -1148,6 +1222,12 @@
       background: var(--accent-soft);
       color: var(--accent-dark);
       border-color: #fecdd3;
+    }
+
+    .rel-badge.holiday-day {
+      background: #f0fdf4;
+      color: #166534;
+      border-color: #bbf7d0;
     }
 
     .rhmz-bang-badge {
@@ -1396,7 +1476,7 @@
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
-      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.22);
+      box-shadow: 0 4px 12px rgba(200, 30, 58, 0.22);
     }
 
     .fun-panel {
@@ -1987,7 +2067,7 @@
     }
   </style>
 </head>
-<body>
+<body class="holiday-theme">
   <header class="topbar">
     <a class="brand" href="#top" onclick="switchMainView('prognoza')">
       <span class="brand-mark" aria-hidden="true">
@@ -2056,6 +2136,11 @@
           <h2 id="locationHeading">Pregled vremena po danima</h2>
           <p id="leadIntroText">Lista uvek čuva 7 dana. Klikni na dan za grafike temperature i padavina, satni pregled, preporuku oblačenja, kopiranje izveštaja i pun opis.</p>
 
+          <div class="holiday-ribbon" id="holidayRibbon">
+            <span id="holidayGreetingText">🎄 Praznični zimski režim</span>
+            <div class="holiday-countdowns" id="holidayCountdowns"></div>
+          </div>
+
           <div class="fallback-notice hidden" id="fallbackNotice" role="status" aria-live="polite"></div>
 
           <div class="insight-strip" id="insightStrip"></div>
@@ -2070,6 +2155,7 @@
             <div class="controls-top-row">
               <span class="live-status-text" id="liveStatusText" role="status" aria-live="polite">Uživo prognoza</span>
               <div class="live-btns">
+                <button class="live-mini-btn active" id="btnHolidayMode" type="button" onclick="toggleHolidayMode()">Praznici 🎄</button>
                 <button class="live-mini-btn active" id="btnLiveMode" type="button" onclick="fetchLiveForecast(true)">Osveži uživo</button>
                 <button class="live-mini-btn" id="btnGpsMode" type="button" onclick="useDeviceGpsLocation()">GPS</button>
                 <button class="live-mini-btn" id="btnLocalMode" type="button" onclick="useLocalFallbackForecast('Korisnik je izabrao lokalni niz.')">Lokalni niz</button>
@@ -2184,7 +2270,7 @@
           class="search-input"
           id="meteoSearchInput"
           type="search"
-          placeholder="Pretraži pojave, oblake, rekorde ili rečnik (npr. virga, halo, inverzija, košava)..."
+          placeholder="Pretraži pojmove, oblake, rekorde ili rečnik (npr. virga, halo, inverzija, košava)..."
           oninput="renderSearchHits(this.value)"
         >
       </div>
@@ -2232,7 +2318,7 @@
           <span class="dot"></span>
           <span class="dot"></span>
         </div>
-        <p class="section-sub">Praktične smernice za hladne dane, padavine i boravak napolju</p>
+        <p class="section-sub">Praktične smernice za hladne dane, praznična putovanja, padavine i boravak napolju</p>
       </div>
       <div class="fun-tabs-bar" id="bioTabsBar" role="tablist" aria-label="Tabovi biometeorologije i saveta"></div>
       <div class="fun-panel" id="bioPanel" role="tabpanel"></div>
@@ -2385,6 +2471,7 @@
     let COMPARE_PAIR = { a: "Čačak", b: "Beograd" };
     const COMPARE_SNAPSHOTS = {};
 
+    let HOLIDAY_MODE = true;
     let USE_LIVE_MODE = true;
     let COMPACT_MODE = false;
     let CURRENT_MODAL_DAY = null;
@@ -2586,6 +2673,20 @@
         kategorija: "Zimske pojave",
         naslov: "Kako nastaje ledena kiša",
         tekst: "Nastaje kada pahulje prođu kroz topliji sloj vazduha iznad nule i otope se u kapi kiše, a zatim padnu u tanak sloj vazduha i podloge ispod 0°C gde se lede u kontaktu sa površinom."
+      },
+      {
+        id: "fun-praznici-vedra-noc",
+        tabNaziv: "Vedra zimska noć",
+        kategorija: "Praznici i zima",
+        naslov: "Zašto su vedre praznične noći često najhladnije",
+        tekst: "Kada nema oblaka, toplota se neometano zrači sa tla u atmosferu, pa se temperatura tokom noći i ranog jutra spušta najniže — baš u vreme prazničnih šetnji i jutarnjih polazaka."
+      },
+      {
+        id: "fun-inje",
+        tabNaziv: "Inje na granama",
+        kategorija: "Praznici i zima",
+        naslov: "Kako nastaje belo inje na granama",
+        tekst: "Inje nastaje kada sitne prehlađene kapi magle ili niske oblačnosti dodirnu hladne površine ispod 0°C i odmah se zalede u bele kristalne naslage, često uz slab vetar."
       }
     ];
 
@@ -2715,6 +2816,13 @@
             tekst: "Pregled ključnih dnevnih uslova iz aktivnog 7-dnevnog niza (mraz, padavine, sneg na tlu i kvalitet vazduha):"
           },
           {
+            id: "bio-praznici-put",
+            tabNaziv: "Praznici i putovanja",
+            kategorija: "Saveti • Praznici",
+            naslov: "Saveti za praznična putovanja i večernje izlaske",
+            tekst: "Tokom prazničnih dana i večeri temperatura brzo pada čim zađe sunce, posebno u kotlinama i pored reka. Ako putuješ ka planinama ili krećeš ranije ujutru, računaj na jutarnji mraz, poledicu na mostovima i senovitim deonicama i obaveznu zimsku opremu."
+          },
+          {
             id: "bio-hladnoca",
             tabNaziv: "Hladnoća i vetar",
             kategorija: "Saveti",
@@ -2788,6 +2896,73 @@
       }
     }
 
+    function getDaysUntilDate(month, day) {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let target = new Date(today.getFullYear(), month - 1, day);
+      if (target < today) {
+        target = new Date(today.getFullYear() + 1, month - 1, day);
+      }
+      return Math.round((target - today) / (1000 * 60 * 60 * 24));
+    }
+
+    function formatCountdownLabel(name, days) {
+      if (days === 0) return `${name}: danas!`;
+      if (days === 1) return `${name}: sutra`;
+      return `${name}: za ${days} d`;
+    }
+
+    function getHolidayBadgeForDate(dateObj) {
+      if (!HOLIDAY_MODE || !dateObj) return null;
+      const m = dateObj.getMonth() + 1;
+      const d = dateObj.getDate();
+      if (m === 12 && d === 31) return "DOČEK";
+      if (m === 1 && d === 1) return "NOVA GODINA";
+      if (m === 1 && d === 6) return "BADNJI DAN";
+      if (m === 1 && d === 7) return "BOŽIĆ";
+      return null;
+    }
+
+    function syncHolidayUI() {
+      document.body.classList.toggle("holiday-theme", Boolean(HOLIDAY_MODE));
+      const btn = document.getElementById("btnHolidayMode");
+      if (btn) btn.classList.toggle("active", Boolean(HOLIDAY_MODE));
+
+      const ribbon = document.getElementById("holidayRibbon");
+      if (!ribbon) return;
+      if (!HOLIDAY_MODE) {
+        ribbon.classList.add("hidden");
+        return;
+      }
+
+      ribbon.classList.remove("hidden");
+      const dNewYear = getDaysUntilDate(1, 1);
+      const dBadnji = getDaysUntilDate(1, 6);
+      const dBozic = getDaysUntilDate(1, 7);
+
+      const greetingEl = document.getElementById("holidayGreetingText");
+      if (greetingEl) {
+        greetingEl.textContent = "🎄 Praznični zimski režim • Nova godina i Božić";
+      }
+
+      const countsEl = document.getElementById("holidayCountdowns");
+      if (countsEl) {
+        countsEl.innerHTML = [
+          `<span class="holiday-chip">${escapeHtml(formatCountdownLabel("Nova god.", dNewYear))}</span>`,
+          `<span class="holiday-chip">${escapeHtml(formatCountdownLabel("Badnji dan", dBadnji))}</span>`,
+          `<span class="holiday-chip">${escapeHtml(formatCountdownLabel("Božić", dBozic))}</span>`
+        ].join("");
+      }
+    }
+
+    function toggleHolidayMode() {
+      HOLIDAY_MODE = !HOLIDAY_MODE;
+      savePrefs();
+      syncHolidayUI();
+      triggerPulseOnEl(document.getElementById("btnHolidayMode"));
+      renderDays();
+    }
+
     function syncScrollRailHints() {
       document.querySelectorAll(".scroll-rail-wrap").forEach(wrap => {
         const scroller = wrap.querySelector(".page-switch-bar, .filter-bar, .fun-tabs-bar");
@@ -2804,6 +2979,7 @@
           filter: TRENUTNI_FILTER,
           view: TRENUTNI_VIEW,
           compact: COMPACT_MODE,
+          holidayMode: HOLIDAY_MODE,
           compareOpen: COMPARE_OPEN,
           comparePair: { ...COMPARE_PAIR }
         }));
@@ -2823,6 +2999,9 @@
           }
           if (parsed && typeof parsed.compact === "boolean") {
             COMPACT_MODE = parsed.compact;
+          }
+          if (parsed && typeof parsed.holidayMode === "boolean") {
+            HOLIDAY_MODE = parsed.holidayMode;
           }
           if (parsed && typeof parsed.compareOpen === "boolean") {
             COMPARE_OPEN = parsed.compareOpen;
@@ -3864,6 +4043,8 @@ Zanimljivost: ${zanimljivost}`;
     }
 
     function getRelativeDayLabel(dateObj) {
+      const holidayLabel = getHolidayBadgeForDate(dateObj);
+      if (holidayLabel) return { text: holidayLabel, cls: "holiday-day" };
       const diffDays = getDayOffsetFromToday(dateObj);
       if (diffDays === 0) return { text: "DANAS", cls: "today" };
       if (diffDays === 1) return { text: "SUTRA", cls: "" };
@@ -4195,6 +4376,15 @@ Zanimljivost: ${zanimljivost}`;
       if (!stripEl || dani.length === 0) return;
 
       const pills = [];
+      if (HOLIDAY_MODE) {
+        const dNewYear = getDaysUntilDate(1, 1);
+        const dBozic = getDaysUntilDate(1, 7);
+        const nextHoliday = dNewYear <= dBozic
+          ? formatCountdownLabel("Nova godina", dNewYear)
+          : formatCountdownLabel("Božić", dBozic);
+        pills.push(`<span class="insight-pill holiday">🎄 ${escapeHtml(nextHoliday)}</span>`);
+      }
+
       const todayMax = parseTempNum(dani[0].max);
       if (todayMax !== null && avgMax !== null) {
         const diff = todayMax - avgMax;
@@ -4293,6 +4483,7 @@ Zanimljivost: ${zanimljivost}`;
     let AKTIVNI_DANI = [];
 
     function renderDays() {
+      syncHolidayUI();
       AKTIVNI_DANI = getAktivniDani();
       updateWeekStats(AKTIVNI_DANI);
       syncFilterButtonsUI();
@@ -5048,6 +5239,7 @@ Zanimljivost: ${zanimljivost}`;
     });
 
     loadSavedPrefs();
+    syncHolidayUI();
     updateLocationLabels();
     renderFavoritesRow();
     const initialCache = readForecastCache(ACTIVE_LOCATION);
