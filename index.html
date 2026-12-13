@@ -67,7 +67,8 @@
     a:focus-visible,
     .city-search-input:focus-visible,
     .search-input:focus-visible,
-    .notes-textarea:focus-visible {
+    .notes-textarea:focus-visible,
+    .compare-select:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
@@ -853,6 +854,103 @@
 
     .fav-chip-del:active {
       transform: scale3d(0.84, 0.84, 1);
+    }
+
+    .compare-box {
+      margin-top: 2px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .compare-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .compare-select {
+      flex: 1;
+      min-width: 120px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-family: inherit;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .compare-city-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+      animation: tabPanelIn 0.3s var(--ease-sheet) both;
+    }
+
+    .compare-city-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .compare-city-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .compare-temps {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--accent-dark);
+    }
+
+    .compare-cond {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .compare-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .compare-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: #334155;
     }
 
     .filter-row-wrap {
@@ -1975,6 +2073,7 @@
                 <button class="live-mini-btn active" id="btnLiveMode" type="button" onclick="fetchLiveForecast(true)">Osveži uživo</button>
                 <button class="live-mini-btn" id="btnGpsMode" type="button" onclick="useDeviceGpsLocation()">GPS</button>
                 <button class="live-mini-btn" id="btnLocalMode" type="button" onclick="useLocalFallbackForecast('Korisnik je izabrao lokalni niz.')">Lokalni niz</button>
+                <button class="live-mini-btn" id="btnCompareToggle" type="button" onclick="toggleComparePanel()">Uporedi 2 mesta</button>
                 <a class="live-mini-btn" href="https://www.hidmet.gov.rs/ciril/osmotreni/radarska.php" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Radar RHMZ ↗</a>
               </div>
             </div>
@@ -1993,6 +2092,16 @@
             </div>
 
             <div class="favorites-row" id="favoritesRow"></div>
+
+            <div class="compare-box" id="compareBox" style="display:none">
+              <div class="compare-controls">
+                <select class="compare-select" id="compareSelectA" aria-label="Prvo mesto za poređenje" onchange="onCompareSelectionChange()"></select>
+                <button class="live-mini-btn" type="button" onclick="swapCompareCities()" title="Zameni mesta">⇄ Zameni</button>
+                <select class="compare-select" id="compareSelectB" aria-label="Drugo mesto za poređenje" onchange="onCompareSelectionChange()"></select>
+                <button class="live-mini-btn" type="button" onclick="refreshComparedCities()">Osveži oba</button>
+              </div>
+              <div class="compare-grid" id="compareGrid"></div>
+            </div>
           </div>
         </div>
       </article>
@@ -2244,7 +2353,7 @@
   </div>
 
   <footer>
-    MeteoPregled • Podaci uživo: Open-Meteo • Referentni izvori: RHMZ i zajednica
+    MeteoPregled • Podaci uživo i keš: Open-Meteo • Referentni izvori: RHMZ i zajednica
   </footer>
 
   <script>
@@ -2253,6 +2362,7 @@
     const PREFS_STORAGE_KEY = "meteopregled_prefs_v1";
     const NOTES_STORAGE_KEY = "meteopregled_user_notes_v1";
     const LOC_STORAGE_KEY = "meteopregled_location_v1";
+    const FORECAST_CACHE_KEY = "meteopregled_forecast_cache_v1";
 
     const DEFAULT_FAVORITE_LOCATIONS = [
       { name: "Čačak", lat: 43.8914, lon: 20.3497, tz: "Europe/Belgrade" },
@@ -2270,6 +2380,10 @@
     let SAVED_LOCATIONS = DEFAULT_FAVORITE_LOCATIONS.map(item => ({ ...item }));
     let CITY_SEARCH_TIMER = null;
     let LAST_CITY_CANDIDATES = [];
+
+    let COMPARE_OPEN = false;
+    let COMPARE_PAIR = { a: "Čačak", b: "Beograd" };
+    const COMPARE_SNAPSHOTS = {};
 
     let USE_LIVE_MODE = true;
     let COMPACT_MODE = false;
@@ -2485,10 +2599,10 @@
       },
       {
         id: "portal-openmeteo",
-        izvor: "Open-Meteo • Uživo API",
-        datum: "Dinamički model",
+        izvor: "Open-Meteo • Uživo API i keš",
+        datum: "Dinamički model + lokalni keš",
         naslov: "Dnevni i satni model prognoze i kvalitet vazduha",
-        tekst: "Aplikacija koristi Open-Meteo servise za 7-dnevne dnevne i satne nizove temperature, padavina, vetra, UV indeksa i evropskog indeksa kvaliteta vazduha (AQI)."
+        tekst: "Aplikacija koristi Open-Meteo servise za 7-dnevne dnevne i satne nizove temperature, padavina, vetra, UV indeksa i evropskog indeksa kvaliteta vazduha (AQI), uz čuvanje poslednjih učitanih podataka u pregledaču za rad i bez interneta."
       }
     ];
 
@@ -2646,10 +2760,10 @@
           },
           {
             id: "arhiva-sistem",
-            tabNaziv: "Automatski ciklus",
+            tabNaziv: "Automatski ciklus i keš",
             kategorija: "Arhiva i beleške",
-            naslov: "Automatski 7-dnevni ciklus",
-            tekst: "Lista se automatski oslanja na trenutni datum uređaja i osvežava podatke iz Open-Meteo servisa uz rezervni lokalni niz ako mreža nije dostupna."
+            naslov: "Automatski 7-dnevni ciklus i keš bez interneta",
+            tekst: "Lista se automatski oslanja na trenutni datum uređaja, osvežava podatke iz Open-Meteo servisa i čuva poslednji uspešan niz u kešu pregledača kako bi poslednji podaci bili dostupni i bez interneta."
           }
         ]
       }
@@ -2689,7 +2803,9 @@
         localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({
           filter: TRENUTNI_FILTER,
           view: TRENUTNI_VIEW,
-          compact: COMPACT_MODE
+          compact: COMPACT_MODE,
+          compareOpen: COMPARE_OPEN,
+          comparePair: { ...COMPARE_PAIR }
         }));
       } catch (e) {}
     }
@@ -2707,6 +2823,12 @@
           }
           if (parsed && typeof parsed.compact === "boolean") {
             COMPACT_MODE = parsed.compact;
+          }
+          if (parsed && typeof parsed.compareOpen === "boolean") {
+            COMPARE_OPEN = parsed.compareOpen;
+          }
+          if (parsed && parsed.comparePair && typeof parsed.comparePair.a === "string" && typeof parsed.comparePair.b === "string") {
+            COMPARE_PAIR = { a: parsed.comparePair.a, b: parsed.comparePair.b };
           }
         }
       } catch (e) {}
@@ -2726,6 +2848,77 @@
           }
         }
       } catch (e) {}
+    }
+
+    function buildLocationCacheKey(loc) {
+      const namePart = String((loc && loc.name) || "").trim().toLowerCase();
+      const latNum = Number((loc && loc.lat) ?? 0).toFixed(2);
+      const lonNum = Number((loc && loc.lon) ?? 0).toFixed(2);
+      return `${namePart}|${latNum}|${lonNum}`;
+    }
+
+    function formatNowStamp() {
+      const now = new Date();
+      return `${now.getDate()}.${now.getMonth() + 1}. ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function writeForecastCache(loc, items, hourlyMap, stampText) {
+      try {
+        const raw = localStorage.getItem(FORECAST_CACHE_KEY);
+        const cache = raw ? JSON.parse(raw) : {};
+        const key = buildLocationCacheKey(loc);
+        cache[key] = {
+          locationName: (loc && loc.name) || "",
+          savedAtIso: new Date().toISOString(),
+          savedAtLabel: stampText || formatNowStamp(),
+          items: Array.isArray(items) ? items : [],
+          hourlyByDay: hourlyMap && typeof hourlyMap === "object" ? hourlyMap : {}
+        };
+        const keys = Object.keys(cache);
+        if (keys.length > 10) {
+          keys.sort((k1, k2) => String(cache[k1].savedAtIso || "").localeCompare(String(cache[k2].savedAtIso || "")));
+          keys.slice(0, keys.length - 10).forEach(oldKey => delete cache[oldKey]);
+        }
+        localStorage.setItem(FORECAST_CACHE_KEY, JSON.stringify(cache));
+      } catch (e) {}
+    }
+
+    function readForecastCache(loc) {
+      try {
+        const raw = localStorage.getItem(FORECAST_CACHE_KEY);
+        if (!raw) return null;
+        const cache = JSON.parse(raw);
+        if (!cache || typeof cache !== "object") return null;
+        const exactKey = buildLocationCacheKey(loc);
+        if (cache[exactKey] && Array.isArray(cache[exactKey].items) && cache[exactKey].items.length > 0) {
+          return cache[exactKey];
+        }
+        const targetName = String((loc && loc.name) || "").trim().toLowerCase();
+        if (targetName) {
+          const byName = Object.values(cache).find(
+            entry => entry && String(entry.locationName || "").trim().toLowerCase() === targetName && Array.isArray(entry.items) && entry.items.length > 0
+          );
+          if (byName) return byName;
+        }
+        return null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function applyCachedForecastForActiveLocation(reasonPrefix = "Nema internet veze") {
+      const cached = readForecastCache(ACTIVE_LOCATION);
+      if (!cached) return false;
+      LIVE_FORECAST_ITEMS = cached.items;
+      LIVE_HOURLY_BY_DAY = cached.hourlyByDay || {};
+      USE_LIVE_MODE = true;
+      updateLocationLabels();
+      const stamp = cached.savedAtLabel || "ranije";
+      const placePrefix = ACTIVE_LOCATION.name ? `${ACTIVE_LOCATION.name} • ` : "";
+      setLiveStatusUI(`${placePrefix}keš • ${stamp}`, false);
+      setFallbackNotice(`${reasonPrefix} — prikazani su poslednji sačuvani podaci (${stamp}).`);
+      renderDays();
+      return true;
     }
 
     function syncCompactButtonUI() {
@@ -2821,6 +3014,7 @@
       }
       saveLocationState();
       renderFavoritesRow();
+      syncCompareControls();
     }
 
     function removeFavoriteLocation(idx, ev) {
@@ -2829,12 +3023,14 @@
       SAVED_LOCATIONS.splice(idx, 1);
       saveLocationState();
       renderFavoritesRow();
+      syncCompareControls();
     }
 
     function restoreDefaultFavorites() {
       SAVED_LOCATIONS = DEFAULT_FAVORITE_LOCATIONS.map(item => ({ ...item }));
       saveLocationState();
       renderFavoritesRow();
+      syncCompareControls();
     }
 
     function selectFavoriteLocation(idx) {
@@ -2848,6 +3044,224 @@
       updateLocationLabels();
       renderFavoritesRow();
       fetchLiveForecast(true);
+    }
+
+    function getAvailableCompareLocations() {
+      const list = [];
+      const seen = new Set();
+      const pushUnique = (loc) => {
+        if (!loc || !loc.name) return;
+        const key = String(loc.name).trim().toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        list.push({
+          name: String(loc.name).trim(),
+          lat: Number(loc.lat),
+          lon: Number(loc.lon),
+          tz: loc.tz || "Europe/Belgrade"
+        });
+      };
+      pushUnique(ACTIVE_LOCATION);
+      SAVED_LOCATIONS.forEach(pushUnique);
+      DEFAULT_FAVORITE_LOCATIONS.forEach(pushUnique);
+      return list;
+    }
+
+    function syncCompareControls() {
+      const box = document.getElementById("compareBox");
+      const btn = document.getElementById("btnCompareToggle");
+      if (btn) btn.classList.toggle("active", COMPARE_OPEN);
+      if (!box) return;
+      box.style.display = COMPARE_OPEN ? "flex" : "none";
+      if (!COMPARE_OPEN) return;
+
+      const pool = getAvailableCompareLocations();
+      if (pool.length === 0) return;
+
+      if (!pool.some(p => p.name === COMPARE_PAIR.a)) {
+        COMPARE_PAIR.a = pool[0].name;
+      }
+      if (!pool.some(p => p.name === COMPARE_PAIR.b)) {
+        const alt = pool.find(p => p.name !== COMPARE_PAIR.a) || pool[0];
+        COMPARE_PAIR.b = alt.name;
+      }
+
+      const selA = document.getElementById("compareSelectA");
+      const selB = document.getElementById("compareSelectB");
+      if (selA && selB) {
+        const optsHtml = pool.map(p => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`).join("");
+        selA.innerHTML = optsHtml;
+        selB.innerHTML = optsHtml;
+        selA.value = COMPARE_PAIR.a;
+        selB.value = COMPARE_PAIR.b;
+      }
+
+      renderCompareCards();
+    }
+
+    function toggleComparePanel() {
+      COMPARE_OPEN = !COMPARE_OPEN;
+      savePrefs();
+      syncCompareControls();
+      triggerPulseOnEl(document.getElementById("btnCompareToggle"));
+      if (COMPARE_OPEN) {
+        refreshComparedCities();
+      }
+    }
+
+    function onCompareSelectionChange() {
+      const selA = document.getElementById("compareSelectA");
+      const selB = document.getElementById("compareSelectB");
+      if (selA) COMPARE_PAIR.a = selA.value;
+      if (selB) COMPARE_PAIR.b = selB.value;
+      savePrefs();
+      renderCompareCards();
+      refreshComparedCities();
+    }
+
+    function swapCompareCities() {
+      const tmp = COMPARE_PAIR.a;
+      COMPARE_PAIR.a = COMPARE_PAIR.b;
+      COMPARE_PAIR.b = tmp;
+      savePrefs();
+      syncCompareControls();
+    }
+
+    async function fetchSingleCitySnapshot(loc) {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max&wind_speed_unit=ms&timezone=${encodeURIComponent(loc.tz || "Europe/Belgrade")}&forecast_days=1`;
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      const d = data && data.daily;
+      if (!d || !Array.isArray(d.time) || d.time.length === 0) throw new Error("No daily data");
+
+      const code = Number(d.weather_code[0] ?? 3);
+      const minNum = Math.round(Number(d.temperature_2m_min[0] ?? 0));
+      const maxNum = Math.round(Number(d.temperature_2m_max[0] ?? 0));
+      const precipSum = Number(d.precipitation_sum[0] ?? 0);
+      const precipProb = Math.round(Number(d.precipitation_probability_max[0] ?? 0));
+      const gustMs = Number(d.wind_gusts_10m_max[0] ?? 0).toFixed(1);
+      const iconKey = mapWmoAndMmToIcon(code, precipSum, maxNum);
+      const condLabel = describeWmoCode(code, precipSum, minNum, maxNum);
+
+      const snap = {
+        name: loc.name,
+        icon: iconKey,
+        min: formatTemp(minNum),
+        max: formatTemp(maxNum),
+        condition: condLabel,
+        precipProb,
+        precipMm: precipSum.toFixed(1),
+        gustMs,
+        updatedAt: formatNowStamp(),
+        source: "uživo"
+      };
+      COMPARE_SNAPSHOTS[loc.name.toLowerCase()] = snap;
+      return snap;
+    }
+
+    function getFallbackSnapshotForCity(loc) {
+      const key = loc.name.toLowerCase();
+      if (COMPARE_SNAPSHOTS[key]) return COMPARE_SNAPSHOTS[key];
+
+      if (ACTIVE_LOCATION.name.toLowerCase() === key && Array.isArray(LIVE_FORECAST_ITEMS) && LIVE_FORECAST_ITEMS.length > 0) {
+        const first = LIVE_FORECAST_ITEMS[0];
+        const ik = IKONICE[first.icon] || IKONICE.oblacno;
+        return {
+          name: loc.name,
+          icon: first.icon,
+          min: first.min,
+          max: first.max,
+          condition: ik.naziv,
+          precipProb: Number(first.precipProb || 0),
+          precipMm: "0.0",
+          gustMs: Number(first.gustMs || 0).toFixed(1),
+          updatedAt: "trenutni prikaz",
+          source: "niz"
+        };
+      }
+
+      const cached = readForecastCache(loc);
+      if (cached && Array.isArray(cached.items) && cached.items.length > 0) {
+        const first = cached.items[0];
+        const ik = IKONICE[first.icon] || IKONICE.oblacno;
+        return {
+          name: loc.name,
+          icon: first.icon,
+          min: first.min,
+          max: first.max,
+          condition: ik.naziv,
+          precipProb: Number(first.precipProb || 0),
+          precipMm: "0.0",
+          gustMs: Number(first.gustMs || 0).toFixed(1),
+          updatedAt: cached.savedAtLabel || "keš",
+          source: "keš"
+        };
+      }
+
+      const base = PROGNOZA[0];
+      const ik = IKONICE[base.icon] || IKONICE.oblacno;
+      return {
+        name: loc.name,
+        icon: base.icon,
+        min: base.min,
+        max: base.max,
+        condition: ik.naziv,
+        precipProb: Number(base.precipProb || 0),
+        precipMm: "0.0",
+        gustMs: "3.0",
+        updatedAt: "lokalno",
+        source: "lokalno"
+      };
+    }
+
+    function renderCompareCards() {
+      const grid = document.getElementById("compareGrid");
+      if (!grid || !COMPARE_OPEN) return;
+
+      const pool = getAvailableCompareLocations();
+      const locA = pool.find(p => p.name === COMPARE_PAIR.a) || pool[0];
+      const locB = pool.find(p => p.name === COMPARE_PAIR.b) || pool[1] || pool[0];
+      if (!locA || !locB) return;
+
+      const snapA = getFallbackSnapshotForCity(locA);
+      const snapB = getFallbackSnapshotForCity(locB);
+
+      const renderCard = (snap) => {
+        const ik = IKONICE[snap.icon] || IKONICE.oblacno;
+        const maxEmoji = getTempEmoji(snap.max);
+        return `
+          <div class="compare-city-card">
+            <div class="compare-city-head">
+              <div style="display:flex;align-items:center;gap:8px">
+                <div class="wx-icon" style="width:34px;height:34px" aria-hidden="true">${ik.svg}</div>
+                <div>
+                  <div class="compare-city-name">${escapeHtml(snap.name)}</div>
+                  <div class="compare-cond">${escapeHtml(snap.condition)}</div>
+                </div>
+              </div>
+              <div class="compare-temps">${snap.min} / ${snap.max}${maxEmoji ? " " + maxEmoji : ""}</div>
+            </div>
+            <div class="compare-meta-row">
+              <span class="compare-pill">💧 ${snap.precipProb}% (${snap.precipMm} mm)</span>
+              <span class="compare-pill">💨 Udari ${snap.gustMs} m/s</span>
+              <span class="compare-pill">${escapeHtml(snap.source)} • ${escapeHtml(snap.updatedAt)}</span>
+            </div>
+          </div>
+        `;
+      };
+
+      grid.innerHTML = renderCard(snapA) + renderCard(snapB);
+    }
+
+    async function refreshComparedCities() {
+      if (!COMPARE_OPEN) return;
+      const pool = getAvailableCompareLocations();
+      const locA = pool.find(p => p.name === COMPARE_PAIR.a);
+      const locB = pool.find(p => p.name === COMPARE_PAIR.b);
+      const targets = [locA, locB].filter(Boolean);
+      await Promise.allSettled(targets.map(loc => fetchSingleCitySnapshot(loc)));
+      renderCompareCards();
     }
 
     function renderFavoritesRow() {
@@ -3381,17 +3795,22 @@ Zanimljivost: ${zanimljivost}`;
         });
 
         LIVE_FORECAST_ITEMS = mapped;
+        const stampText = formatNowStamp();
+        writeForecastCache(ACTIVE_LOCATION, mapped, hourlyMap, stampText);
         setFallbackNotice("");
-        const now = new Date();
-        const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
         const statusSuffix = activePlaceName ? `${activePlaceName} • ` : "";
-        setLiveStatusUI(`${statusSuffix}uživo • ${hhmm}`, true);
+        setLiveStatusUI(`${statusSuffix}uživo • ${stampText.split(" ")[1] || stampText}`, true);
         renderDays();
+        if (COMPARE_OPEN) {
+          refreshComparedCities();
+        }
       } catch (err) {
-        USE_LIVE_MODE = false;
-        setLiveStatusUI("Lokalni niz", false);
-        setFallbackNotice("Prikazan rezervni lokalni niz: Open-Meteo trenutno ne odgovara ili nema internet veze.");
-        renderDays();
+        if (!applyCachedForecastForActiveLocation("Open-Meteo trenutno nije dostupan ili nema interneta")) {
+          USE_LIVE_MODE = false;
+          setLiveStatusUI("Lokalni niz", false);
+          setFallbackNotice("Prikazan rezervni lokalni niz: nema interneta i nema sačuvanog keša za ovo mesto.");
+          renderDays();
+        }
       }
     }
 
@@ -3878,6 +4297,7 @@ Zanimljivost: ${zanimljivost}`;
       updateWeekStats(AKTIVNI_DANI);
       syncFilterButtonsUI();
       syncCompactButtonUI();
+      syncCompareControls();
 
       const container = document.getElementById("daysContainer");
       const rangeEl = document.getElementById("periodRange");
@@ -4630,6 +5050,13 @@ Zanimljivost: ${zanimljivost}`;
     loadSavedPrefs();
     updateLocationLabels();
     renderFavoritesRow();
+    const initialCache = readForecastCache(ACTIVE_LOCATION);
+    if (initialCache) {
+      LIVE_FORECAST_ITEMS = initialCache.items;
+      LIVE_HOURLY_BY_DAY = initialCache.hourlyByDay || {};
+      const placePrefix = ACTIVE_LOCATION.name ? `${ACTIVE_LOCATION.name} • ` : "";
+      setLiveStatusUI(`${placePrefix}keš • ${initialCache.savedAtLabel || "sačuvano"}`, true);
+    }
     renderDays();
     renderLatestTabs();
     renderRhmzTabs();
@@ -4649,7 +5076,11 @@ Zanimljivost: ${zanimljivost}`;
       });
     }
     syncScrollRailHints();
-    fetchLiveForecast(false);
+    if (navigator.onLine === false && applyCachedForecastForActiveLocation("Režim bez interneta")) {
+      if (COMPARE_OPEN) renderCompareCards();
+    } else {
+      fetchLiveForecast(false);
+    }
   </script>
 </body>
 </html>
