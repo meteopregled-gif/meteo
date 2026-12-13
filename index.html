@@ -43,10 +43,11 @@
 
     button,
     [role="tab"],
+    a.live-mini-btn,
+    a.fun-open-btn,
     .page-tab-btn,
     .fun-tab-btn,
     .filter-btn,
-    .live-mini-btn,
     .day-card,
     .note-card {
       -webkit-tap-highlight-color: transparent;
@@ -167,20 +168,23 @@
       color: var(--accent);
     }
 
-    .brand-logo {
+    .brand-mark {
       width: 30px;
       height: 30px;
-      border-radius: 8px;
-      object-fit: cover;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0f172a 0%, #e11d48 100%);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
       flex-shrink: 0;
-      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.16);
       transition: transform 0.42s var(--ease-spring), box-shadow 0.34s var(--ease-ios);
       will-change: transform;
     }
 
-    .brand:hover .brand-logo {
+    .brand:hover .brand-mark {
       transform: scale3d(1.06, 1.06, 1);
-      box-shadow: 0 5px 12px rgba(225, 29, 72, 0.2);
+      box-shadow: 0 5px 12px rgba(225, 29, 72, 0.22);
     }
 
     .menu-btn {
@@ -345,6 +349,32 @@
       padding: 20px 16px 48px;
     }
 
+    .scroll-rail-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(244, 246, 249, 0.96) 0%, rgba(244, 246, 249, 0) 24px, rgba(244, 246, 249, 0) calc(100% - 28px), rgba(244, 246, 249, 0.98) 100%);
+    }
+
+    .scroll-rail-wrap::after {
+      content: "›";
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-54%);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--muted);
+      pointer-events: none;
+      opacity: 0.72;
+      transition: opacity 0.24s var(--ease-ios);
+    }
+
+    .scroll-rail-wrap.at-end::after {
+      opacity: 0;
+    }
+
     .page-switch-bar {
       display: flex;
       gap: 8px;
@@ -352,8 +382,10 @@
       scrollbar-width: none;
       -ms-overflow-style: none;
       margin-bottom: 18px;
-      padding: 4px 2px 6px;
+      padding: 4px 22px 6px 2px;
       -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
+      width: 100%;
     }
 
     .page-switch-bar::-webkit-scrollbar {
@@ -362,6 +394,7 @@
 
     .page-tab-btn {
       flex: 0 0 auto;
+      scroll-snap-align: start;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
@@ -492,6 +525,21 @@
       margin: 0;
       color: var(--muted);
       font-size: 14.5px;
+    }
+
+    .fallback-notice {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .fallback-notice.hidden {
+      display: none;
     }
 
     .insight-strip {
@@ -824,6 +872,7 @@
       -ms-overflow-style: none;
       padding-bottom: 2px;
       -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
       flex: 1;
       min-width: 0;
     }
@@ -834,6 +883,7 @@
 
     .filter-btn {
       flex: 0 0 auto;
+      scroll-snap-align: start;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
@@ -1212,6 +1262,7 @@
       padding-bottom: 6px;
       margin-bottom: 12px;
       -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
     }
 
     .fun-tabs-bar::-webkit-scrollbar {
@@ -1220,6 +1271,7 @@
 
     .fun-tab-btn {
       flex: 0 0 auto;
+      scroll-snap-align: start;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
@@ -1675,6 +1727,7 @@
       -ms-overflow-style: none;
       padding-bottom: 2px;
       -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
     }
 
     .hourly-strip::-webkit-scrollbar {
@@ -1683,6 +1736,7 @@
 
     .hour-slot {
       flex: 0 0 auto;
+      scroll-snap-align: start;
       min-width: 66px;
       padding: 8px 7px;
       border-radius: 12px;
@@ -1838,7 +1892,12 @@
 <body>
   <header class="topbar">
     <a class="brand" href="#top" onclick="switchMainView('prognoza')">
-      <img class="brand-logo" src="logo.png" alt="MeteoPregled logo">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
+          <circle cx="15.5" cy="8.5" r="3.5" fill="#fbbf24"/>
+          <path d="M6.5 17h10a3.2 3.2 0 0 0 .4-6.37A4.6 4.6 0 0 0 8.1 9.6 2.8 2.8 0 0 0 6.5 17Z" fill="#ffffff"/>
+        </svg>
+      </span>
       <span>Meteo<span>Pregled</span></span>
     </a>
     <button class="menu-btn" type="button" aria-label="Otvori meni" onclick="toggleMenu(true)">☰</button>
@@ -1849,7 +1908,12 @@
   <nav class="nav-drawer" id="navDrawer" aria-label="Glavni meni">
     <div class="nav-top">
       <a class="brand" href="#top" onclick="switchMainView('prognoza'); toggleMenu(false)">
-        <img class="brand-logo" src="logo.png" alt="" aria-hidden="true">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
+            <circle cx="15.5" cy="8.5" r="3.5" fill="#fbbf24"/>
+            <path d="M6.5 17h10a3.2 3.2 0 0 0 .4-6.37A4.6 4.6 0 0 0 8.1 9.6 2.8 2.8 0 0 0 6.5 17Z" fill="#ffffff"/>
+          </svg>
+        </span>
         <span>Meteo<span>Pregled</span></span>
       </a>
       <button class="close-btn" type="button" aria-label="Zatvori meni" onclick="toggleMenu(false)">✕</button>
@@ -1858,17 +1922,20 @@
   </nav>
 
   <main class="container" id="top">
-    <div class="page-switch-bar" role="tablist" aria-label="Izbor strane i tabova">
-      <button class="page-tab-btn active" id="tab-prognoza" type="button" role="tab" aria-selected="true" onclick="switchMainView('prognoza')">Prognoza</button>
-      <button class="page-tab-btn" id="tab-upozorenja" type="button" role="tab" aria-selected="false" onclick="switchMainView('upozorenja')">Upozorenja RHMZ</button>
-      <button class="page-tab-btn" id="tab-zanimljivosti" type="button" role="tab" aria-selected="false" onclick="switchMainView('zanimljivosti')">Zanimljivosti</button>
-      <button class="page-tab-btn" id="tab-rekordi" type="button" role="tab" aria-selected="false" onclick="switchMainView('rekordi')">Rekordi Srbije</button>
-      <button class="page-tab-btn" id="tab-oblaci" type="button" role="tab" aria-selected="false" onclick="switchMainView('oblaci')">Oblaci i padavine</button>
-      <button class="page-tab-btn" id="tab-saveti" type="button" role="tab" aria-selected="false" onclick="switchMainView('saveti')">Saveti</button>
-      <button class="page-tab-btn" id="tab-recnik" type="button" role="tab" aria-selected="false" onclick="switchMainView('recnik')">Rečnik</button>
-      <button class="page-tab-btn" id="tab-kviz" type="button" role="tab" aria-selected="false" onclick="switchMainView('kviz')">Kviz</button>
-      <button class="page-tab-btn" id="tab-beleske" type="button" role="tab" aria-selected="false" onclick="switchMainView('beleske')">Arhiva i beleške</button>
-      <button class="page-tab-btn" id="tab-vodic" type="button" role="tab" aria-selected="false" onclick="switchMainView('vodic')">Vodič</button>
+    <div class="scroll-rail-wrap" id="mainTabsRailWrap">
+      <div class="page-switch-bar" id="mainTabsBar" role="tablist" aria-label="Izbor strane i tabova">
+        <button class="page-tab-btn active" id="tab-prognoza" type="button" role="tab" aria-selected="true" onclick="switchMainView('prognoza')">Prognoza</button>
+        <button class="page-tab-btn" id="tab-najnovije" type="button" role="tab" aria-selected="false" onclick="switchMainView('najnovije')">Najnovije inf.</button>
+        <button class="page-tab-btn" id="tab-upozorenja" type="button" role="tab" aria-selected="false" onclick="switchMainView('upozorenja')">Upozorenja RHMZ</button>
+        <button class="page-tab-btn" id="tab-zanimljivosti" type="button" role="tab" aria-selected="false" onclick="switchMainView('zanimljivosti')">Zanimljivosti</button>
+        <button class="page-tab-btn" id="tab-rekordi" type="button" role="tab" aria-selected="false" onclick="switchMainView('rekordi')">Rekordi Srbije</button>
+        <button class="page-tab-btn" id="tab-oblaci" type="button" role="tab" aria-selected="false" onclick="switchMainView('oblaci')">Oblaci i padavine</button>
+        <button class="page-tab-btn" id="tab-saveti" type="button" role="tab" aria-selected="false" onclick="switchMainView('saveti')">Saveti</button>
+        <button class="page-tab-btn" id="tab-recnik" type="button" role="tab" aria-selected="false" onclick="switchMainView('recnik')">Rečnik</button>
+        <button class="page-tab-btn" id="tab-kviz" type="button" role="tab" aria-selected="false" onclick="switchMainView('kviz')">Kviz</button>
+        <button class="page-tab-btn" id="tab-beleske" type="button" role="tab" aria-selected="false" onclick="switchMainView('beleske')">Arhiva i beleške</button>
+        <button class="page-tab-btn" id="tab-vodic" type="button" role="tab" aria-selected="false" onclick="switchMainView('vodic')">Vodič</button>
+      </div>
     </div>
 
     <div class="view-panel active" id="view-prognoza" role="tabpanel" aria-labelledby="tab-prognoza">
@@ -1891,6 +1958,8 @@
           <h2 id="locationHeading">Pregled vremena po danima</h2>
           <p id="leadIntroText">Lista uvek čuva 7 dana. Klikni na dan za grafike temperature i padavina, satni pregled, preporuku oblačenja, kopiranje izveštaja i pun opis.</p>
 
+          <div class="fallback-notice hidden" id="fallbackNotice" role="status" aria-live="polite"></div>
+
           <div class="insight-strip" id="insightStrip"></div>
 
           <div class="week-stats" id="weekStats">
@@ -1901,11 +1970,11 @@
 
           <div class="controls-block">
             <div class="controls-top-row">
-              <span class="live-status-text" id="liveStatusText">Uživo prognoza</span>
+              <span class="live-status-text" id="liveStatusText" role="status" aria-live="polite">Uživo prognoza</span>
               <div class="live-btns">
                 <button class="live-mini-btn active" id="btnLiveMode" type="button" onclick="fetchLiveForecast(true)">Osveži uživo</button>
                 <button class="live-mini-btn" id="btnGpsMode" type="button" onclick="useDeviceGpsLocation()">GPS</button>
-                <button class="live-mini-btn" id="btnLocalMode" type="button" onclick="useLocalFallbackForecast()">Lokalni niz</button>
+                <button class="live-mini-btn" id="btnLocalMode" type="button" onclick="useLocalFallbackForecast('Korisnik je izabrao lokalni niz.')">Lokalni niz</button>
                 <a class="live-mini-btn" href="https://www.hidmet.gov.rs/ciril/osmotreni/radarska.php" target="_blank" rel="noopener noreferrer" style="text-decoration:none">Radar RHMZ ↗</a>
               </div>
             </div>
@@ -1929,11 +1998,13 @@
       </article>
 
       <div class="filter-row-wrap">
-        <div class="filter-bar" role="group" aria-label="Filter dana">
-          <button class="filter-btn active" type="button" data-filter="svi" onclick="setFilter('svi', this)">Svi dani</button>
-          <button class="filter-btn" type="button" data-filter="padavine" onclick="setFilter('padavine', this)">Kiša / padavine</button>
-          <button class="filter-btn" type="button" data-filter="suvo" onclick="setFilter('suvo', this)">Suvo</button>
-          <button class="filter-btn" type="button" data-filter="mraz" onclick="setFilter('mraz', this)">Mraz (≤ 0°)</button>
+        <div class="scroll-rail-wrap" id="filterRailWrap" style="flex:1;min-width:0">
+          <div class="filter-bar" id="filterBar" role="group" aria-label="Filter dana">
+            <button class="filter-btn active" type="button" data-filter="svi" onclick="setFilter('svi', this)">Svi dani</button>
+            <button class="filter-btn" type="button" data-filter="padavine" onclick="setFilter('padavine', this)">Kiša / padavine</button>
+            <button class="filter-btn" type="button" data-filter="suvo" onclick="setFilter('suvo', this)">Suvo</button>
+            <button class="filter-btn" type="button" data-filter="mraz" onclick="setFilter('mraz', this)">Mraz (≤ 0°)</button>
+          </div>
         </div>
         <button class="live-mini-btn" id="btnCompactToggle" type="button" onclick="toggleCompactMode()">Kompaktno</button>
       </div>
@@ -1949,11 +2020,28 @@
             <span class="dot"></span>
             <span class="dot"></span>
           </div>
-          <p class="section-sub">Sezonski izgledi za ovu zimu, duži pregledi modela i izveštaji portala</p>
+          <p class="section-sub">Referentni izvori, sezonski izgledi i napomene (ne ažuriraju se automatski kao dnevni model)</p>
         </div>
 
         <div id="notesContainer"></div>
       </section>
+    </div>
+
+    <div class="view-panel" id="view-najnovije" role="tabpanel" aria-labelledby="tab-najnovije">
+      <div class="section-title">
+        <h2>Najnovije informacije</h2>
+        <div class="section-bars">
+          <span class="line"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+        <p class="section-sub">Preklopni tabovi i direktni linkovi za Hailz Srbija, Meteo Srbija i brze provere (dostupnost spoljnih mreža zavisi od veze i naloga)</p>
+      </div>
+      <div class="scroll-rail-wrap" id="latestRailWrap" style="margin-bottom:12px">
+        <div class="fun-tabs-bar" id="latestTabsBar" style="margin-bottom:0;width:100%" role="tablist" aria-label="Tabovi najnovijih informacija"></div>
+      </div>
+      <div class="fun-panel" id="latestPanel" role="tabpanel"></div>
     </div>
 
     <div class="view-panel" id="view-upozorenja" role="tabpanel" aria-labelledby="tab-upozorenja">
@@ -1965,7 +2053,7 @@
           <span class="dot"></span>
           <span class="dot"></span>
         </div>
-        <p class="section-sub">Zvanični pregledi upozorenja, najava i Meteoalarma Republike Srbije</p>
+        <p class="section-sub">Referentni pregledi upozorenja i Meteoalarma — za živo stanje uvek proveri zvanični RHMZ izvor</p>
       </div>
       <div class="fun-tabs-bar" id="rhmzTabsBar" role="tablist" aria-label="Tabovi upozorenja RHMZ"></div>
       <div class="fun-panel" id="rhmzPanel" role="tabpanel"></div>
@@ -2156,7 +2244,7 @@
   </div>
 
   <footer>
-    MeteoPregled
+    MeteoPregled • Podaci uživo: Open-Meteo • Referentni izvori: RHMZ i zajednica
   </footer>
 
   <script>
@@ -2190,6 +2278,7 @@
     let LIVE_HOURLY_BY_DAY = {};
     let TRENUTNI_FILTER = "svi";
     let TRENUTNI_VIEW = "prognoza";
+    let AKTIVNI_LATEST_TAB = "latest-hailz";
     let AKTIVNI_RHMZ_TAB = "rhmz-meteo";
     let AKTIVNI_FUN_TAB = "fun-virga";
     let QUIZ_INDEX = 0;
@@ -2262,8 +2351,44 @@
       }
     ];
 
+    const NAJNOVIJE_INFORMACIJE = [
+      {
+        id: "latest-hailz",
+        tabNaziv: "Hailz Srbija",
+        kategorija: "Hailz Srbija",
+        naslov: "Hailz Srbija — najnovije informacije i terenske objave",
+        tekst: "Prati objave, fotografije i izveštaje sa terena o pljuskovima, gradonosnim oblacima, olujama i promenama vremena u Srbiji.\n\nNapomena: statički sajt ne učitava automatski sadržaj društvenih mreža, a otvaranje linka može zavisiti od mreže i toga da li si prijavljen na nalog.",
+        links: [
+          { label: "Instagram — Hailz Srbija ↗", url: "https://www.instagram.com/hailz_srbija/" },
+          { label: "Pretraga — Hailz Srbija ↗", url: "https://www.google.com/search?q=Hailz+Srbija" }
+        ]
+      },
+      {
+        id: "latest-meteo-srbija",
+        tabNaziv: "Meteo Srbija",
+        kategorija: "Meteo Srbija",
+        naslov: "Meteo Srbija — najnovije informacije i analize",
+        tekst: "Pregled najava, sinoptičkih pregleda, padavina, snežnog pokrivača i temperaturnih promena koje objavljuje Meteo Srbija.\n\nNapomena: sadržaj se ne osvežava automatski unutar stranice; klikni na link ispod za otvaranje izvora (dostupnost može zavisiti od mreže ili naloga).",
+        links: [
+          { label: "Instagram — Meteo Srbija ↗", url: "https://www.instagram.com/meteo_srbija/" },
+          { label: "Pretraga — Meteo Srbija ↗", url: "https://www.google.com/search?q=Meteo+Srbija" }
+        ]
+      },
+      {
+        id: "latest-provere",
+        tabNaziv: "Brze provere (RHMZ / Radar)",
+        kategorija: "Brze provere",
+        naslov: "Dopunska provera radara i zvaničnih upozorenja",
+        tekst: "Kada Hailz Srbija ili Meteo Srbija objave zanimljivu pojavu ili promenu vremena, korisno je uporediti situaciju sa zvaničnom radarskom slikom i biltenima RHMZ-a.",
+        links: [
+          { label: "Radarska slika RHMZ ↗", url: "https://www.hidmet.gov.rs/ciril/osmotreni/radarska.php" },
+          { label: "Upozorenja RHMZ ↗", url: "https://www.hidmet.gov.rs/ciril/upozorenja/index.php" }
+        ]
+      }
+    ];
+
     const SVETSKE_ZANIMLJIVOSTI = [
-      "Svet (decembar 2026): Ekstremno jak El Niño u ekvatorijalnom Pacifiku podiže temperature okeana i menja raspored padavina i oluja širom planete.",
+      "Svet (decembar 2026): Jak El Niño u ekvatorijalnom Pacifiku podiže temperature okeana i menja raspored padavina i oluja širom planete.",
       "Pacifik i Kalifornija (decembar 2026): Kelvinovi talasi tople vode uz visoke plime povećavaju rizik od obalnih poplava i jakih pacifičkih sistema.",
       "Severna hemisfera (sredina decembra): Vrhunac meteorske kiše Geminidi donosi jarke tragove u vedrim i hladnim noćima krajem godine.",
       "Svet (visokoatmosferska dinamika): Poremećaji u stratosferi i polarnom vrtlogu menjaju jačinu zapadnih vetrova i podstiču prodore hladnog vazduha ka srednjim širinama.",
@@ -2276,44 +2401,44 @@
       {
         id: "rhmz-meteo",
         tabNaziv: "Meteorološka",
-        kategorija: "RHMZ Srbije",
+        kategorija: "RHMZ Srbije • Referentno",
         naslov: "Meteorološka upozorenja RHMZ Srbije",
         aktivan: false,
         datumiUpozorenja: [],
-        tekst: "Prema zvaničnom pregledu RHMZ Srbije: trenutno nema aktuelnog meteorološkog upozorenja.\n\nZa praćenje eventualnih promena u realnom vremenu koristi zvaničnu stranicu RHMZ upozorenja ili Meteoalarm Srbija.",
+        tekst: "Ovo je statički referentni tab (ne čita automatski živi RHMZ feed). Za tačno i trenutno stanje aktivnih meteoroloških upozorenja uvek otvori zvaničnu RHMZ stranicu.",
         linkLabel: "Otvori RHMZ upozorenja ↗",
         linkUrl: "https://www.hidmet.gov.rs/ciril/upozorenja/index.php"
       },
       {
         id: "rhmz-hitna",
         tabNaziv: "Hitna upozorenja",
-        kategorija: "RHMZ Srbije",
+        kategorija: "RHMZ Srbije • Referentno",
         naslov: "Hitna meteorološka upozorenja RHMZ Srbije",
         aktivan: false,
         datumiUpozorenja: [],
-        tekst: "Prema zvaničnoj evidenciji RHMZ Srbije: trenutno nema hitnog upozorenja.\n\nHitna upozorenja se objavljuju kada se očekuju nagli i opasni vremenski procesi kratkog trajanja.",
+        tekst: "Statički referentni tab za hitna upozorenja. Hitna upozorenja se objavljuju kada se očekuju nagli i opasni vremenski procesi kratkog trajanja, pa ih uvek proveri direktno na RHMZ-u.",
         linkLabel: "Otvori hitna upozorenja ↗",
         linkUrl: "https://www.hidmet.gov.rs/ciril/upozorenja/index1.php"
       },
       {
         id: "rhmz-hidro",
         tabNaziv: "Hidrološka i agro",
-        kategorija: "RHMZ Srbije",
+        kategorija: "RHMZ Srbije • Referentno",
         naslov: "Hidrološka i agrometeorološka napomena",
         aktivan: false,
         datumiUpozorenja: [],
-        tekst: "Prema zvaničnoj evidenciji RHMZ Srbije: trenutno nema aktuelnog agrometeorološkog upozorenja, dok se hidrološka upozorenja prate po pojedinim rečnim deonicama.\n\nProveri detalje direktno na zvaničnim RHMZ stranicama.",
+        tekst: "Statički referentni tab. Hidrološka i agrometeorološka upozorenja se prate po pojedinim rečnim deonicama i sektorima — proveri detalje na zvaničnim RHMZ stranicama.",
         linkLabel: "Otvori agro / upozorenja ↗",
         linkUrl: "https://www.hidmet.gov.rs/latin/upozorenja/index.php"
       },
       {
         id: "rhmz-meteoalarm",
         tabNaziv: "Meteoalarm",
-        kategorija: "Meteoalarm Srbija",
+        kategorija: "Meteoalarm Srbija • Referentno",
         naslov: "Nivoi opasnosti na Meteoalarmu",
         aktivan: false,
         datumiUpozorenja: [],
-        tekst: "Meteoalarm prikazuje stepen potencijalne opasnosti po regionima Srbije (zeleno — bez posebne pripravnosti, žuto — vreme može biti potencijalno opasno, narandžasto — opasno, crveno — veoma opasno).\n\nKlikni ispod za zvanični prikaz po datumima i regionima.",
+        tekst: "Meteoalarm prikazuje stepen potencijalne opasnosti po regionima Srbije (zeleno — bez posebne pripravnosti, žuto — vreme može biti potencijalno opasno, narandžasto — opasno, crveno — veoma opasno). Klikni ispod za aktuelni prikaz po datumima i regionima.",
         linkLabel: "Otvori Meteoalarm Srbija ↗",
         linkUrl: "https://www.meteoalarm.rs/ciril/meteo_alarm.php"
       }
@@ -2353,15 +2478,15 @@
     const PORTALI_I_DUGOROCNO = [
       {
         id: "portal-rhmz",
-        izvor: "RHMZ Srbije",
-        datum: "Zvanični servis",
+        izvor: "RHMZ Srbije • Referentno",
+        datum: "Statički opis izvora",
         naslov: "Republički hidrometeorološki zavod — osmotreni podaci i najave",
-        tekst: "Za zvanične podatke sa automatskih i glavnih stanica, radarsku sliku, hidrološke izveštaje i upozorenja u Srbiji koristi zvanični portal RHMZ (hidmet.gov.rs)."
+        tekst: "Statička napomena u aplikaciji: za zvanične podatke sa stanica, radarsku sliku, hidrološke izveštaje i upozorenja u Srbiji koristi zvanični portal RHMZ (hidmet.gov.rs)."
       },
       {
         id: "portal-openmeteo",
-        izvor: "Open-Meteo",
-        datum: "Numerički modeli",
+        izvor: "Open-Meteo • Uživo API",
+        datum: "Dinamički model",
         naslov: "Dnevni i satni model prognoze i kvalitet vazduha",
         tekst: "Aplikacija koristi Open-Meteo servise za 7-dnevne dnevne i satne nizove temperature, padavina, vetra, UV indeksa i evropskog indeksa kvaliteta vazduha (AQI)."
       }
@@ -2537,6 +2662,28 @@
       el.classList.add("micro-pulse");
     }
 
+    function setFallbackNotice(msg) {
+      const box = document.getElementById("fallbackNotice");
+      if (!box) return;
+      if (msg) {
+        box.textContent = msg;
+        box.classList.remove("hidden");
+      } else {
+        box.textContent = "";
+        box.classList.add("hidden");
+      }
+    }
+
+    function syncScrollRailHints() {
+      document.querySelectorAll(".scroll-rail-wrap").forEach(wrap => {
+        const scroller = wrap.querySelector(".page-switch-bar, .filter-bar, .fun-tabs-bar");
+        if (!scroller) return;
+        const hasOverflow = scroller.scrollWidth - scroller.clientWidth > 6;
+        const nearEnd = scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 8;
+        wrap.classList.toggle("at-end", !hasOverflow || nearEnd);
+      });
+    }
+
     function savePrefs() {
       try {
         localStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify({
@@ -2626,7 +2773,8 @@
       if (!CURRENT_MODAL_DAY) return;
       const d = CURRENT_MODAL_DAY;
       const ik = IKONICE[d.icon] || IKONICE.oblacno;
-      const locPrefix = ACTIVE_LOCATION.name ? `${ACTIVE_LOCATION.name} — ` : "";
+      const locLabel = (d.locationName || ACTIVE_LOCATION.name || "").trim();
+      const locPrefix = locLabel ? `${locLabel} — ` : "";
       const text = `${locPrefix}${d.dan} (${d.datumPun})\nVreme: ${ik.naziv} | Min ${d.min} / Max ${d.max}\n${getOutfitRecommendation(d)}\n\n${d.opis}`;
 
       const btn = document.getElementById("btnCopyDayReport");
@@ -2765,7 +2913,7 @@
           }).join("");
           dd.classList.add("open");
         } catch (e) {
-          dd.innerHTML = `<div style="padding:10px 12px;font-size:12px;color:var(--muted)">Greška pri pretrazi mesta.</div>`;
+          dd.innerHTML = `<div style="padding:10px 12px;font-size:12px;color:var(--muted)">Pretraga mesta trenutno nije dostupna (proveri internet vezu ili servis).</div>`;
           dd.classList.add("open");
         }
       }, 220);
@@ -2801,7 +2949,7 @@
       if (val <= 40) return { text: `${val} (dobar kvalitet vazduha)`, cls: "aqi-good" };
       if (val <= 60) return { text: `${val} (umereno zagađen)`, cls: "aqi-mod" };
       if (val <= 80) return { text: `${val} (zagađen — osetljive grupe oprez)`, cls: "aqi-bad" };
-      return { text: `${val} (veoma zagađen vazduh)`, cls: "aqi-bad" };
+      return { text: `${val} (veoma zagađen vazduha)`, cls: "aqi-bad" };
     }
 
     function calcFeelsLikeC(tempC, windMs) {
@@ -3026,16 +3174,18 @@
       if (btnLocal) btnLocal.classList.toggle("active", !isLive);
     }
 
-    function useLocalFallbackForecast() {
+    function useLocalFallbackForecast(reasonMsg = "") {
       USE_LIVE_MODE = false;
       updateLocationLabels();
       setLiveStatusUI("Lokalni niz", false);
+      setFallbackNotice(reasonMsg ? `Prikazan rezervni lokalni niz: ${reasonMsg}` : "Prikazan rezervni lokalni niz.");
       renderDays();
     }
 
     function useDeviceGpsLocation() {
       if (!navigator.geolocation) {
         setLiveStatusUI("GPS nije podržan na ovom uređaju", USE_LIVE_MODE);
+        setFallbackNotice("Ovaj pregledač ili uređaj ne podržava GPS lokaciju.");
         return;
       }
       setLiveStatusUI("Učitavam lokaciju...", USE_LIVE_MODE);
@@ -3044,6 +3194,7 @@
           ACTIVE_LOCATION.lat = pos.coords.latitude;
           ACTIVE_LOCATION.lon = pos.coords.longitude;
           ACTIVE_LOCATION.name = "Moja lokacija";
+          setFallbackNotice("");
           saveLocationState();
           updateLocationLabels();
           renderFavoritesRow();
@@ -3051,6 +3202,7 @@
         },
         () => {
           setLiveStatusUI("Dozvola za lokaciju nije data", USE_LIVE_MODE);
+          setFallbackNotice("Lokacija nije učitana — dozvola za GPS je odbijena ili je signal istekao.");
         },
         { enableHighAccuracy: true, timeout: 10000 }
       );
@@ -3150,6 +3302,8 @@
           return { avgAqi, avgPm25, avgPm10 };
         };
 
+        const activePlaceName = ACTIVE_LOCATION.name ? ACTIVE_LOCATION.name.trim() : "";
+
         const mapped = d.time.slice(0, 7).map((isoDate, idx) => {
           const code = Number(d.weather_code[idx] ?? 3);
           const minNum = Math.round(Number(d.temperature_2m_min[idx] ?? 0));
@@ -3199,14 +3353,10 @@
           const tUve = getHourTemp(20);
           const tNoc = getHourTemp(23);
 
-          const snowLine = snowGroundCm > 0
-            ? `\nSneg na tlu: oko ${snowGroundCm.toFixed(1)} cm (prema temperaturi i modelu).`
-            : "";
-
-          const prefixPlace = ACTIVE_LOCATION.name ? `${ACTIVE_LOCATION.name} • ` : "";
+          const prefixPlace = activePlaceName ? `${activePlaceName} • ` : "";
           const opis = `${prefixPlace}${isoDate}: očekuje se ${desc}. Maksimalna temperatura oko ${maxNum} °C, minimalna oko ${minNum} °C (osećaj hladnoće do ${feelsMinNum}°).
 
-Padavine: ${precipSum.toFixed(1)} mm (${precipProb}% verovatnoća, oko ${sunHours} h sunca).${snowLine}
+Padavine: ${precipSum.toFixed(1)} mm (${precipProb}% verovatnoća, oko ${sunHours} h sunca).
 Delovi dana: prepodne ${tPre}, popodne ${tPop}, uveče ${tUve}, noću ${tNoc}.
 Vetar: maksimalno ${windMs} m/s sa ${windDir}, udari do ${gustMs} m/s.
 Početak i kraj dana: ${sunriseStr}–${sunsetStr}, UV indeks ${uvMax}.
@@ -3216,6 +3366,7 @@ Zanimljivost: ${zanimljivost}`;
           return {
             id: "live-" + isoDate,
             isoDatum: isoDate,
+            locationName: activePlaceName,
             icon: mapWmoAndMmToIcon(code, precipSum, maxNum),
             min: formatTemp(minNum),
             max: formatTemp(maxNum),
@@ -3230,14 +3381,16 @@ Zanimljivost: ${zanimljivost}`;
         });
 
         LIVE_FORECAST_ITEMS = mapped;
+        setFallbackNotice("");
         const now = new Date();
         const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-        const statusSuffix = ACTIVE_LOCATION.name ? `${ACTIVE_LOCATION.name} • ` : "";
+        const statusSuffix = activePlaceName ? `${activePlaceName} • ` : "";
         setLiveStatusUI(`${statusSuffix}uživo • ${hhmm}`, true);
         renderDays();
       } catch (err) {
         USE_LIVE_MODE = false;
         setLiveStatusUI("Lokalni niz", false);
+        setFallbackNotice("Prikazan rezervni lokalni niz: Open-Meteo trenutno ne odgovara ili nema internet veze.");
         renderDays();
       }
     }
@@ -3258,6 +3411,7 @@ Zanimljivost: ${zanimljivost}`;
       });
 
       window.scrollTo({ top: 0, behavior: "smooth" });
+      syncScrollRailHints();
     }
 
     function parseLocalISO(isoStr) {
@@ -3311,6 +3465,7 @@ Zanimljivost: ${zanimljivost}`;
       const precipProbVal = baseItem.precipProb !== undefined && baseItem.precipProb !== null
         ? Number(baseItem.precipProb)
         : (probMatch ? Number(probMatch[1]) : null);
+      const placeVal = (baseItem.locationName || ACTIVE_LOCATION.name || "").trim();
 
       const tempObj = {
         ...baseItem,
@@ -3322,9 +3477,6 @@ Zanimljivost: ${zanimljivost}`;
       const snowGroundCm = computeDailySnowAccumulationCm(hourlyPreview, baseItem);
 
       let fullDesc = baseItem.opis || "";
-      if (snowGroundCm > 0 && !/Sneg na tlu:/i.test(fullDesc)) {
-        fullDesc = `${fullDesc}\nSneg na tlu: oko ${snowGroundCm.toFixed(1)} cm.`;
-      }
       if (!/Indeks zagađenosti vazduha:/i.test(fullDesc)) {
         fullDesc = `${fullDesc}\nIndeks zagađenosti vazduha: ${aqiInfo.text}.`;
       }
@@ -3341,6 +3493,7 @@ Zanimljivost: ${zanimljivost}`;
         uid,
         dayOffset,
         isoDatum: isoStr,
+        locationName: placeVal,
         feelsMin: feelsMinVal,
         precipProb: precipProbVal,
         snowGroundCm,
@@ -3373,9 +3526,11 @@ Zanimljivost: ${zanimljivost}`;
       const avgProb = probs.length ? Math.round(probs.reduce((a, b) => a + b, 0) / probs.length) : 20;
       const zanimljivost = SVETSKE_ZANIMLJIVOSTI[dayIndex % SVETSKE_ZANIMLJIVOSTI.length];
       const aqiInfo = describeAqiValue(avgAqi);
+      const placePrefix = ACTIVE_LOCATION.name ? `${ACTIVE_LOCATION.name} • ` : "";
 
       return {
         id: "prosek-dan",
+        locationName: ACTIVE_LOCATION.name || "",
         icon: "oblacno",
         min: avgMin !== null ? formatTemp(avgMin) : "—",
         max: avgMax !== null ? formatTemp(avgMax) : "—",
@@ -3384,7 +3539,7 @@ Zanimljivost: ${zanimljivost}`;
         snowGroundCm: 0,
         aqi: avgAqi,
         zanimljivost,
-        opis: `Prosečna vrednost trenutnog niza (min ${avgMin !== null ? formatTemp(avgMin) : "—"}, max ${avgMax !== null ? formatTemp(avgMax) : "—"}). Padavine: 0.0 mm (${avgProb}% verovatnoća). Vetar: slab promenljiv. Početak i kraj dana: zavisi od datuma.\nIndeks zagađenosti vazduha: ${aqiInfo.text}.\nZanimljivost: ${zanimljivost}`
+        opis: `${placePrefix}Prosečna vrednost trenutnog niza (min ${avgMin !== null ? formatTemp(avgMin) : "—"}, max ${avgMax !== null ? formatTemp(avgMax) : "—"}). Padavine: 0.0 mm (${avgProb}% verovatnoća). Vetar: slab promenljiv. Početak i kraj dana: zavisi od datuma.\nIndeks zagađenosti vazduha: ${aqiInfo.text}.\nZanimljivost: ${zanimljivost}`
       };
     }
 
@@ -3692,7 +3847,6 @@ Zanimljivost: ${zanimljivost}`;
       const snowCm = (item && item.snowGroundCm !== undefined && item.snowGroundCm !== null && !isNaN(Number(item.snowGroundCm)))
         ? Number(item.snowGroundCm)
         : 0;
-      const windMatch = opisText.match(/Vetar:\s*([^\n.]+)/i);
       const dayBounds = opisText.match(/(\d{2}:\d{2})–(\d{2}:\d{2})/);
       const uvMatch = opisText.match(/(UV indeks\s*\d+[^.\n]*)/i);
 
@@ -3707,7 +3861,6 @@ Zanimljivost: ${zanimljivost}`;
       if (snowCm > 0) {
         chips.push({ text: `❄️ Sneg na tlu: ${snowCm.toFixed(1)} cm`, cls: "" });
       }
-      if (windMatch) chips.push({ text: "💨 Vetar: " + windMatch[1].trim(), cls: "" });
       if (dayBounds) chips.push({ text: `🌅 Dan: ${dayBounds[1]}–${dayBounds[2]}`, cls: "" });
       if (uvMatch) chips.push({ text: "🔆 " + uvMatch[1].trim(), cls: "" });
 
@@ -3783,6 +3936,7 @@ Zanimljivost: ${zanimljivost}`;
         <li class="nav-divider">Aktivni dani</li>
         ${dayLinks}
         <li class="nav-divider">Sporedni tabovi</li>
+        <li><a href="#top" onclick="switchMainView('najnovije'); toggleMenu(false)">Najnovije inf. (Hailz / Meteo Srbija) <span>›</span></a></li>
         <li><a href="#top" onclick="switchMainView('upozorenja'); toggleMenu(false)">Upozorenja RHMZ za Srbiju <span>›</span></a></li>
         <li><a href="#top" onclick="switchMainView('zanimljivosti'); toggleMenu(false)">Zanimljivosti i pretraga <span>›</span></a></li>
         <li><a href="#top" onclick="switchMainView('rekordi'); toggleMenu(false)">Rekordi i ekstremi u Srbiji <span>›</span></a></li>
@@ -3795,6 +3949,72 @@ Zanimljivost: ${zanimljivost}`;
       `;
 
       Object.keys(TAB_SECTIONS).forEach(renderTopicSection);
+      syncScrollRailHints();
+    }
+
+    function renderLatestTabs() {
+      const tabsBar = document.getElementById("latestTabsBar");
+      const panel = document.getElementById("latestPanel");
+      if (!tabsBar || !panel || NAJNOVIJE_INFORMACIJE.length === 0) return;
+
+      const activeItem = NAJNOVIJE_INFORMACIJE.find(it => it.id === AKTIVNI_LATEST_TAB) || NAJNOVIJE_INFORMACIJE[0];
+      AKTIVNI_LATEST_TAB = activeItem.id;
+
+      tabsBar.innerHTML = NAJNOVIJE_INFORMACIJE.map(item => {
+        const isSelected = item.id === activeItem.id;
+        return `
+          <button
+            class="fun-tab-btn ${isSelected ? "active" : ""}"
+            type="button"
+            role="tab"
+            aria-selected="${isSelected}"
+            onclick="selectLatestTab('${item.id}')"
+          >${escapeHtml(item.tabNaziv)}</button>
+        `;
+      }).join("");
+
+      panel.style.animation = "none";
+      void panel.offsetWidth;
+      panel.style.animation = "";
+
+      const linksHtml = Array.isArray(activeItem.links)
+        ? activeItem.links.map(l => `<a class="fun-open-btn" href="${l.url}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.label)}</a>`).join("")
+        : "";
+
+      panel.innerHTML = `
+        <div class="fun-panel-header">
+          <span class="source-pill">${escapeHtml(activeItem.kategorija)}</span>
+          <span class="note-date">${escapeHtml(activeItem.tabNaziv)}</span>
+        </div>
+        <h3>${escapeHtml(activeItem.naslov)}</h3>
+        <p>${escapeHtml(activeItem.tekst)}</p>
+        <div class="fun-actions">
+          ${linksHtml}
+          <button class="fun-open-btn" type="button" onclick="openLatestModal('${activeItem.id}')">Otvori u prozoru ›</button>
+        </div>
+      `;
+      syncScrollRailHints();
+    }
+
+    function selectLatestTab(id) {
+      AKTIVNI_LATEST_TAB = id;
+      renderLatestTabs();
+    }
+
+    function openLatestModal(id) {
+      const item = NAJNOVIJE_INFORMACIJE.find(it => it.id === id);
+      if (!item) return;
+      CURRENT_MODAL_DAY = null;
+      document.getElementById("modalDate").textContent = "Najnovije inf. • " + item.kategorija;
+      document.getElementById("modalTitle").textContent = item.naslov;
+      document.getElementById("modalSummary").classList.add("hidden");
+      document.getElementById("outfitBanner").classList.add("hidden");
+      document.getElementById("modalChips").classList.add("hidden");
+      document.getElementById("hourlyChartBox").classList.add("hidden");
+      document.getElementById("hourlyStripBox").classList.add("hidden");
+      document.getElementById("btnCopyDayReport").classList.add("hidden");
+      document.getElementById("modalDesc").textContent = item.tekst;
+      openModalBackdrop();
     }
 
     function renderRhmzTabs() {
@@ -3864,6 +4084,14 @@ Zanimljivost: ${zanimljivost}`;
 
     function getAllSearchableItems() {
       const all = [];
+      NAJNOVIJE_INFORMACIJE.forEach(item => {
+        all.push({
+          title: item.naslov,
+          tag: "Najnovije inf. • " + item.tabNaziv,
+          text: item.tekst,
+          onOpen: () => { switchMainView("najnovije"); selectLatestTab(item.id); }
+        });
+      });
       RHMZ_UPOZORENJA.forEach(item => {
         all.push({
           title: item.naslov,
@@ -4262,7 +4490,8 @@ Zanimljivost: ${zanimljivost}`;
       CURRENT_MODAL_DAY = item;
       const ik = IKONICE[item.icon] || IKONICE.oblacno;
       const maxEmoji = getTempEmoji(item.max);
-      document.getElementById("modalDate").textContent = item.datumPun;
+      const placeLabel = (item.locationName || ACTIVE_LOCATION.name || "").trim();
+      document.getElementById("modalDate").textContent = placeLabel ? `${placeLabel} • ${item.datumPun}` : item.datumPun;
       document.getElementById("modalTitle").textContent = item.hasRhmzAlert ? `${item.dan} !` : item.dan;
       document.getElementById("modalSummary").classList.remove("hidden");
       document.getElementById("modalIcon").innerHTML = ik.svg;
@@ -4380,6 +4609,9 @@ Zanimljivost: ${zanimljivost}`;
       }
     }
 
+    document.addEventListener("scroll", syncScrollRailHints, { passive: true });
+    window.addEventListener("resize", syncScrollRailHints, { passive: true });
+
     document.addEventListener("click", function (e) {
       const wrap = document.getElementById("citySearchWrap");
       if (wrap && !wrap.contains(e.target)) {
@@ -4399,6 +4631,7 @@ Zanimljivost: ${zanimljivost}`;
     updateLocationLabels();
     renderFavoritesRow();
     renderDays();
+    renderLatestTabs();
     renderRhmzTabs();
     renderNotes();
     renderFunTabs();
@@ -4415,8 +4648,8 @@ Zanimljivost: ${zanimljivost}`;
         btn.setAttribute("aria-selected", String(isActive));
       });
     }
+    syncScrollRailHints();
     fetchLiveForecast(false);
   </script>
 </body>
 </html>
-
