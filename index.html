@@ -1658,6 +1658,39 @@
       animation: tabPanelIn 0.34s var(--ease-sheet) both;
     }
 
+    .quiz-summary-card {
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.08) 0%, rgba(21, 128, 61, 0.08) 100%);
+      border: 1px solid rgba(225, 29, 72, 0.24);
+      animation: tabPanelIn 0.38s var(--ease-sheet) both;
+    }
+
+    .quiz-summary-rank {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent-dark);
+      margin-bottom: 4px;
+    }
+
+    .quiz-summary-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0 0 4px;
+    }
+
+    .quiz-summary-msg {
+      font-size: 13.5px;
+      color: #334155;
+      margin: 0;
+      line-height: 1.55;
+    }
+
     .notes-form {
       display: flex;
       flex-direction: column;
@@ -1839,17 +1872,64 @@
 
     .outfit-banner {
       margin-bottom: 12px;
-      padding: 10px 12px;
-      border-radius: 12px;
+      padding: 11px 13px;
+      border-radius: 14px;
       background: var(--surface-soft);
       border: 1px solid var(--border);
       font-size: 13px;
-      font-weight: 700;
       color: #1e293b;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
     }
 
     .outfit-banner.hidden {
       display: none;
+    }
+
+    .outfit-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.45;
+    }
+
+    .outfit-badge {
+      flex-shrink: 0;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border: 1px solid #fecdd3;
+      margin-top: 1px;
+    }
+
+    .outfit-badge.now {
+      background: #eff6ff;
+      color: #1e40af;
+      border-color: #bfdbfe;
+    }
+
+    .practical-tips-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .practical-tip-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: #334155;
     }
 
     .meta-chips {
@@ -1947,12 +2027,25 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
       margin-bottom: 8px;
       font-size: 11.5px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--muted);
+    }
+
+    .hourly-window-note {
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e3a8a;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
     }
 
     .hourly-strip {
@@ -1973,7 +2066,7 @@
     .hour-slot {
       flex: 0 0 auto;
       scroll-snap-align: start;
-      min-width: 66px;
+      min-width: 78px;
       padding: 8px 7px;
       border-radius: 12px;
       background: var(--surface);
@@ -2030,6 +2123,18 @@
       font-weight: 700;
       color: #475569;
       margin-top: 1px;
+    }
+
+    .hour-slot .h-wear {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      color: #0f172a;
+      background: var(--surface-soft);
+      border-radius: 6px;
+      padding: 2px 4px;
+      margin-top: 4px;
+      line-height: 1.25;
     }
 
     .modal-desc {
@@ -2192,7 +2297,7 @@
         </div>
         <div class="lead-body">
           <h2 id="locationHeading">Pregled vremena po danima</h2>
-          <p id="leadIntroText">Lista uvek čuva 7 dana. Klikni na dan za grafike temperature i padavina, satni pregled, preporuku oblačenja, kopiranje izveštaja i pun opis.</p>
+          <p id="leadIntroText">Lista uvek čuva 7 dana. Klikni na dan za grafike temperature i padavina, satni pregled, garderobu po delovima dana, praktične savete i pun opis.</p>
 
           <div class="holiday-ribbon" id="holidayRibbon">
             <span id="holidayGreetingText">🎄 Praznični zimski režim</span>
@@ -2259,6 +2364,7 @@
             <button class="filter-btn" type="button" data-filter="mraz" onclick="setFilter('mraz', this)">Mraz (≤ 0°)</button>
           </div>
         </div>
+        <button class="live-mini-btn" id="btnTomorrowQuick" type="button" onclick="openTomorrowQuick()">Sutra ›</button>
         <button class="live-mini-btn" id="btnCompactToggle" type="button" onclick="toggleCompactMode()">Kompaktno</button>
       </div>
 
@@ -2289,7 +2395,7 @@
           <span class="dot"></span>
           <span class="dot"></span>
         </div>
-        <p class="section-sub">Preklopni tabovi i direktni linkovi za Hailz Srbija, Meteo Srbija i brze provere (dostupnost spoljnih mreža zavisi od veze i naloga)</p>
+        <p class="section-sub">Preklopni tabovi i direktni linkovi za Hailz Srbija i brze provere (dostupnost spoljnih mreža zavisi od veze i naloga)</p>
       </div>
       <div class="scroll-rail-wrap" id="latestRailWrap" style="margin-bottom:12px">
         <div class="fun-tabs-bar" id="latestTabsBar" style="margin-bottom:0;width:100%" role="tablist" aria-label="Tabovi najnovijih informacija"></div>
@@ -2480,9 +2586,10 @@
 
       <div class="hourly-strip-box hidden" id="hourlyStripBox">
         <div class="hourly-strip-head">
-          <span>Satni pregled (sat po sat)</span>
+          <span>Satni pregled i garderoba po satu</span>
           <span id="hourlyStripSub">po satima</span>
         </div>
+        <div class="hourly-window-note hidden" id="hourlyWindowNote"></div>
         <div class="hourly-strip" id="hourlyStrip"></div>
       </div>
 
@@ -2543,6 +2650,7 @@
     let QUIZ_INDEX = 0;
     let QUIZ_SELECTED = null;
     let QUIZ_SCORE = 0;
+    let QUIZ_FINISHED = false;
 
     const SVG_SUN = `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="5" fill="#f59e0b"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/></svg>`;
     const SVG_CLOUD = `<svg viewBox="0 0 24 24" fill="none"><path d="M7 18h10a4 4 0 0 0 .6-7.96A5.5 5.5 0 0 0 7.1 8.8 3.5 3.5 0 0 0 7 18Z" fill="#94a3b8"/></svg>`;
@@ -2623,22 +2731,11 @@
         ]
       },
       {
-        id: "latest-meteo-srbija",
-        tabNaziv: "Meteo Srbija",
-        kategorija: "Meteo Srbija",
-        naslov: "Meteo Srbija — najnovije informacije i analize",
-        tekst: "Pregled najava, sinoptičkih pregleda, padavina, snežnog pokrivača i temperaturnih promena koje objavljuje Meteo Srbija.\n\nNapomena: sadržaj se ne osvežava automatski unutar stranice; klikni na link ispod za otvaranje izvora (dostupnost može zavisiti od mreže ili naloga).",
-        links: [
-          { label: "Instagram — Meteo Srbija ↗", url: "https://www.instagram.com/meteo_srbija/" },
-          { label: "Pretraga — Meteo Srbija ↗", url: "https://www.google.com/search?q=Meteo+Srbija" }
-        ]
-      },
-      {
         id: "latest-provere",
         tabNaziv: "Brze provere (RHMZ / Radar)",
         kategorija: "Brze provere",
         naslov: "Dopunska provera radara i zvaničnih upozorenja",
-        tekst: "Kada Hailz Srbija ili Meteo Srbija objave zanimljivu pojavu ili promenu vremena, korisno je uporediti situaciju sa zvaničnom radarskom slikom i biltenima RHMZ-a.",
+        tekst: "Kada Hailz Srbija objavi zanimljivu pojavu ili promenu vremena, korisno je uporediti situaciju sa zvaničnom radarskom slikom i biltenima RHMZ-a.",
         links: [
           { label: "Radarska slika RHMZ ↗", url: "https://www.hidmet.gov.rs/ciril/osmotreni/radarska.php" },
           { label: "Upozorenja RHMZ ↗", url: "https://www.hidmet.gov.rs/ciril/upozorenja/index.php" }
@@ -2795,6 +2892,56 @@
         ],
         correct: 0,
         explain: "Ledena kiša stvara klizav sloj leda na putevima, granama i žicama kada padne na površine ispod tačke mržnjenja."
+      },
+      {
+        question: "Koji je najniže izmereni temperaturni rekord u Srbiji?",
+        options: [
+          "-39,5 °C u Karajukića Bunarima (Pešter)",
+          "-21,4 °C na Kopaoniku",
+          "-28,0 °C u Novom Sadu"
+        ],
+        correct: 0,
+        explain: "U Karajukića Bunarima na Pešterskoj visoravni 13. januara 1985. izmereno je -39,5 °C."
+      },
+      {
+        question: "Koji oblak donosi jake letnje pljuskove, grmljavinu i grad?",
+        options: [
+          "Kumulonimbus (Cumulonimbus)",
+          "Cirus (Cirrus)",
+          "Stratus (Stratus)"
+        ],
+        correct: 0,
+        explain: "Kumulonimbus je moćan vertikalni olujni oblak koji donosi pljuskove, grmljavinu, olujne udare vetra i grad."
+      },
+      {
+        question: "Šta je košava?",
+        options: [
+          "Jugoistočni i istočni mahovit vetar karakterističan za Podunavlje i Pomoravlje",
+          "Hladan severozapadni vetar sa Alpa",
+          "Tropski ciklon iznad Mediterana"
+        ],
+        correct: 0,
+        explain: "Košava nastaje zbog razlike u vazdušnom pritisku između Karpatskog basena i nižih predela i duva sa jugoistoka."
+      },
+      {
+        question: "Kako nastaje inje na granama drveća?",
+        options: [
+          "Kada se prehlađene kapljice magle zalede u dodiru sa hladnim površinama ispod 0°C",
+          "Kada rosa ispari na +15°C",
+          "Samo kada pada krupan grad"
+        ],
+        correct: 0,
+        explain: "Prehlađene kapljice magle pri temperaturi ispod nule trenutno se lede na granama i žicama stvarajući bele kristale."
+      },
+      {
+        question: "Šta označava skraćenica AQI u vremenskoj prognozi?",
+        options: [
+          "Indeks kvaliteta vazduha",
+          "Brzinu udara vetra na visini od 10 km",
+          "Količinu sunčevih sati u toku meseca"
+        ],
+        correct: 0,
+        explain: "AQI (Air Quality Index) pokazuje nivo zagađenosti vazduha na osnovu čestica PM2.5, PM10 i gasova."
       }
     ];
 
@@ -3206,32 +3353,122 @@
       renderDays();
     }
 
-    function getOutfitRecommendation(item) {
+    function openTomorrowQuick() {
+      if (!Array.isArray(AKTIVNI_DANI) || AKTIVNI_DANI.length === 0) return;
+      const tomorrowItem = AKTIVNI_DANI.find(d => d.dayOffset === 1) || AKTIVNI_DANI[1] || AKTIVNI_DANI[0];
+      if (!tomorrowItem) return;
+      triggerPulseOnEl(document.getElementById("btnTomorrowQuick"));
+      openDay(tomorrowItem.uid);
+    }
+
+    function getShortHourOutfitLabel(tempC, precipMm, phase) {
+      const t = Number(tempC);
+      const isWet = Number(precipMm || 0) > 0.1 || phase === "kisa" || phase === "sneg" || phase === "ledena" || phase === "grmljavina-kisa";
+      let wear = "";
+      if (isNaN(t)) wear = "slojevito";
+      else if (t <= 0) wear = "zimska jakna";
+      else if (t <= 7) wear = "jakna";
+      else if (t <= 14) wear = "prsluk / duks";
+      else if (t <= 21) wear = "duks / majica";
+      else if (t <= 26) wear = "majica";
+      else wear = "majica / šorts";
+      return isWet ? `${wear} + ☂️` : wear;
+    }
+
+    function getHourlyOutfitSummary(slot) {
+      if (!slot) return null;
+      const t = Number(slot.temp);
+      const isWet = Number(slot.precip || 0) > 0.1 || slot.phase === "kisa" || slot.phase === "sneg" || slot.phase === "ledena" || slot.phase === "grmljavina-kisa";
+      let label = "";
+      if (t <= 0) label = "zimska jakna, kapa i rukavice";
+      else if (t <= 7) label = "topla jakna";
+      else if (t <= 14) label = "jaknica ili prsluk preko duksa";
+      else if (t <= 21) label = "duks ili majica dugih rukava";
+      else if (t <= 26) label = "majica kratkih rukava";
+      else label = "majica i šorts (lagana garderoba)";
+      if (isWet) label += " + kišobran";
+      return `${slot.time} (${formatTemp(t)}): ${label}`;
+    }
+
+    function getDailyBestOutfitSummary(item) {
       const maxC = parseTempNum(item.max);
       const minC = parseTempNum(item.min);
-      const refTemp = maxC !== null ? maxC : (minC !== null ? minC : 5);
-      const isWet = isWetIcon(item.icon);
+      const hi = maxC !== null ? maxC : (minC !== null ? minC : 5);
+      const lo = minC !== null ? minC : hi;
+      const spread = hi - lo;
+      const isWet = isWetIcon(item.icon) || Number(item.precipProb || 0) >= 45;
       const gust = Number(item.gustMs || 0);
 
-      let base = "";
-      if (refTemp <= 0) {
-        base = "Teška zimska jakna, kapa i rukavice";
-      } else if (refTemp <= 6) {
-        base = "Topla jakna i slojevito oblačenje";
-      } else if (refTemp <= 14) {
-        base = "Jakna ili duks preko majice";
-      } else if (refTemp <= 22) {
-        base = "Lagana jakna ili duža majica";
+      let core = "";
+      if (hi <= 1) {
+        core = "Zimska jakna, kapa i rukavice ceo dan";
+      } else if (lo <= 4 && hi >= 12 && spread >= 7) {
+        core = "Ujutru jakna, popodne može duks ili prsluk";
+      } else if (lo <= 11 && hi >= 20 && spread >= 8) {
+        core = "Ujutru duks ili jaknica, popodne majica";
+      } else if (hi <= 7) {
+        core = "Topla jakna i slojevito oblačenje";
+      } else if (hi <= 14) {
+        core = "Jaknica, prsluk ili deblji duks";
+      } else if (hi <= 21) {
+        core = "Duks ili majica, uveče lagana jakna";
+      } else if (hi <= 26) {
+        core = "Majica (ujutru i uveče tanji duks)";
       } else {
-        base = "Lagana, prozračna garderoba";
+        core = "Majica i šorts, lagana prozračna garderoba";
       }
 
       const extras = [];
-      if (isWet) extras.push("kišobran / nepromočivo");
+      if (isWet) extras.push("kišobran");
       if (gust >= 11) extras.push("zaštita od vetra");
+      return extras.length ? `${core} + ${extras.join(" i ")}` : core;
+    }
 
-      const full = extras.length ? `${base} + ${extras.join(" i ")}` : base;
-      return `🧥 Oblačenje: ${full}`;
+    function getOutfitRecommendation(item) {
+      return `🧥 Ceo dan: ${getDailyBestOutfitSummary(item)}`;
+    }
+
+    function getPracticalDayInsights(item, slots) {
+      const tips = [];
+      const minC = parseTempNum(item.min);
+      const maxC = parseTempNum(item.max);
+      const aqiVal = Number(item.aqi);
+
+      if (Array.isArray(slots) && slots.length > 0) {
+        const wetSlots = slots.filter(s => Number(s.precip || 0) > 0.15 || (Number(s.pop || 0) >= 50 && (s.phase === "kisa" || s.phase === "sneg" || s.phase === "ledena")));
+        if (wetSlots.length > 0) {
+          const firstW = wetSlots[0].time;
+          const lastW = wetSlots[wetSlots.length - 1].time;
+          tips.push(firstW === lastW ? `🌧️ Padavine oko ${firstW}` : `🌧️ Padavine ${firstW}–${lastW}`);
+        } else {
+          tips.push("☀️ Suvo bez najavljenih padavina");
+        }
+
+        const afternoonSlot = slots.find(s => s.hour >= 14 && s.hour <= 16) || slots[0];
+        const eveningSlot = slots.find(s => s.hour >= 20 && s.hour <= 21) || slots[slots.length - 1];
+        if (afternoonSlot && eveningSlot && (afternoonSlot.temp - eveningSlot.temp) >= 4) {
+          tips.push(`🌙 Uveče pad za ${afternoonSlot.temp - eveningSlot.temp}° (do ${formatTemp(eveningSlot.temp)})`);
+        }
+
+        const dryCalm = slots.filter(s => s.hour >= 9 && s.hour <= 18 && Number(s.precip || 0) <= 0.05);
+        if (dryCalm.length >= 2) {
+          tips.push(`🚶 Najmirnije napolju ${dryCalm[0].time}–${dryCalm[dryCalm.length - 1].time}`);
+        }
+      }
+
+      if (minC !== null && minC <= 0) {
+        tips.push("❄️ Jutarnji mraz i moguća poledica");
+      }
+
+      if (!isNaN(aqiVal)) {
+        if (aqiVal <= 40 && maxC !== null && maxC >= 2) {
+          tips.push("🪟 Dobar vazduh za provetravanje sobe");
+        } else if (aqiVal > 55) {
+          tips.push("🌫️ Pojačano zagađenje — kraće provetravanje");
+        }
+      }
+
+      return tips;
     }
 
     function copyCurrentDayReport() {
@@ -3635,7 +3872,7 @@
       if (val <= 40) return { text: `${val} (dobar kvalitet vazduha)`, cls: "aqi-good" };
       if (val <= 60) return { text: `${val} (umereno zagađen)`, cls: "aqi-mod" };
       if (val <= 80) return { text: `${val} (zagađen — osetljive grupe oprez)`, cls: "aqi-bad" };
-      return { text: `${val} (veoma zagađen vazduha)`, cls: "aqi-bad" };
+      return { text: `${val} (veoma zagađen vazduh)`, cls: "aqi-bad" };
     }
 
     function calcFeelsLikeC(tempC, windMs) {
@@ -4650,7 +4887,7 @@ Zanimljivost: ${zanimljivost}`;
         <li class="nav-divider">Aktivni dani</li>
         ${dayLinks}
         <li class="nav-divider">Sporedni tabovi</li>
-        <li><a href="#top" onclick="switchMainView('najnovije'); toggleMenu(false)">Najnovije inf. (Hailz / Meteo Srbija) <span>›</span></a></li>
+        <li><a href="#top" onclick="switchMainView('najnovije'); toggleMenu(false)">Najnovije inf. (Hailz Srbija / Radar) <span>›</span></a></li>
         <li><a href="#top" onclick="switchMainView('upozorenja'); toggleMenu(false)">Upozorenja RHMZ za Srbiju <span>›</span></a></li>
         <li><a href="#top" onclick="switchMainView('zanimljivosti'); toggleMenu(false)">Zanimljivosti i pretraga <span>›</span></a></li>
         <li><a href="#top" onclick="switchMainView('rekordi'); toggleMenu(false)">Rekordi i ekstremi u Srbiji <span>›</span></a></li>
@@ -5114,111 +5351,266 @@ Zanimljivost: ${zanimljivost}`;
       openModalBackdrop();
     }
 
+    function getQuizResultSummary(score, total) {
+      const ratio = total > 0 ? score / total : 0;
+      if (score === total) {
+        return {
+          rank: `Maksimalan skor • ${score} / ${total}`,
+          title: "Bravo care, baš znaš ovo — pravi si meteorolog!",
+          msg: "Bez greške! Poznaješ i pojave u oblacima i rekorde Srbije kao da svakog dana gledaš sinoptičke karte."
+        };
+      }
+      if (ratio >= 0.75) {
+        return {
+          rank: `Odličan rezultat • ${score} / ${total}`,
+          title: "Svaka čast, odlično poznaješ vreme i meteorologiju!",
+          msg: "Skoro savršeno — tek jedna ili dve sitnice su pobegle, ali većina pojava ti je u malom prstu."
+        };
+      }
+      if (ratio >= 0.5) {
+        return {
+          rank: `Solidan rezultat • ${score} / ${total}`,
+          title: "Dobar start! Znaš osnove, a za još bolji skor baci pogled na Zanimljivosti i Rečnik.",
+          msg: "Preko polovine tačnih odgovora — još malo vežbe sa pojavama i rekordima i ideš na maksimum."
+        };
+      }
+      return {
+        rank: `Rezultat • ${score} / ${total}`,
+        title: "Nema veze, ovo je bila dobra zagrejalica!",
+        msg: "Prelistaj tabove Zanimljivosti, Oblaci i Rečnik pojmova pa probaj ponovo — sledeći put rezultat ide gore."
+      };
+    }
+
     function renderQuiz() {
       const panel = document.getElementById("quizPanel");
       if (!panel || METEO_KVIZ.length === 0) return;
-
-      const q = METEO_KVIZ[QUIZ_INDEX];
-      const answered = QUIZ_SELECTED !== null;
-      const isRight = QUIZ_SELECTED === q.correct;
-
-      const optionsHtml = q.options.map((opt, idx) => {
-        let cls = "quiz-opt-btn";
-        if (answered) {
-          if (idx === q.correct) cls += " correct";
-          else if (idx === QUIZ_SELECTED) cls += " wrong";
-        }
-        return `<button class="${cls}" type="button" onclick="answerQuiz(${idx})">${escapeHtml(opt)}</button>`;
-      }).join("");
-
-      const feedbackHtml = answered
-        ? `<div class="quiz-feedback"><strong>${isRight ? "Tačan odgovor:" : "Nije taj odgovor:"}</strong> ${escapeHtml(q.explain)}</div>`
-        : "";
 
       panel.style.animation = "none";
       void panel.offsetWidth;
       panel.style.animation = "";
 
+      if (QUIZ_FINISHED) {
+        const res = getQuizResultSummary(QUIZ_SCORE, METEO_KVIZ.length);
+        panel.innerHTML = `
+          <div class="fun-panel-header">
+            <span class="source-pill">Završen kviz</span>
+            <span class="note-date">${METEO_KVIZ.length} pitanja</span>
+          </div>
+          <div class="quiz-summary-card">
+            <span class="quiz-summary-rank">${escapeHtml(res.rank)}</span>
+            <h3 class="quiz-summary-title">${escapeHtml(res.title)}</h3>
+            <p class="quiz-summary-msg">${escapeHtml(res.msg)}</p>
+          </div>
+          <div class="fun-actions">
+            <button class="fun-open-btn" type="button" onclick="restartQuiz()">Igraj ponovo ↻</button>
+          </div>
+        `;
+        return;
+      }
+
+      const q = METEO_KVIZ[QUIZ_INDEX % METEO_KVIZ.length];
+      const optsHtml = q.options.map((opt, idx) => {
+        let cls = "quiz-opt-btn";
+        if (QUIZ_SELECTED !== null) {
+          if (idx === q.correct) cls += " correct";
+          else if (idx === QUIZ_SELECTED) cls += " wrong";
+        }
+        return `<button class="${cls}" type="button" onclick="answerQuiz(${idx})">${opt}</button>`;
+      }).join("");
+
+      const feedbackHtml = QUIZ_SELECTED !== null
+        ? `<div class="quiz-feedback"><strong>${QUIZ_SELECTED === q.correct ? "Tačno!" : "Netačno."}</strong> ${q.explain}</div>`
+        : "";
+
+      const isLast = QUIZ_INDEX >= METEO_KVIZ.length - 1;
+      const nextBtnHtml = QUIZ_SELECTED !== null
+        ? `<div class="fun-actions"><button class="fun-open-btn" type="button" onclick="nextQuizQuestion()">${isLast ? "Završi kviz i vidi rezultat ›" : "Sledeće pitanje ›"}</button></div>`
+        : "";
+
       panel.innerHTML = `
         <div class="fun-panel-header">
           <span class="source-pill">Pitanje ${QUIZ_INDEX + 1} / ${METEO_KVIZ.length}</span>
-          <span class="note-date">Rezultat: ${QUIZ_SCORE}</span>
+          <span class="note-date">Tačnih odgovora: ${QUIZ_SCORE}</span>
         </div>
-        <h3>${escapeHtml(q.question)}</h3>
-        <div class="quiz-options">${optionsHtml}</div>
+        <h3>${q.question}</h3>
+        <div class="quiz-options">${optsHtml}</div>
         ${feedbackHtml}
-        <div class="fun-actions">
-          <button class="fun-open-btn" type="button" onclick="nextQuizQuestion()">Sledeće pitanje ›</button>
-          <button class="fun-open-btn" type="button" onclick="resetQuiz()">Resetuj kviz</button>
-        </div>
+        ${nextBtnHtml}
       `;
     }
 
-    function answerQuiz(idx) {
+    function answerQuiz(optIdx) {
       if (QUIZ_SELECTED !== null) return;
-      QUIZ_SELECTED = idx;
-      if (idx === METEO_KVIZ[QUIZ_INDEX].correct) QUIZ_SCORE++;
+      QUIZ_SELECTED = optIdx;
+      const q = METEO_KVIZ[QUIZ_INDEX % METEO_KVIZ.length];
+      if (optIdx === q.correct) QUIZ_SCORE += 1;
       renderQuiz();
     }
 
     function nextQuizQuestion() {
-      QUIZ_INDEX = (QUIZ_INDEX + 1) % METEO_KVIZ.length;
-      QUIZ_SELECTED = null;
+      if (QUIZ_INDEX >= METEO_KVIZ.length - 1) {
+        QUIZ_FINISHED = true;
+      } else {
+        QUIZ_INDEX += 1;
+        QUIZ_SELECTED = null;
+      }
       renderQuiz();
     }
 
-    function resetQuiz() {
+    function restartQuiz() {
       QUIZ_INDEX = 0;
       QUIZ_SELECTED = null;
       QUIZ_SCORE = 0;
+      QUIZ_FINISHED = false;
       renderQuiz();
     }
 
     function renderGuides() {
       const container = document.getElementById("guidesContainer");
-      container.innerHTML = METEO_VODIC.map((guide, idx) => `
-        <button class="note-card" style="animation-delay:${Math.min(idx * 30, 180)}ms" type="button" onclick="openGuide('${guide.id}')">
+      if (!container) return;
+      container.innerHTML = METEO_VODIC.map((g, idx) => `
+        <button class="note-card" style="animation-delay:${Math.min(idx * 30, 180)}ms" type="button" onclick="openGuide('${g.id}')">
           <div class="note-main">
             <div class="note-top">
-              <span class="source-pill">${guide.izvor}</span>
-              <span class="note-date">${guide.datum}</span>
+              <span class="source-pill">${g.izvor}</span>
+              <span class="note-date">${g.datum}</span>
             </div>
-            <h3 class="note-title">${guide.naslov}</h3>
-            <p class="note-preview">${guide.tekst}</p>
+            <h3 class="note-title">${g.naslov}</h3>
+            <p class="note-preview">${g.tekst}</p>
           </div>
           <span class="chev">›</span>
         </button>
       `).join("");
     }
 
+    function openGuide(id) {
+      const g = METEO_VODIC.find(item => item.id === id);
+      if (!g) return;
+      CURRENT_MODAL_DAY = null;
+      document.getElementById("modalDate").textContent = `${g.izvor} • ${g.datum}`;
+      document.getElementById("modalTitle").textContent = g.naslov;
+      document.getElementById("modalSummary").classList.add("hidden");
+      document.getElementById("outfitBanner").classList.add("hidden");
+      document.getElementById("modalChips").classList.add("hidden");
+      document.getElementById("hourlyChartBox").classList.add("hidden");
+      document.getElementById("hourlyStripBox").classList.add("hidden");
+      document.getElementById("btnCopyDayReport").classList.add("hidden");
+      document.getElementById("modalDesc").textContent = g.tekst;
+      openModalBackdrop();
+    }
+
     function openModalBackdrop() {
-      const modal = document.getElementById("dayModal");
-      const card = modal.querySelector(".modal-card");
-      if (card) card.scrollTop = 0;
-      modal.classList.add("open");
+      document.getElementById("dayModal").classList.add("open");
+      document.body.style.overflow = "hidden";
     }
 
     function openDay(uid) {
-      const item = AKTIVNI_DANI.find(d => d.uid === uid);
-      if (!item) return;
-      CURRENT_MODAL_DAY = item;
-      const ik = IKONICE[item.icon] || IKONICE.oblacno;
-      const maxEmoji = getTempEmoji(item.max);
-      const placeLabel = (item.locationName || ACTIVE_LOCATION.name || "").trim();
-      const holidayGreeting = getExactHolidayGreeting(item.datumObj);
-      document.getElementById("modalDate").textContent = placeLabel ? `${placeLabel} • ${item.datumPun}` : item.datumPun;
-      document.getElementById("modalTitle").textContent = item.hasRhmzAlert ? `${item.dan} !` : item.dan;
-      document.getElementById("modalSummary").classList.remove("hidden");
+      const d = AKTIVNI_DANI.find(item => item.uid === uid);
+      if (!d) return;
+      CURRENT_MODAL_DAY = d;
+
+      const ik = IKONICE[d.icon] || IKONICE.oblacno;
+      const rel = getRelativeDayLabel(d.datumObj);
+      const locPrefix = d.locationName ? `${d.locationName} • ` : "";
+      document.getElementById("modalDate").textContent = rel
+        ? `${locPrefix}${d.datumPun} • ${rel.text}`
+        : `${locPrefix}${d.datumPun}`;
+      document.getElementById("modalTitle").textContent = d.dan;
       document.getElementById("modalIcon").innerHTML = ik.svg;
       document.getElementById("modalCondition").textContent = ik.naziv;
-      document.getElementById("modalMin").textContent = "Min " + item.min;
-      document.getElementById("modalMax").textContent = "Max " + item.max + (maxEmoji ? " " + maxEmoji : "");
+      document.getElementById("modalMin").textContent = "min " + d.min;
+      const modalMaxEmoji = getTempEmoji(d.max);
+      document.getElementById("modalMax").textContent = "max " + d.max + (modalMaxEmoji ? " " + modalMaxEmoji : "");
+
+      const slots = getHourlySlotsForDay(d);
 
       const outfitEl = document.getElementById("outfitBanner");
       if (outfitEl) {
-        const baseOutfit = getOutfitRecommendation(item);
-        outfitEl.textContent = holidayGreeting ? `${holidayGreeting} • ${baseOutfit}` : baseOutfit;
+        const wholeDayWear = getDailyBestOutfitSummary(d);
+        const nowSlot = slots.length > 0 ? slots[0] : null;
+        const nowWearText = nowSlot ? getHourlyOutfitSummary(nowSlot) : null;
+        const tips = getPracticalDayInsights(d, slots);
+
+        const nowRowHtml = nowWearText
+          ? `<div class="outfit-row"><span class="outfit-badge now">${d.dayOffset === 0 ? "Sada" : "Start dana"}</span><span><strong>${escapeHtml(nowWearText)}</strong></span></div>`
+          : "";
+        const tipsHtml = tips.length
+          ? `<div class="practical-tips-list">${tips.map(t => `<span class="practical-tip-pill">${escapeHtml(t)}</span>`).join("")}</div>`
+          : "";
+
+        outfitEl.innerHTML = `
+          <div class="outfit-row"><span class="outfit-badge">Ceo dan</span><span><strong>${escapeHtml(wholeDayWear)}</strong></span></div>
+          ${nowRowHtml}
+          ${tipsHtml}
+        `;
         outfitEl.classList.remove("hidden");
+      }
+
+      const chips = extractMetaChips(d.opis, d);
+      if (d.hasRhmzAlert) {
+        const names = d.rhmzAlerts.map(a => a.tabNaziv).join(", ");
+        chips.unshift({ text: `! RHMZ upozorenje (${names})`, cls: "aqi-bad" });
+      }
+
+      const chipsEl = document.getElementById("modalChips");
+      if (chips.length > 0) {
+        chipsEl.innerHTML = chips.map((c, idx) => `<span class="meta-chip ${c.cls}" style="animation-delay:${idx * 25}ms">${c.text}</span>`).join("");
+        chipsEl.classList.remove("hidden");
+      } else {
+        chipsEl.classList.add("hidden");
+      }
+
+      const stripBox = document.getElementById("hourlyStripBox");
+      const stripEl = document.getElementById("hourlyStrip");
+      const stripSub = document.getElementById("hourlyStripSub");
+      const winNoteEl = document.getElementById("hourlyWindowNote");
+
+      renderHourlyChart(slots);
+
+      if (slots.length > 0) {
+        if (stripSub) {
+          stripSub.textContent = d.dayOffset === 0
+            ? `od ${slots[0].time} do kraja dana (${slots.length} h)`
+            : `00:00–23:00 (24 h)`;
+        }
+
+        if (winNoteEl) {
+          const allTips = getPracticalDayInsights(d, slots);
+          const timingTip = allTips.find(t => t.startsWith("🌧️") || t.startsWith("☀️") || t.startsWith("🌙"));
+          if (timingTip) {
+            winNoteEl.textContent = timingTip;
+            winNoteEl.classList.remove("hidden");
+          } else {
+            winNoteEl.classList.add("hidden");
+          }
+        }
+
+        stripEl.innerHTML = slots.map(s => {
+          const hIk = IKONICE[s.icon] || IKONICE.oblacno;
+          const hEmoji = getTempEmoji(s.temp);
+          const popVal = (s.pop !== null && s.pop !== undefined && !isNaN(Number(s.pop))) ? Number(s.pop) : 0;
+          const mmVal = Number(s.precip || 0);
+          const lvl = getRainIntensityLabelSr(mmVal);
+          const subText = mmVal > 0.05
+            ? `${mmVal.toFixed(1)} mm (${lvl})`
+            : `osećaj ${formatTemp(s.feels)}`;
+          const wearShort = getShortHourOutfitLabel(s.temp, mmVal, s.phase);
+          return `
+            <div class="hour-slot">
+              <span class="h-time">${s.time}</span>
+              <span class="h-ico" aria-hidden="true">${hIk.svg}</span>
+              <span class="h-temp">${formatTemp(s.temp)}${hEmoji ? " " + hEmoji : ""}</span>
+              <span class="h-pop">💧 ${popVal}%</span>
+              <span class="h-sub">${subText}</span>
+              <span class="h-wear">${escapeHtml(wearShort)}</span>
+            </div>
+          `;
+        }).join("");
+        stripBox.classList.remove("hidden");
+      } else {
+        stripBox.classList.add("hidden");
+        if (winNoteEl) winNoteEl.classList.add("hidden");
+        stripEl.innerHTML = "";
       }
 
       const copyBtn = document.getElementById("btnCopyDayReport");
@@ -5228,157 +5620,87 @@ Zanimljivost: ${zanimljivost}`;
         copyBtn.classList.remove("hidden");
       }
 
-      const chips = extractMetaChips(item.opis, item);
-      if (holidayGreeting) chips.unshift({ text: holidayGreeting, cls: "aqi-good" });
-      if (item.hasRhmzAlert) chips.unshift({ text: "! RHMZ upozorenje", cls: "aqi-bad" });
-      const chipsEl = document.getElementById("modalChips");
-      if (chips.length > 0) {
-        chipsEl.innerHTML = chips.map((c, idx) => `<span class="meta-chip ${c.cls}" style="animation-delay:${Math.min(idx * 24, 140)}ms">${c.text}</span>`).join("");
-        chipsEl.classList.remove("hidden");
-      } else {
-        chipsEl.innerHTML = "";
-        chipsEl.classList.add("hidden");
-      }
-
-      const slots = getHourlySlotsForDay(item);
-      renderHourlyChart(slots);
-
-      const stripBox = document.getElementById("hourlyStripBox");
-      const stripEl = document.getElementById("hourlyStrip");
-      const stripSub = document.getElementById("hourlyStripSub");
-      if (stripBox && stripEl && slots.length > 0) {
-        if (stripSub) {
-          stripSub.textContent = item.dayOffset === 0 ? "od sada • sat po sat" : "sat po sat";
-        }
-        stripEl.innerHTML = slots.map(s => {
-          const slotIco = IKONICE[s.icon] || ik;
-          const pNum = Number(s.precip || 0);
-          const popLabel = (s.pop !== null && s.pop !== undefined && !isNaN(Number(s.pop))) ? `💧 ${Number(s.pop)}%` : "";
-          const hourSnowCm = calcHourGroundSnowCm(s);
-          const hourEmoji = getTempEmoji(s.temp);
-          const subText = hourSnowCm > 0.05
-            ? `❄️ ${hourSnowCm.toFixed(1)} cm`
-            : (pNum > 0.05 ? `${pNum.toFixed(1)} mm` : `🥶 ${formatTemp(s.feels)}`);
-          return `
-            <div class="hour-slot">
-              <span class="h-time">${s.time}</span>
-              <span class="h-ico" aria-hidden="true">${slotIco.svg}</span>
-              <span class="h-temp">${formatTemp(s.temp)}${hourEmoji ? " " + hourEmoji : ""}</span>
-              ${popLabel ? `<span class="h-pop">${popLabel}</span>` : ""}
-              <span class="h-sub">${subText}</span>
-            </div>
-          `;
-        }).join("");
-        stripBox.classList.remove("hidden");
-      } else if (stripBox) {
-        stripBox.classList.add("hidden");
-      }
-
-      document.getElementById("modalDesc").textContent = item.opis;
+      document.getElementById("modalDesc").textContent = d.opis;
+      document.getElementById("modalSummary").classList.remove("hidden");
       openModalBackdrop();
     }
 
     function openNote(id) {
-      const note = PORTALI_I_DUGOROCNO.find(n => n.id === id);
-      if (!note) return;
+      const n = PORTALI_I_DUGOROCNO.find(item => item.id === id);
+      if (!n) return;
       CURRENT_MODAL_DAY = null;
-      document.getElementById("modalDate").textContent = note.izvor + " • " + note.datum;
-      document.getElementById("modalTitle").textContent = note.naslov;
-      document.getElementById("modalSummary").classList.add("hidden");
-      document.getElementById("outfitBanner").classList.add("hidden");
-      document.getElementById("modalChips").classList.add("hidden");
-      document.getElementById("hourlyChartBox").classList.add("hidden");
-      document.getElementById("hourlyStripBox").classList.add("hidden");
-      document.getElementById("btnCopyDayReport").classList.add("hidden");
-      document.getElementById("modalDesc").textContent = note.tekst;
-      openModalBackdrop();
-    }
 
-    function openGuide(id) {
-      const guide = METEO_VODIC.find(g => g.id === id);
-      if (!guide) return;
-      CURRENT_MODAL_DAY = null;
-      document.getElementById("modalDate").textContent = guide.izvor + " • " + guide.datum;
-      document.getElementById("modalTitle").textContent = guide.naslov;
+      document.getElementById("modalDate").textContent = `${n.izvor} • ${n.datum}`;
+      document.getElementById("modalTitle").textContent = n.naslov;
       document.getElementById("modalSummary").classList.add("hidden");
       document.getElementById("outfitBanner").classList.add("hidden");
       document.getElementById("modalChips").classList.add("hidden");
       document.getElementById("hourlyChartBox").classList.add("hidden");
       document.getElementById("hourlyStripBox").classList.add("hidden");
       document.getElementById("btnCopyDayReport").classList.add("hidden");
-      document.getElementById("modalDesc").textContent = guide.tekst;
+      document.getElementById("modalDesc").textContent = n.tekst;
       openModalBackdrop();
     }
 
     function closeModal() {
       document.getElementById("dayModal").classList.remove("open");
+      document.body.style.overflow = "";
+      CURRENT_MODAL_DAY = null;
     }
 
     function toggleMenu(open) {
-      const drawer = document.getElementById("navDrawer");
-      const scrim = document.getElementById("drawerScrim");
-      if (open) {
-        drawer.classList.add("open");
-        if (scrim) scrim.classList.add("open");
-      } else {
-        drawer.classList.remove("open");
-        if (scrim) scrim.classList.remove("open");
-      }
+      document.getElementById("navDrawer").classList.toggle("open", open);
+      document.getElementById("drawerScrim").classList.toggle("open", open);
+      document.body.style.overflow = open ? "hidden" : "";
     }
 
-    document.addEventListener("scroll", syncScrollRailHints, { passive: true });
-    window.addEventListener("resize", syncScrollRailHints, { passive: true });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeModal();
+        toggleMenu(false);
+        closeCityDropdown();
+      }
+    });
 
-    document.addEventListener("click", function (e) {
+    document.addEventListener("click", (e) => {
       const wrap = document.getElementById("citySearchWrap");
       if (wrap && !wrap.contains(e.target)) {
         closeCityDropdown();
       }
     });
 
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape") {
-        closeModal();
-        closeCityDropdown();
-        toggleMenu(false);
-      }
-    });
+    function scheduleMidnightRefresh() {
+      const now = new Date();
+      const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 2);
+      const ms = nextMidnight - now;
+      setTimeout(() => {
+        syncHolidayUI();
+        renderDays();
+        if (USE_LIVE_MODE) fetchLiveForecast(false);
+        scheduleMidnightRefresh();
+      }, ms);
+    }
 
     loadSavedPrefs();
     syncHolidayUI();
-    updateLocationLabels();
     renderFavoritesRow();
-    const initialCache = readForecastCache(ACTIVE_LOCATION);
-    if (initialCache) {
-      LIVE_FORECAST_ITEMS = initialCache.items;
-      LIVE_HOURLY_BY_DAY = initialCache.hourlyByDay || {};
-      const placePrefix = ACTIVE_LOCATION.name ? `${ACTIVE_LOCATION.name} • ` : "";
-      setLiveStatusUI(`${placePrefix}keš • ${initialCache.savedAtLabel || "sačuvano"}`, true);
-    }
+    syncCompareControls();
     renderDays();
+    renderNotes();
     renderLatestTabs();
     renderRhmzTabs();
-    renderNotes();
     renderFunTabs();
-    Object.keys(TAB_SECTIONS).forEach(renderTopicSection);
     renderQuiz();
     renderGuides();
-    if (TRENUTNI_VIEW !== "prognoza") {
-      document.querySelectorAll(".view-panel").forEach(panel => {
-        panel.classList.toggle("active", panel.id === "view-" + TRENUTNI_VIEW);
-      });
-      document.querySelectorAll(".page-tab-btn").forEach(btn => {
-        const isActive = btn.id === "tab-" + TRENUTNI_VIEW;
-        btn.classList.toggle("active", isActive);
-        btn.setAttribute("aria-selected", String(isActive));
-      });
-    }
+    switchMainView(TRENUTNI_VIEW);
+    fetchLiveForecast(false);
+    scheduleMidnightRefresh();
+
+    document.querySelectorAll(".page-switch-bar, .filter-bar, .fun-tabs-bar").forEach(el => {
+      el.addEventListener("scroll", syncScrollRailHints, { passive: true });
+    });
+    window.addEventListener("resize", syncScrollRailHints, { passive: true });
     syncScrollRailHints();
-    if (navigator.onLine === false && applyCachedForecastForActiveLocation("Režim bez interneta")) {
-      // Koristi sačuvani keš
-    } else {
-      fetchLiveForecast(!initialCache);
-    }
   </script>
 </body>
 </html>
