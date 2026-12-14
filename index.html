@@ -2,7 +2,7 @@
 <html lang="sr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>MeteoPregled — Zimski i novogodišnji pregled</title>
   <style>
     :root {
@@ -40,6 +40,10 @@
       --ease-sheet: cubic-bezier(0.2, 0.9, 0.3, 1);
       --ease-tactile: cubic-bezier(0.32, 0.72, 0, 1);
       --ease-spring: cubic-bezier(0.22, 1.15, 0.36, 1);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
     }
 
     * {
@@ -48,6 +52,8 @@
 
     html {
       scroll-behavior: smooth;
+      overflow-x: clip;
+      max-width: 100%;
     }
 
     body {
@@ -60,6 +66,8 @@
       color: var(--text);
       line-height: 1.5;
       min-height: 100dvh;
+      overflow-x: clip;
+      max-width: 100%;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
@@ -104,9 +112,8 @@
     }
 
     @keyframes statusBlink {
-      0% { opacity: 0.6; transform: translate3d(0, 1px, 0); }
-      50% { opacity: 1; transform: translate3d(0, 0, 0); }
-      100% { opacity: 0.95; transform: translate3d(0, 0, 0); }
+      0% { opacity: 0.65; transform: translate3d(0, 1px, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
     }
 
     @keyframes drawTempLine {
@@ -114,14 +121,14 @@
     }
 
     @keyframes growPrecipBar {
-      from { transform: scaleY(0); }
-      to { transform: scaleY(1); }
+      from { transform: scale3d(1, 0, 1); }
+      to { transform: scale3d(1, 1, 1); }
     }
 
     @keyframes tabPanelIn {
       from {
         opacity: 0;
-        transform: translate3d(0, 10px, 0);
+        transform: translate3d(0, 8px, 0);
       }
       to {
         opacity: 1;
@@ -132,7 +139,7 @@
     @keyframes cardRise {
       from {
         opacity: 0;
-        transform: translate3d(0, 10px, 0);
+        transform: translate3d(0, 8px, 0);
       }
       to {
         opacity: 1;
@@ -141,11 +148,11 @@
     }
 
     .micro-pulse {
-      animation: microPulse 0.34s var(--ease-spring) both;
+      animation: microPulse 0.32s var(--ease-spring) both;
     }
 
     .status-pulse {
-      animation: statusBlink 0.38s var(--ease-ios) both;
+      animation: statusBlink 0.32s var(--ease-ios) both;
     }
 
     .topbar {
@@ -155,23 +162,27 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 16px;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(14px) saturate(150%);
-      -webkit-backdrop-filter: blur(14px) saturate(150%);
+      gap: 10px;
+      padding: calc(10px + var(--safe-top)) calc(14px + var(--safe-right)) 10px calc(14px + var(--safe-left));
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px) saturate(140%);
+      -webkit-backdrop-filter: blur(12px) saturate(140%);
       border-bottom: 1px solid var(--border);
       box-shadow: 0 2px 12px rgba(7, 27, 51, 0.06);
+      max-width: 100%;
     }
 
     .brand {
       display: inline-flex;
       align-items: center;
       gap: 9px;
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--text);
       text-decoration: none;
+      white-space: nowrap;
+      min-width: 0;
     }
 
     .brand span {
@@ -201,28 +212,30 @@
       cursor: pointer;
       display: grid;
       place-items: center;
+      flex-shrink: 0;
+      transition: transform 0.24s var(--ease-spring), background 0.2s var(--ease-ios);
+    }
+
+    .menu-btn:active {
+      transform: scale3d(0.94, 0.94, 1);
     }
 
     .drawer-scrim {
       position: fixed;
       inset: 0;
-      background: rgba(7, 27, 51, 0.38);
+      background: rgba(7, 27, 51, 0.42);
       z-index: 45;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      backdrop-filter: blur(0px);
-      -webkit-backdrop-filter: blur(0px);
-      transition: opacity 0.32s var(--ease-ios), backdrop-filter 0.32s var(--ease-ios), visibility 0s linear 0.32s;
+      transition: opacity 0.28s var(--ease-ios), visibility 0s linear 0.28s;
     }
 
     .drawer-scrim.open {
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
-      backdrop-filter: blur(7px);
-      -webkit-backdrop-filter: blur(7px);
-      transition: opacity 0.32s var(--ease-ios), backdrop-filter 0.32s var(--ease-ios), visibility 0s;
+      transition: opacity 0.28s var(--ease-ios), visibility 0s;
     }
 
     .nav-drawer {
@@ -231,20 +244,18 @@
       right: 0;
       width: min(320px, 88vw);
       height: 100dvh;
-      background: rgba(255, 255, 255, 0.98);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: var(--surface);
       border-left: 1px solid var(--border);
-      box-shadow: -16px 0 42px rgba(7, 27, 51, 0.16);
+      box-shadow: -16px 0 42px rgba(7, 27, 51, 0.18);
       z-index: 50;
-      padding: 20px;
+      padding: calc(18px + var(--safe-top)) calc(18px + var(--safe-right)) calc(20px + var(--safe-bottom)) 18px;
       display: flex;
       flex-direction: column;
       gap: 8px;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       transform: translate3d(100%, 0, 0);
-      transition: transform 0.4s var(--ease-sheet);
+      transition: transform 0.34s var(--ease-sheet);
     }
 
     .nav-drawer.open {
@@ -271,6 +282,7 @@
       cursor: pointer;
       display: grid;
       place-items: center;
+      flex-shrink: 0;
     }
 
     .nav-list {
@@ -310,27 +322,33 @@
 
     .container {
       max-width: 820px;
+      width: 100%;
       margin: 0 auto;
-      padding: 16px 14px 48px;
+      padding: 14px calc(14px + var(--safe-right)) calc(48px + var(--safe-bottom)) calc(14px + var(--safe-left));
     }
 
     .scroll-rail-wrap {
       position: relative;
       display: flex;
       align-items: center;
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+      border-radius: 999px;
     }
 
     .scroll-rail-wrap::after {
       content: "›";
       position: absolute;
-      right: 4px;
+      right: 6px;
       top: 50%;
-      transform: translateY(-54%);
+      transform: translate3d(0, -54%, 0);
       font-size: 16px;
       font-weight: 800;
       color: var(--muted);
       pointer-events: none;
       opacity: 0.75;
+      transition: opacity 0.2s var(--ease-ios);
     }
 
     .scroll-rail-wrap.at-end::after {
@@ -344,9 +362,10 @@
       scrollbar-width: none;
       -ms-overflow-style: none;
       margin-bottom: 14px;
-      padding: 3px 20px 5px 2px;
+      padding: 3px 22px 5px 2px;
       -webkit-overflow-scrolling: touch;
       width: 100%;
+      max-width: 100%;
     }
 
     .page-switch-bar::-webkit-scrollbar {
@@ -364,6 +383,11 @@
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
+      transition: background 0.2s var(--ease-ios), color 0.2s var(--ease-ios), border-color 0.2s var(--ease-ios), transform 0.24s var(--ease-spring);
+    }
+
+    .page-tab-btn:active {
+      transform: scale3d(0.96, 0.96, 1);
     }
 
     .page-tab-btn.active {
@@ -379,7 +403,7 @@
 
     .view-panel.active {
       display: block;
-      animation: tabPanelIn 0.32s var(--ease-sheet) both;
+      animation: tabPanelIn 0.28s var(--ease-sheet) both;
     }
 
     .section-title {
@@ -393,6 +417,7 @@
       font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--text);
+      overflow-wrap: break-word;
     }
 
     .section-sub {
@@ -432,12 +457,13 @@
       overflow: visible;
       box-shadow: var(--shadow);
       margin-bottom: 14px;
+      max-width: 100%;
     }
 
     .lead-banner {
       background: var(--banner-grad);
       color: #ffffff;
-      padding: 14px 18px;
+      padding: 14px 16px;
       border-radius: 18px 18px 0 0;
       display: flex;
       align-items: center;
@@ -455,6 +481,8 @@
       font-size: 11.5px;
       font-weight: 700;
       letter-spacing: 0.03em;
+      max-width: 100%;
+      overflow-wrap: break-word;
     }
 
     .lead-banner .range {
@@ -464,13 +492,14 @@
     }
 
     .lead-body {
-      padding: 16px 18px 18px;
+      padding: 15px 16px 18px;
     }
 
     .lead-body h2 {
       margin: 0 0 5px;
       font-size: 18px;
       letter-spacing: -0.01em;
+      overflow-wrap: break-word;
     }
 
     .lead-body p {
@@ -520,7 +549,7 @@
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
       font-size: 12.5px;
       color: var(--text);
     }
@@ -528,8 +557,15 @@
     .logic-brief-line {
       display: flex;
       align-items: flex-start;
-      gap: 7px;
+      gap: 8px;
       line-height: 1.42;
+      min-width: 0;
+    }
+
+    .logic-brief-line > span:last-child {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: break-word;
     }
 
     .logic-label {
@@ -543,6 +579,7 @@
       background: var(--accent-soft);
       color: var(--accent-dark);
       border: 1px solid var(--ice-border);
+      white-space: nowrap;
     }
 
     .logic-label.delta {
@@ -586,6 +623,7 @@
       padding: 9px 8px;
       text-align: center;
       font-variant-numeric: tabular-nums;
+      min-width: 0;
     }
 
     .stat-box .s-lbl {
@@ -639,6 +677,7 @@
       display: inline-flex;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
       font-size: 10.5px;
       font-weight: 700;
       text-transform: none;
@@ -699,7 +738,11 @@
       border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.22s var(--ease-ios), border-color 0.22s var(--ease-ios), transform 0.28s var(--ease-spring);
+      transition: background 0.2s var(--ease-ios), border-color 0.2s var(--ease-ios), transform 0.26s var(--ease-spring);
+    }
+
+    .live-mini-btn:active {
+      transform: scale3d(0.95, 0.95, 1);
     }
 
     .live-mini-btn:hover {
@@ -754,7 +797,7 @@
       visibility: hidden;
       pointer-events: none;
       transform: translate3d(0, -6px, 0);
-      transition: opacity 0.2s var(--ease-ios), transform 0.28s var(--ease-sheet), visibility 0s linear 0.28s;
+      transition: opacity 0.2s var(--ease-ios), transform 0.26s var(--ease-sheet), visibility 0s linear 0.26s;
     }
 
     .city-results-dropdown.open {
@@ -762,7 +805,7 @@
       visibility: visible;
       pointer-events: auto;
       transform: translate3d(0, 0, 0);
-      transition: opacity 0.2s var(--ease-ios), transform 0.28s var(--ease-sheet), visibility 0s;
+      transition: opacity 0.2s var(--ease-ios), transform 0.26s var(--ease-sheet), visibility 0s;
     }
 
     .city-option-btn {
@@ -928,6 +971,7 @@
       font-size: 15px;
       font-weight: 800;
       color: var(--accent-dark);
+      white-space: nowrap;
     }
 
     .compare-cond {
@@ -959,6 +1003,7 @@
       gap: 6px;
       margin-bottom: 12px;
       flex-wrap: wrap;
+      max-width: 100%;
     }
 
     .filter-bar {
@@ -967,7 +1012,7 @@
       overflow-x: auto;
       scrollbar-width: none;
       -ms-overflow-style: none;
-      padding-bottom: 2px;
+      padding: 2px 18px 2px 0;
       -webkit-overflow-scrolling: touch;
       flex: 1;
       min-width: 0;
@@ -998,6 +1043,7 @@
 
     .day-card {
       width: 100%;
+      max-width: 100%;
       text-align: left;
       background: linear-gradient(180deg, #ffffff 0%, #f5fafe 100%);
       border: 1px solid var(--border);
@@ -1009,9 +1055,10 @@
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 12px;
-      transition: transform 0.3s var(--ease-spring), box-shadow 0.25s var(--ease-ios), border-color 0.25s var(--ease-ios);
-      animation: cardRise 0.32s var(--ease-sheet) both;
+      gap: 11px;
+      contain: layout style;
+      transition: transform 0.28s var(--ease-spring), box-shadow 0.24s var(--ease-ios), border-color 0.24s var(--ease-ios);
+      animation: cardRise 0.28s var(--ease-sheet) both;
     }
 
     .day-card.has-wet {
@@ -1025,9 +1072,9 @@
     }
 
     .day-card.compact {
-      padding: 10px 13px;
+      padding: 10px 12px;
       margin-bottom: 7px;
-      gap: 10px;
+      gap: 9px;
     }
 
     .day-card:hover {
@@ -1036,8 +1083,12 @@
       box-shadow: var(--shadow-hover);
     }
 
+    .day-card:active {
+      transform: scale3d(0.99, 0.99, 1);
+    }
+
     .day-badge {
-      min-width: 56px;
+      min-width: 54px;
       text-align: center;
       padding: 7px 5px;
       border-radius: 12px;
@@ -1047,7 +1098,7 @@
     }
 
     .day-card.compact .day-badge {
-      min-width: 50px;
+      min-width: 48px;
       padding: 5px;
     }
 
@@ -1069,8 +1120,8 @@
     }
 
     .wx-icon {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 13px;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -1085,8 +1136,8 @@
     }
 
     .wx-icon svg {
-      width: 29px;
-      height: 29px;
+      width: 28px;
+      height: 28px;
     }
 
     .day-info {
@@ -1146,6 +1197,7 @@
       font-weight: 600;
       color: var(--muted);
       margin: 2px 0 0;
+      overflow-wrap: break-word;
     }
 
     .precip-highlight-line {
@@ -1160,6 +1212,8 @@
       background: var(--wet-bg);
       color: var(--wet-text);
       border: 1px solid var(--wet-border);
+      max-width: 100%;
+      overflow-wrap: break-word;
     }
 
     .precip-highlight-line.snow {
@@ -1178,6 +1232,7 @@
       margin-top: 5px;
       font-weight: 600;
       line-height: 1.35;
+      overflow-wrap: break-word;
     }
 
     .day-card.compact .day-outfit-note {
@@ -1192,7 +1247,7 @@
 
     .t-max {
       display: block;
-      font-size: 16.5px;
+      font-size: 16px;
       font-weight: 800;
       color: var(--text);
     }
@@ -1227,7 +1282,7 @@
       justify-content: space-between;
       gap: 10px;
       box-shadow: var(--shadow);
-      transition: transform 0.28s var(--ease-spring), background 0.22s var(--ease-ios);
+      transition: transform 0.26s var(--ease-spring), background 0.2s var(--ease-ios);
     }
 
     .expand-16-btn:hover {
@@ -1288,6 +1343,7 @@
       margin: 0 0 4px;
       font-size: 15.5px;
       font-weight: 700;
+      overflow-wrap: break-word;
     }
 
     .note-preview {
@@ -1345,6 +1401,7 @@
       padding-bottom: 6px;
       margin-bottom: 12px;
       -webkit-overflow-scrolling: touch;
+      max-width: 100%;
     }
 
     .fun-tabs-bar::-webkit-scrollbar {
@@ -1376,7 +1433,8 @@
       border-radius: var(--radius);
       padding: 18px 20px;
       box-shadow: var(--shadow);
-      animation: tabPanelIn 0.3s var(--ease-sheet) both;
+      animation: tabPanelIn 0.28s var(--ease-sheet) both;
+      overflow-wrap: break-word;
     }
 
     .fun-panel-header {
@@ -1530,6 +1588,7 @@
       margin: 0;
       font-size: 13.5px;
       white-space: pre-line;
+      overflow-wrap: break-word;
     }
 
     .saved-note-meta {
@@ -1553,27 +1612,23 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(7, 27, 51, 0.45);
+      background: rgba(7, 27, 51, 0.5);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: calc(14px + var(--safe-top)) calc(14px + var(--safe-right)) calc(14px + var(--safe-bottom)) calc(14px + var(--safe-left));
       z-index: 60;
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      backdrop-filter: blur(0px);
-      -webkit-backdrop-filter: blur(0px);
-      transition: opacity 0.3s var(--ease-ios), backdrop-filter 0.3s var(--ease-ios), visibility 0s linear 0.3s;
+      transition: opacity 0.26s var(--ease-ios), visibility 0s linear 0.26s;
     }
 
     .modal-backdrop.open {
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      transition: opacity 0.3s var(--ease-ios), backdrop-filter 0.3s var(--ease-ios), visibility 0s;
+      transition: opacity 0.26s var(--ease-ios), visibility 0s;
     }
 
     .modal-card {
@@ -1588,8 +1643,8 @@
       padding: 20px;
       box-shadow: 0 26px 64px rgba(7, 27, 51, 0.25);
       opacity: 0;
-      transform: translate3d(0, 20px, 0) scale3d(0.96, 0.96, 1);
-      transition: transform 0.36s var(--ease-sheet), opacity 0.26s var(--ease-ios);
+      transform: translate3d(0, 18px, 0) scale3d(0.97, 0.97, 1);
+      transition: transform 0.32s var(--ease-sheet), opacity 0.24s var(--ease-ios);
     }
 
     .modal-backdrop.open .modal-card {
@@ -1621,6 +1676,7 @@
       margin: 0;
       font-size: 20px;
       line-height: 1.25;
+      overflow-wrap: break-word;
     }
 
     .modal-summary {
@@ -1643,6 +1699,7 @@
       display: flex;
       align-items: center;
       gap: 11px;
+      min-width: 0;
     }
 
     .outfit-banner {
@@ -1667,6 +1724,12 @@
       align-items: flex-start;
       gap: 7px;
       line-height: 1.42;
+    }
+
+    .outfit-row > span:last-child {
+      flex: 1;
+      min-width: 0;
+      overflow-wrap: break-word;
     }
 
     .outfit-badge {
@@ -1804,13 +1867,13 @@
     }
 
     .anim-temp-path {
-      animation: drawTempLine 0.6s var(--ease-sheet) forwards;
+      animation: drawTempLine 0.55s var(--ease-sheet) forwards;
     }
 
     .anim-precip-bar {
       transform-box: fill-box;
       transform-origin: bottom center;
-      animation: growPrecipBar 0.48s var(--ease-spring) both;
+      animation: growPrecipBar 0.45s var(--ease-spring) both;
     }
 
     .hourly-strip-box {
@@ -1974,6 +2037,7 @@
       font-size: 13px;
       color: var(--text);
       line-height: 1.5;
+      overflow-wrap: break-word;
     }
 
     .modal-desc-card.hidden {
@@ -2035,7 +2099,7 @@
       text-align: center;
       color: var(--muted);
       font-size: 12px;
-      padding: 14px 16px 32px;
+      padding: 14px calc(16px + var(--safe-right)) calc(32px + var(--safe-bottom)) calc(16px + var(--safe-left));
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -3821,7 +3885,7 @@
         const yBar = pTop + pPlotH - hBar;
         const lvl = getRainIntensityLabelSr(mm);
         const fill = lvl === "jako" ? "#1565c0" : (lvl === "umereno" ? "#0277bd" : "#64b5f6");
-        const delayMs = Math.min(barOrder * 24, 200);
+        const delayMs = Math.min(barOrder * 20, 180);
         barOrder++;
         return `<rect class="anim-precip-bar" style="animation-delay:${delayMs}ms" x="${(tX(idx) - barW / 2).toFixed(1)}" y="${yBar.toFixed(1)}" width="${barW.toFixed(1)}" height="${hBar.toFixed(1)}" rx="2" fill="${fill}"/>`;
       }).join("");
@@ -3958,7 +4022,7 @@
           const outfitHtml = `<div class="day-outfit-note">${escapeHtml(getOutfitRecommendation(item))}</div>`;
 
           return `
-            <button class="day-card ${cardExtraClass} ${COMPACT_MODE ? "compact" : ""}" style="animation-delay:${Math.min(idx * 20, 160)}ms" id="card-${item.uid}" type="button" onclick="openDay('${item.uid}')">
+            <button class="day-card ${cardExtraClass} ${COMPACT_MODE ? "compact" : ""}" style="animation-delay:${Math.min(idx * 18, 140)}ms" id="card-${item.uid}" type="button" onclick="openDay('${item.uid}')">
               <div class="day-badge">
                 <span class="short">${item.skraceno}</span>
                 <span class="d-num">${item.datumKratko}</span>
@@ -4463,9 +4527,9 @@
         return `
           <div class="compare-city-card">
             <div class="compare-city-head">
-              <div style="display:flex;align-items:center;gap:8px">
+              <div style="display:flex;align-items:center;gap:8px;min-width:0">
                 <div class="wx-icon" style="width:36px;height:36px" aria-hidden="true">${getIconSvgForState(snap.icon, false)}</div>
-                <div>
+                <div style="min-width:0">
                   <div class="compare-city-name">${escapeHtml(snap.name)}</div>
                   <div class="compare-cond">${escapeHtml(snap.condition)}</div>
                 </div>
