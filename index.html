@@ -1647,15 +1647,15 @@
 
     .outfit-banner {
       margin-bottom: 12px;
-      padding: 11px 13px;
+      padding: 12px 13px;
       border-radius: 14px;
-      background: var(--surface-soft);
+      background: linear-gradient(180deg, #f8fbfe 0%, #eef5fb 100%);
       border: 1px solid var(--border);
       font-size: 12.5px;
       color: var(--text);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
     }
 
     .outfit-banner.hidden {
@@ -1689,18 +1689,37 @@
       border-color: var(--snow-border);
     }
 
+    .outfit-badge.dayp {
+      background: #e0f2fe;
+      color: #0369a1;
+      border-color: #7dd3fc;
+    }
+
     .outfit-badge.eve {
       background: var(--holiday-soft);
       color: #7c560b;
       border-color: var(--holiday-border);
     }
 
+    .outfit-guide-box {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+
+    .outfit-guide-box strong {
+      color: var(--accent-dark);
+    }
+
     .practical-tips-list {
       display: flex;
       flex-wrap: wrap;
       gap: 5px;
-      padding-top: 6px;
-      border-top: 1px dashed var(--border);
+      padding-top: 4px;
     }
 
     .practical-tip-pill {
@@ -1795,7 +1814,7 @@
     }
 
     .hourly-strip-box {
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       padding: 11px;
       border-radius: 16px;
       background: linear-gradient(180deg, #f3f9fd 0%, #e7f2fa 100%);
@@ -1865,8 +1884,8 @@
 
     .hour-slot {
       flex: 0 0 auto;
-      min-width: 86px;
-      padding: 8px 7px;
+      width: 96px;
+      padding: 8px 6px;
       border-radius: 14px;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -1920,6 +1939,8 @@
       font-weight: 700;
       color: var(--muted);
       margin-top: 1px;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
     }
 
     .hour-slot .h-wind {
@@ -1927,7 +1948,7 @@
       font-size: 10px;
       font-weight: 700;
       color: var(--accent-dark);
-      margin-top: 1px;
+      margin-top: 2px;
     }
 
     .hour-slot .h-wear {
@@ -1938,17 +1959,33 @@
       background: var(--surface-tint);
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 2px 4px;
+      padding: 3px 4px;
       margin-top: 4px;
       line-height: 1.25;
+      overflow-wrap: anywhere;
     }
 
-    .modal-desc {
+    .modal-desc-card {
       margin: 0 0 14px;
-      font-size: 14px;
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 13px;
       color: var(--text);
-      line-height: 1.6;
-      white-space: pre-line;
+      line-height: 1.5;
+    }
+
+    .modal-desc-card.hidden {
+      display: none;
+    }
+
+    .modal-desc-line {
+      margin: 0 0 4px;
+    }
+
+    .modal-desc-line:last-child {
+      margin-bottom: 0;
     }
 
     .modal-actions-row {
@@ -2288,7 +2325,7 @@
 
       <div class="hourly-strip-box hidden" id="hourlyStripBox">
         <div class="hourly-strip-head">
-          <span>Satni pregled (dan / noć, padavine, vetar i garderoba)</span>
+          <span>Satni pregled (dan / noć, padavine, vetar i odeća)</span>
           <span id="hourlyStripSub">po satima</span>
         </div>
         <div class="hourly-jump-bar" id="hourlyJumpBar">
@@ -2302,7 +2339,7 @@
         <div class="hourly-strip" id="hourlyStrip"></div>
       </div>
 
-      <p class="modal-desc" id="modalDesc"></p>
+      <div class="modal-desc-card hidden" id="modalDescCard"></div>
 
       <div class="modal-actions-row">
         <button class="modal-copy-btn hidden" id="btnCopyDayReport" type="button" onclick="copyCurrentDayReport()">Kopiraj dnevni izveštaj</button>
@@ -2482,11 +2519,6 @@
       const baseKey = iconKey || "oblacno";
       if (baseKey.startsWith("grmljavina")) return createWeatherSvg(baseKey, true);
       return createWeatherSvg(baseKey, Boolean(isNight));
-    }
-
-    function getConditionLabelForState(iconKey, isNight = false) {
-      const ik = IKONICE[iconKey] || IKONICE.oblacno;
-      return isNight ? (ik.nocNaziv || ik.naziv) : ik.naziv;
     }
 
     const SVETSKE_ZANIMLJIVOSTI = [
@@ -3098,11 +3130,11 @@
       const isWet = Number(precipMm || 0) > 0.05 || ["kisa", "sneg", "susnezica", "ledena", "grmljavina-kisa"].includes(phase);
       let wear = "jakna";
       if (isNaN(eff)) wear = "slojevito";
-      else if (eff <= -3) wear = "debela jakna + kapa";
-      else if (eff <= 2) wear = "zimska jakna";
-      else if (eff <= 8) wear = "topla jakna";
-      else if (eff <= 15) wear = "jaknica / duks";
-      else if (eff <= 22) wear = "duks / majica";
+      else if (eff <= -4) wear = "debela jakna + kapa + rukavice";
+      else if (eff <= 1) wear = "zimska jakna + kapa";
+      else if (eff <= 7) wear = "topla jakna + duks";
+      else if (eff <= 14) wear = "jaknica preko duksa";
+      else if (eff <= 21) wear = "duks ili lagana jakna";
       else wear = "majica";
       return isWet ? `${wear} + ☂️` : wear;
     }
@@ -3117,21 +3149,54 @@
 
       let core = "";
       if (hi <= 0 || lo <= -4) {
-        core = "Zimska jakna, kapa i rukavice";
+        core = "Debela zimska jakna, kapa, šal i rukavice";
       } else if (lo <= 1 && hi >= 8) {
-        core = "Ujutru/uveče topla jakna, popodne lakši sloj";
+        core = "Topla jakna ujutru i uveče, popodne lakši gornji sloj";
       } else if (hi <= 7) {
-        core = "Topla jakna i slojevito";
+        core = "Topla zimska jakna uz slojeviti donji deo (duks/džemper)";
       } else if (hi <= 14) {
-        core = "Jaknica ili duks";
+        core = "Jaknica ili prsluk preko duksa";
       } else {
-        core = "Duks ili lagana jakna";
+        core = "Duks ili lagana jakna, uz dodatni sloj za veče";
       }
 
       const extras = [];
-      if (isWet) extras.push("kišobran / kabanica");
-      if (gust >= 10) extras.push("zaštita od vetra");
+      if (isWet) extras.push("kišobran ili kabanica + nepromočiva obuća");
+      if (gust >= 9) extras.push("otpornost na vetar");
       return extras.length ? `${core} + ${extras.join(" i ")}` : core;
+    }
+
+    function getDetailedOutfitGuide(item, slots) {
+      const maxC = parseTempNum(item.max);
+      const minC = parseTempNum(item.min);
+      const feelsMin = parseTempNum(item.feelsMin);
+      const effectiveCold = Math.min(minC ?? 99, feelsMin ?? 99);
+      const isWet = isWetIcon(item.icon) || Number(item.precipSum || 0) > 0.1 || Number(item.snowfallCm || 0) > 0.1;
+      const isSnow = String(item.icon || "").startsWith("sneg") || Number(item.snowfallCm || 0) > 0.05 || Number(item.snowDepthCm || 0) > 0.5;
+      const gust = Number(item.gustMs || 0);
+
+      const baseLayer = effectiveCold <= -2
+        ? "Termo-majica ili potkošulja dugog rukava uz osnovni gornji sloj i duže čarape."
+        : "Pamučna majica ili lagani donji sloj koji može da se kombinuje sa duksom.";
+
+      const midLayer = (maxC !== null && maxC <= 6)
+        ? "Duks ili topliji džemper kao srednji sloj koji zadržava toplotu."
+        : "Duks ili lagani džemper koji lako možeš skinuti ako otopli tokom dana.";
+
+      const outerAndFootwear = isSnow
+        ? "Zimska nepromočiva jakna, kapa i rukavice, uz dublju obuću sa dobrim đonom zbog snega/klizavice."
+        : isWet
+          ? "Jakna otporna na vlagu/vetar, kišobran ili kabanica i zatvorena obuća koja ne propušta vodu."
+          : gust >= 8
+            ? "Jakna ili prsluk koji štiti od vetra, uz dodatni sloj za hladniji večernji izlazak."
+            : "Jakna prema temperaturi dana, uz dodatni sloj ako ostaješ napolju posle zalaska sunca.";
+
+      const afternoonSlot = Array.isArray(slots) ? (slots.find(s => s.hour >= 13 && s.hour <= 16) || null) : null;
+      const afternoonHint = afternoonSlot
+        ? `Popodne (${afternoonSlot.time}): oko ${formatTemp(afternoonSlot.temp)} — ${getShortHourOutfitLabel(afternoonSlot.temp, afternoonSlot.precip, afternoonSlot.phase, afternoonSlot.wind)}.`
+        : "";
+
+      return { baseLayer, midLayer, outerAndFootwear, afternoonHint };
     }
 
     function getOutfitRecommendation(item) {
@@ -3439,13 +3504,11 @@
           const snowfallCm = Number(d.snowfall_sum[idx] ?? 0);
           const snowDepthCm = Number((maxSnowDepthByDay[isoDate] ?? 0).toFixed(1));
           const precipProb = Math.round(Number(d.precipitation_probability_max[idx] ?? 0));
-          const sunHours = Math.round(Number(d.sunshine_duration[idx] ?? 0) / 3600);
           const windMs = windMaxNum.toFixed(1);
           const gustMs = Number(d.wind_gusts_10m_max[idx] ?? 0).toFixed(1);
           const windDir = degToDirSr(Number(d.wind_direction_10m_dominant[idx]));
           const sunriseStr = formatHhMm(d.sunrise[idx]);
           const sunsetStr = formatHhMm(d.sunset[idx]);
-          const uvMax = Number(d.uv_index_max[idx] ?? 0).toFixed(0);
           const desc = describeWmoCode(code, precipSum, minNum, maxNum, windMaxNum, snowfallCm);
           const zanimljivost = SVETSKE_ZANIMLJIVOSTI[idx % SVETSKE_ZANIMLJIVOSTI.length];
 
@@ -3453,13 +3516,11 @@
           const aqiNum = aqiStats ? aqiStats.avgAqi : 35;
           const aqiInfo = describeAqiValue(aqiNum);
 
-          const opis = `${activePlaceName} • ${isoDate}: očekuje se ${desc}. Maksimalna temperatura oko ${maxNum} °C, minimalna oko ${minNum} °C (osećaj hladnoće do ${feelsMinNum}°).
-
-Padavine: ${precipSum.toFixed(1)} mm (${precipProb}% verovatnoća) • Novi sneg: ${snowfallCm.toFixed(1)} cm • Visina snega na tlu (snow_depth): ${snowDepthCm.toFixed(1)} cm • Sunce: oko ${sunHours} h.
-Vetar: maksimalno ${windMs} m/s sa ${windDir}, udari do ${gustMs} m/s.
-Dan / noć: ${sunriseStr}–${sunsetStr}, UV indeks ${uvMax}.
-Kvalitet vazduha (AQI): ${aqiInfo.text}.
-Zanimljivost: ${zanimljivost}`;
+          const kratkiOpisLines = [
+            `${activePlaceName} • ${isoDate}: ${desc} (${maxNum}° / ${minNum}°, osećaj do ${feelsMinNum}°).`,
+            `Padavine: ${precipSum.toFixed(1)} mm (${precipProb}%) • Sneg: ${snowfallCm.toFixed(1)} cm (visina ${snowDepthCm.toFixed(1)} cm).`,
+            `Vetar: do ${gustMs} m/s (${windDir}) • Vazduh: ${aqiInfo.text}.`
+          ];
 
           return {
             id: "live-" + isoDate,
@@ -3473,12 +3534,16 @@ Zanimljivost: ${zanimljivost}`;
             precipProb,
             snowfallCm,
             snowDepthCm,
+            windMs: Number(windMs),
+            windDir,
             gustMs: Number(gustMs),
             sunriseStr,
             sunsetStr,
             aqi: aqiNum,
+            aqiText: aqiInfo.text,
             zanimljivost,
-            opis
+            kratkiOpisLines,
+            opis: kratkiOpisLines.join("\n")
           };
         });
 
@@ -3607,6 +3672,7 @@ Zanimljivost: ${zanimljivost}`;
           sunsetStr: "16:18",
           aqi: 35,
           zanimljivost: SVETSKE_ZANIMLJIVOSTI[i % SVETSKE_ZANIMLJIVOSTI.length],
+          kratkiOpisLines: ["Čekanje na podatke modela za odabrani datum."],
           opis: "Čekanje na podatke modela za odabrani datum."
         }, dObj, `ph-${i}`, i));
       }
@@ -3840,20 +3906,19 @@ Zanimljivost: ${zanimljivost}`;
       renderDays();
     }
 
-    function extractMetaChips(opisText, item) {
+    function extractMetaChips(item) {
       const chips = [];
       const snowDepth = Number(item.snowDepthCm || 0);
       const snowfall = Number(item.snowfallCm || 0);
-      if (item && item.feelsMin) chips.push({ text: "🥶 Osećaj hladnoće: " + item.feelsMin, cls: "" });
+      if (item && item.feelsMin) chips.push({ text: "🥶 Osećaj: " + item.feelsMin, cls: "" });
       if (item && item.precipProb !== undefined && item.precipProb !== null) {
         chips.push({ text: `💧 Padavine: ${item.precipProb}% (${Number(item.precipSum || 0).toFixed(1)} mm)`, cls: "" });
       }
-      chips.push({ text: `⛄ Visina snega: ${snowDepth.toFixed(1)} cm`, cls: "" });
+      chips.push({ text: `⛄ Sneg: ${snowDepth.toFixed(1)} cm`, cls: "" });
       if (snowfall > 0) chips.push({ text: `❄️ Novi sneg: ${snowfall.toFixed(1)} cm`, cls: "" });
-      if (item && item.sunriseStr && item.sunsetStr) chips.push({ text: `🌅 Dan: ${item.sunriseStr}–${item.sunsetStr}`, cls: "" });
       if (item && item.aqi !== undefined && !isNaN(Number(item.aqi))) {
         const aqiInfo = describeAqiValue(item.aqi);
-        chips.push({ text: "🌫️ Vazduh (AQI): " + aqiInfo.text, cls: aqiInfo.cls });
+        chips.push({ text: "🌫️ AQI: " + aqiInfo.text, cls: aqiInfo.cls });
       }
       return chips;
     }
@@ -3987,15 +4052,19 @@ Zanimljivost: ${zanimljivost}`;
       const outfitEl = document.getElementById("outfitBanner");
       if (outfitEl) {
         const wholeDayWear = getDailyBestOutfitSummary(d);
+        const guide = getDetailedOutfitGuide(d, slots);
         const morningSlot = slots.find(s => s.hour >= 7 && s.hour <= 10) || slots[0];
         const eveningSlot = slots.find(s => s.hour >= 19 && s.hour <= 22) || slots[slots.length - 1];
         const tips = getPracticalDayInsights(d, slots);
 
         const morningHtml = morningSlot
-          ? `<div class="outfit-row"><span class="outfit-badge now">Jutro / ${morningSlot.time}</span><span><strong>${formatTemp(morningSlot.temp)}</strong> (osećaj ${formatTemp(morningSlot.feels)}) — ${escapeHtml(getShortHourOutfitLabel(morningSlot.temp, morningSlot.precip, morningSlot.phase, morningSlot.wind))}</span></div>`
+          ? `<div class="outfit-row"><span class="outfit-badge now">Jutro (${morningSlot.time})</span><span><strong>${formatTemp(morningSlot.temp)}</strong> (osećaj ${formatTemp(morningSlot.feels)}) — ${escapeHtml(getShortHourOutfitLabel(morningSlot.temp, morningSlot.precip, morningSlot.phase, morningSlot.wind))}</span></div>`
+          : "";
+        const afternoonHtml = guide.afternoonHint
+          ? `<div class="outfit-row"><span class="outfit-badge dayp">Popodne</span><span>${escapeHtml(guide.afternoonHint)}</span></div>`
           : "";
         const eveningHtml = eveningSlot
-          ? `<div class="outfit-row"><span class="outfit-badge eve">Veče / ${eveningSlot.time}</span><span><strong>${formatTemp(eveningSlot.temp)}</strong> (osećaj ${formatTemp(eveningSlot.feels)}) — ${escapeHtml(getShortHourOutfitLabel(eveningSlot.temp, eveningSlot.precip, eveningSlot.phase, eveningSlot.wind))}</span></div>`
+          ? `<div class="outfit-row"><span class="outfit-badge eve">Veče (${eveningSlot.time})</span><span><strong>${formatTemp(eveningSlot.temp)}</strong> (osećaj ${formatTemp(eveningSlot.feels)}) — ${escapeHtml(getShortHourOutfitLabel(eveningSlot.temp, eveningSlot.precip, eveningSlot.phase, eveningSlot.wind))}</span></div>`
           : "";
         const tipsHtml = tips.length
           ? `<div class="practical-tips-list">${tips.map(t => `<span class="practical-tip-pill">${escapeHtml(t)}</span>`).join("")}</div>`
@@ -4004,13 +4073,19 @@ Zanimljivost: ${zanimljivost}`;
         outfitEl.innerHTML = `
           <div class="outfit-row"><span class="outfit-badge">Preporuka</span><span><strong>${escapeHtml(wholeDayWear)}</strong></span></div>
           ${morningHtml}
+          ${afternoonHtml}
           ${eveningHtml}
+          <div class="outfit-guide-box">
+            <div><strong>1. sloj (baza):</strong> ${escapeHtml(guide.baseLayer)}</div>
+            <div><strong>2. sloj (sredina):</strong> ${escapeHtml(guide.midLayer)}</div>
+            <div><strong>Spolja i obuća:</strong> ${escapeHtml(guide.outerAndFootwear)}</div>
+          </div>
           ${tipsHtml}
         `;
         outfitEl.classList.remove("hidden");
       }
 
-      const chips = extractMetaChips(d.opis, d);
+      const chips = extractMetaChips(d);
       const chipsEl = document.getElementById("modalChips");
       if (chips.length > 0) {
         chipsEl.innerHTML = chips.map(c => `<span class="meta-chip ${c.cls}">${escapeHtml(c.text)}</span>`).join("");
@@ -4061,13 +4136,21 @@ Zanimljivost: ${zanimljivost}`;
         stripEl.innerHTML = "";
       }
 
+      const descCardEl = document.getElementById("modalDescCard");
+      if (descCardEl) {
+        const lines = Array.isArray(d.kratkiOpisLines) && d.kratkiOpisLines.length > 0
+          ? d.kratkiOpisLines
+          : String(d.opis || "").split("\n").filter(Boolean).slice(0, 3);
+        descCardEl.innerHTML = lines.map(line => `<p class="modal-desc-line">${escapeHtml(line)}</p>`).join("");
+        descCardEl.classList.remove("hidden");
+      }
+
       const copyBtn = document.getElementById("btnCopyDayReport");
       if (copyBtn) {
         copyBtn.textContent = "Kopiraj dnevni izveštaj";
         copyBtn.classList.remove("copied", "hidden");
       }
 
-      document.getElementById("modalDesc").textContent = d.opis;
       document.getElementById("modalSummary").classList.remove("hidden");
       openModalBackdrop();
     }
@@ -4076,7 +4159,8 @@ Zanimljivost: ${zanimljivost}`;
       const d = AKTIVNI_DANI.find(item => item.uid === CURRENT_MODAL_UID);
       if (!d) return;
       const ik = IKONICE[d.icon] || IKONICE.oblacno;
-      const text = `${d.locationName} — ${d.dan} (${d.datumPun})\nStanje: ${ik.naziv} | Min ${d.min} / Max ${d.max}\n${getOutfitRecommendation(d)}\n\n${d.opis}`;
+      const guide = getDetailedOutfitGuide(d, getHourlySlotsForDay(d));
+      const text = `${d.locationName} — ${d.dan} (${d.datumPun})\nStanje: ${ik.naziv} | Min ${d.min} / Max ${d.max}\n${getOutfitRecommendation(d)}\nBaza: ${guide.baseLayer}\nSredina: ${guide.midLayer}\nSpolja i obuća: ${guide.outerAndFootwear}\n\n${d.opis}`;
       const btn = document.getElementById("btnCopyDayReport");
       const done = () => {
         if (!btn) return;
@@ -4674,7 +4758,11 @@ Zanimljivost: ${zanimljivost}`;
       document.getElementById("hourlyChartBox").classList.add("hidden");
       document.getElementById("hourlyStripBox").classList.add("hidden");
       document.getElementById("btnCopyDayReport").classList.add("hidden");
-      document.getElementById("modalDesc").textContent = g.tekst;
+      const descCardEl = document.getElementById("modalDescCard");
+      if (descCardEl) {
+        descCardEl.innerHTML = `<p class="modal-desc-line">${escapeHtml(g.tekst)}</p>`;
+        descCardEl.classList.remove("hidden");
+      }
       openModalBackdrop();
     }
 
@@ -4690,7 +4778,11 @@ Zanimljivost: ${zanimljivost}`;
       document.getElementById("hourlyChartBox").classList.add("hidden");
       document.getElementById("hourlyStripBox").classList.add("hidden");
       document.getElementById("btnCopyDayReport").classList.add("hidden");
-      document.getElementById("modalDesc").textContent = n.tekst;
+      const descCardEl = document.getElementById("modalDescCard");
+      if (descCardEl) {
+        descCardEl.innerHTML = `<p class="modal-desc-line">${escapeHtml(n.tekst)}</p>`;
+        descCardEl.classList.remove("hidden");
+      }
       openModalBackdrop();
     }
 
@@ -4758,3 +4850,4 @@ Zanimljivost: ${zanimljivost}`;
   </script>
 </body>
 </html>
+
