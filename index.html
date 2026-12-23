@@ -2096,7 +2096,7 @@
       `;
     }
 
-    /* Pro Radar Lazy Loader (kompletan) */
+    /* Pro Radar Lazy Loader (kompletan, 16 dana maksimum za forecast modele) */
     function switchProRadarTab(key) {
       PRO_RADAR_ACTIVE_TAB = key;
       document.querySelectorAll("#prTabsBar .tab-pill").forEach(b => b.classList.toggle("active", b.dataset.prtab === key));
@@ -2116,9 +2116,9 @@
 
       try {
         const [strato, block, prof, ens, air, flood] = await Promise.all([
-          fetch(`https://api.open-meteo.com/v1/forecast?latitude=90,60,60,60,60,60,60,65,65&longitude=0,0,60,120,180,-120,-60,25,-160&hourly=temperature_10hPa,temperature_50hPa,wind_speed_10hPa,wind_direction_10hPa,geopotential_height_10hPa&wind_speed_unit=ms&forecast_days=10`).then(r => r.ok ? r.json() : null).catch(() => null),
-          fetch(`https://api.open-meteo.com/v1/forecast?latitude=65,38,62,60&longitude=-20,-28,15,60&hourly=pressure_msl,temperature_850hPa,geopotential_height_500hPa&forecast_days=10`).then(r => r.ok ? r.json() : null).catch(() => null),
-          fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_850hPa,temperature_500hPa,freezing_level_height,pressure_msl,relative_humidity_2m,temperature_2m&timezone=${tz}&forecast_days=10`).then(r => r.ok ? r.json() : null).catch(() => null),
+          fetch(`https://api.open-meteo.com/v1/forecast?latitude=90,60,60,60,60,60,60,65,65&longitude=0,0,60,120,180,-120,-60,25,-160&hourly=temperature_10hPa,temperature_50hPa,wind_speed_10hPa,wind_direction_10hPa,geopotential_height_10hPa&wind_speed_unit=ms&forecast_days=16`).then(r => r.ok ? r.json() : null).catch(() => null),
+          fetch(`https://api.open-meteo.com/v1/forecast?latitude=65,38,62,60&longitude=-20,-28,15,60&hourly=pressure_msl,temperature_850hPa,geopotential_height_500hPa&forecast_days=16`).then(r => r.ok ? r.json() : null).catch(() => null),
+          fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_850hPa,temperature_500hPa,freezing_level_height,pressure_msl,relative_humidity_2m,temperature_2m&timezone=${tz}&forecast_days=16`).then(r => r.ok ? r.json() : null).catch(() => null),
           fetch(`https://ensemble-api.open-meteo.com/v1/ensemble?latitude=${lat}&longitude=${lon}&daily=temperature_2m_mean,temperature_2m_min,temperature_2m_max,snowfall_sum,precipitation_sum&models=ecmwf_ifs025,gfs_seamless&forecast_days=35`).then(r => r.ok ? r.json() : null).catch(() => null),
           fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&hourly=european_aqi,pm2_5,pm10,nitrogen_dioxide,ozone&timezone=${tz}&forecast_days=5`).then(r => r.ok ? r.json() : null).catch(() => null),
           fetch(`https://flood-api.open-meteo.com/v1/flood?latitude=${lat}&longitude=${lon}&daily=river_discharge,river_discharge_mean,river_discharge_max&forecast_days=14`).then(r => r.ok ? r.json() : null).catch(() => null)
@@ -2162,7 +2162,7 @@
         };
 
         const rows = [];
-        for (let day = 0; day < 10; day++) {
+        for (let day = 0; day < 16; day++) {
           const i = day * 24;
           if (!pole.time[i]) break;
           const t10 = pole.temperature_10hPa?.[i];
@@ -2182,7 +2182,7 @@
         const sswCls = u0 != null && u0 < 0 ? "red" : (u0 != null && u0 < 15 ? "orange" : "blue");
         const sswMsg = u0 != null && u0 < 0
           ? "⚠️ Zonalni vetar na 60°N (10 hPa) je istočni — signal za SSW!"
-          : "Stratosferski vrtlog 10 hPa / 50 hPa (Severni pol + 60°N pojas)";
+          : "Stratosferski vrtlog 10 hPa / 50 hPa (Severni pol + 60°N pojas) • 16 dana";
 
         box.innerHTML = `
           <div class="pr-semafor ${sswCls}"><span>${sswMsg}</span><span>U(60°N): ${fmt(u0, " m/s")}</span></div>
@@ -2203,7 +2203,7 @@
         }
         const [isl, azo, sca, ura] = d.block.map(x => x.hourly);
         const rows = [];
-        for (let day = 0; day < 10; day++) {
+        for (let day = 0; day < 16; day++) {
           const i = day * 24;
           if (!isl.time[i]) break;
           const pIsl = isl.pressure_msl?.[i];
@@ -2222,7 +2222,7 @@
           </tr>`);
         }
         box.innerHTML = `
-          <div class="pr-semafor blue"><span>NAO proxy (Azori − Island) + Skandinavija i Ural</span><span>10 dana</span></div>
+          <div class="pr-semafor blue"><span>NAO proxy (Azori − Island) + Skandinavija i Ural</span><span>16 dana</span></div>
           <div class="pr-table-wrap">
             <table class="pr-table">
               <thead><tr><th>Datum</th><th>Island</th><th>Azori</th><th>Skand.</th><th>Ural</th><th>Az−Is / Režim</th></tr></thead>
@@ -2240,7 +2240,7 @@
         }
         const h = d.prof.hourly;
         const rows = [];
-        for (let day = 0; day < 10; day++) {
+        for (let day = 0; day < 16; day++) {
           const i = day * 24 + 12;
           if (!h.time[i]) break;
           rows.push(`<tr>
@@ -2252,7 +2252,7 @@
           </tr>`);
         }
         box.innerHTML = `
-          <div class="pr-semafor blue"><span>Vertikalni profil (${escapeHtml(ACTIVE_LOCATION.name)}) — 12h UTC</span><span>850 / 500 hPa</span></div>
+          <div class="pr-semafor blue"><span>Vertikalni profil (${escapeHtml(ACTIVE_LOCATION.name)}) — 12h UTC • 16 dana</span><span>850 / 500 hPa</span></div>
           <div class="pr-table-wrap">
             <table class="pr-table">
               <thead><tr><th>Datum</th><th>T850</th><th>T500</th><th>0°C visina</th><th>Pritisak MSL</th></tr></thead>
@@ -2349,7 +2349,7 @@
           <div class="pr-table-wrap">
             <table class="pr-table">
               <thead><tr><th>Datum</th><th>Protok</th><th>Prosek</th><th>Maksimum</th></tr></thead>
-              <tbody>${rows.join("")}</tbody>
+              <tbody>${rows}</tbody>
             </table>
           </div>
         `;
