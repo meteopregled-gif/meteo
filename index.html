@@ -210,15 +210,6 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .drawer-section-lbl {
-      font-size: 10.5px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      padding: 12px 10px 5px;
-    }
-
     .drawer-list {
       list-style: none;
       margin: 0;
@@ -2105,7 +2096,7 @@
       `;
     }
 
-    /* Pro Radar Lazy Loader */
+    /* Pro Radar Lazy Loader (kompletan) */
     function switchProRadarTab(key) {
       PRO_RADAR_ACTIVE_TAB = key;
       document.querySelectorAll("#prTabsBar .tab-pill").forEach(b => b.classList.toggle("active", b.dataset.prtab === key));
@@ -2113,25 +2104,32 @@
     }
 
     async function loadProRadarData(force = false) {
-      if (PRO_RADAR_LOADING || (PRO_RADAR_LOADED && !force && PRO_RADAR_DATA)) { renderProRadarTab(); return; }
+      if (PRO_RADAR_LOADING || (PRO_RADAR_LOADED && !force && PRO_RADAR_DATA)) {
+        renderProRadarTab();
+        return;
+      }
       PRO_RADAR_LOADING = true;
-      document.getElementById("prStatusText").textContent = "Učitavam modele...";
-      const lat = ACTIVE_LOCATION.lat, lon = ACTIVE_LOCATION.lon, tz = encodeURIComponent(ACTIVE_LOCATION.tz || "Europe/Belgrade");
+      document.getElementById("prStatusText").textContent = "Učitavam 6 Open-Meteo servisa...";
+      const lat = ACTIVE_LOCATION.lat;
+      const lon = ACTIVE_LOCATION.lon;
+      const tz = encodeURIComponent(ACTIVE_LOCATION.tz || "Europe/Belgrade");
+
       try {
         const [strato, block, prof, ens, air, flood] = await Promise.all([
-          fetch(`https://api.open-meteo.com/v1/forecast?latitude=90,60,60,60,60,60,60,65,65&longitude=0,0,60,120,180,-120,-60,25,-160&hourly=temperature_10hPa,temperature_50hPa,wind_speed_10hPa,wind_direction_10hPa&wind_speed_unit=ms&forecast_days=10`).then(r=>r.ok?r.json():null).catch(()=>null),
-          fetch(`https://api.open-meteo.com/v1/forecast?latitude=65,38,62,60&longitude=-20,-28,15,60&hourly=pressure_msl,temperature_850hPa&forecast_days=10`).then(r=>r.ok?r.json():null).catch(()=>null),
-          fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_850hPa,temperature_500hPa,freezing_level_height,pressure_msl&timezone=${tz}&forecast_days=10`).then(r=>r.ok?r.json():null).catch(()=>null),
-          fetch(`https://ensemble-api.open-meteo.com/v1/ensemble?latitude=${lat}&longitude=${lon}&daily=temperature_2m_mean,snowfall_sum&models=ecmwf_ifs025,gfs_seamless&forecast_days=35`).then(r=>r.ok?r.json():null).catch(()=>null),
-          fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&hourly=european_aqi,pm2_5,pm10&timezone=${tz}&forecast_days=5`).then(r=>r.ok?r.json():null).catch(()=>null),
-          fetch(`https://flood-api.open-meteo.com/v1/flood?latitude=${lat}&longitude=${lon}&daily=river_discharge&forecast_days=14`).then(r=>r.ok?r.json():null).catch(()=>null)
+          fetch(`https://api.open-meteo.com/v1/forecast?latitude=90,60,60,60,60,60,60,65,65&longitude=0,0,60,120,180,-120,-60,25,-160&hourly=temperature_10hPa,temperature_50hPa,wind_speed_10hPa,wind_direction_10hPa,geopotential_height_10hPa&wind_speed_unit=ms&forecast_days=10`).then(r => r.ok ? r.json() : null).catch(() => null),
+          fetch(`https://api.open-meteo.com/v1/forecast?latitude=65,38,62,60&longitude=-20,-28,15,60&hourly=pressure_msl,temperature_850hPa,geopotential_height_500hPa&forecast_days=10`).then(r => r.ok ? r.json() : null).catch(() => null),
+          fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_850hPa,temperature_500hPa,freezing_level_height,pressure_msl,relative_humidity_2m,temperature_2m&timezone=${tz}&forecast_days=10`).then(r => r.ok ? r.json() : null).catch(() => null),
+          fetch(`https://ensemble-api.open-meteo.com/v1/ensemble?latitude=${lat}&longitude=${lon}&daily=temperature_2m_mean,temperature_2m_min,temperature_2m_max,snowfall_sum,precipitation_sum&models=ecmwf_ifs025,gfs_seamless&forecast_days=35`).then(r => r.ok ? r.json() : null).catch(() => null),
+          fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}&hourly=european_aqi,pm2_5,pm10,nitrogen_dioxide,ozone&timezone=${tz}&forecast_days=5`).then(r => r.ok ? r.json() : null).catch(() => null),
+          fetch(`https://flood-api.open-meteo.com/v1/flood?latitude=${lat}&longitude=${lon}&daily=river_discharge,river_discharge_mean,river_discharge_max&forecast_days=14`).then(r => r.ok ? r.json() : null).catch(() => null)
         ]);
+
         PRO_RADAR_DATA = { strato, block, prof, ens, air, flood, fetchedAt: formatNowStamp() };
         PRO_RADAR_LOADED = true;
         document.getElementById("prStatusText").textContent = `Ažurirano ${PRO_RADAR_DATA.fetchedAt}`;
         renderProRadarTab();
       } catch (e) {
-        document.getElementById("prStatusText").textContent = "Greška";
+        document.getElementById("prStatusText").textContent = "Greška pri učitavanju";
       } finally {
         PRO_RADAR_LOADING = false;
       }
@@ -2139,21 +2137,222 @@
 
     function renderProRadarTab() {
       const box = document.getElementById("prTabContent");
-      if (!PRO_RADAR_DATA) return;
+      if (!PRO_RADAR_DATA) {
+        box.innerHTML = `<p style="margin:0;color:var(--muted)">Klikni „Osveži modele” za učitavanje.</p>`;
+        return;
+      }
       const d = PRO_RADAR_DATA;
-      if (PRO_RADAR_ACTIVE_TAB === "strato" && Array.isArray(d.strato) && d.strato[0]?.hourly) {
-        const h = d.strato[0].hourly;
-        const rows = h.time.filter((_,i)=>i%24===0).slice(0,7).map((t,i)=>`<tr><td>${t.slice(0,10)}</td><td>${Number(h.temperature_10hPa[i*24]??0).toFixed(1)}°C</td><td>${Number(h.temperature_50hPa[i*24]??0).toFixed(1)}°C</td></tr>`).join("");
-        box.innerHTML = `<div class="pr-semafor blue"><span>10 / 50 hPa profil (Severni pol)</span><span>Live</span></div><div class="pr-table-wrap"><table class="pr-table"><thead><tr><th>Dan</th><th>10 hPa</th><th>50 hPa</th></tr></thead><tbody>${rows}</tbody></table></div>`;
-      } else if (PRO_RADAR_ACTIVE_TAB === "vazduh" && d.air?.hourly) {
-        const aqi = (d.air.hourly.european_aqi || []).filter(v=>v!=null);
-        const pm25 = (d.air.hourly.pm2_5 || []).filter(v=>v!=null);
-        box.innerHTML = `<div class="pr-kpi"><span class="lbl">AQI / PM2.5</span><span class="val">${aqi[0] ?? "—"} / ${pm25[0] != null ? Number(pm25[0]).toFixed(1) : "—"} µg/m³</span></div>`;
-      } else if (PRO_RADAR_ACTIVE_TAB === "reke" && d.flood?.daily) {
-        const q = d.flood.daily.river_discharge || [];
-        box.innerHTML = `<div class="pr-kpi"><span class="lbl">Protok reke</span><span class="val">${q[0] != null ? Number(q[0]).toFixed(2) + " m³/s" : "—"}</span></div>`;
-      } else {
-        box.innerHTML = `<p style="margin:0;color:var(--muted)">Podaci za tab „${escapeHtml(PRO_RADAR_ACTIVE_TAB)}” su učitani (${escapeHtml(d.fetchedAt)}).</p>`;
+      const fmt = (v, unit = "", dec = 1) => (v == null || isNaN(Number(v))) ? "—" : `${Number(v).toFixed(dec)}${unit}`;
+
+      if (PRO_RADAR_ACTIVE_TAB === "strato") {
+        if (!Array.isArray(d.strato) || !d.strato[0]?.hourly) {
+          box.innerHTML = `<p style="margin:0;color:var(--muted)">Stratosferski podaci trenutno nisu dostupni.</p>`;
+          return;
+        }
+        const pole = d.strato[0].hourly;
+        const ring60 = d.strato.slice(1, 7).filter(x => x?.hourly);
+        const avg60Wind = idx => {
+          const vals = ring60.map(pt => {
+            const ws = pt.hourly.wind_speed_10hPa?.[idx];
+            const wd = pt.hourly.wind_direction_10hPa?.[idx];
+            if (ws == null || wd == null) return null;
+            return -ws * Math.sin(wd * Math.PI / 180);
+          }).filter(v => v != null && !isNaN(v));
+          return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+        };
+
+        const rows = [];
+        for (let day = 0; day < 10; day++) {
+          const i = day * 24;
+          if (!pole.time[i]) break;
+          const t10 = pole.temperature_10hPa?.[i];
+          const t50 = pole.temperature_50hPa?.[i];
+          const u60 = avg60Wind(i);
+          const uStatus = u60 == null ? "—" : (u60 < 0 ? "Istočni (SSW!)" : (u60 < 15 ? "Slab zapadni" : "Jak zapadni"));
+          rows.push(`<tr>
+            <td>${pole.time[i].slice(0, 10)}</td>
+            <td><strong>${fmt(t10, "°C")}</strong></td>
+            <td>${fmt(t50, "°C")}</td>
+            <td>${fmt(u60, " m/s")}</td>
+            <td>${uStatus}</td>
+          </tr>`);
+        }
+
+        const u0 = avg60Wind(0);
+        const sswCls = u0 != null && u0 < 0 ? "red" : (u0 != null && u0 < 15 ? "orange" : "blue");
+        const sswMsg = u0 != null && u0 < 0
+          ? "⚠️ Zonalni vetar na 60°N (10 hPa) je istočni — signal za SSW!"
+          : "Stratosferski vrtlog 10 hPa / 50 hPa (Severni pol + 60°N pojas)";
+
+        box.innerHTML = `
+          <div class="pr-semafor ${sswCls}"><span>${sswMsg}</span><span>U(60°N): ${fmt(u0, " m/s")}</span></div>
+          <div class="pr-table-wrap">
+            <table class="pr-table">
+              <thead><tr><th>Datum</th><th>10 hPa T (Pol)</th><th>50 hPa T (Pol)</th><th>U-vetar 60°N</th><th>Status vrtloga</th></tr></thead>
+              <tbody>${rows.join("")}</tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+
+      if (PRO_RADAR_ACTIVE_TAB === "blokade") {
+        if (!Array.isArray(d.block) || d.block.length < 4 || !d.block[0]?.hourly) {
+          box.innerHTML = `<p style="margin:0;color:var(--muted)">Podaci za blokade i NAO nisu dostupni.</p>`;
+          return;
+        }
+        const [isl, azo, sca, ura] = d.block.map(x => x.hourly);
+        const rows = [];
+        for (let day = 0; day < 10; day++) {
+          const i = day * 24;
+          if (!isl.time[i]) break;
+          const pIsl = isl.pressure_msl?.[i];
+          const pAzo = azo.pressure_msl?.[i];
+          const pSca = sca.pressure_msl?.[i];
+          const pUra = ura.pressure_msl?.[i];
+          const naoProxy = (pAzo != null && pIsl != null) ? (pAzo - pIsl) : null;
+          const sig = naoProxy == null ? "—" : (naoProxy < 5 ? "🔵 -NAO / blok" : (naoProxy > 20 ? "🟢 +NAO" : "Neutralno"));
+          rows.push(`<tr>
+            <td>${isl.time[i].slice(0, 10)}</td>
+            <td>${fmt(pIsl, " hPa", 0)}</td>
+            <td>${fmt(pAzo, " hPa", 0)}</td>
+            <td>${fmt(pSca, " hPa", 0)}</td>
+            <td>${fmt(pUra, " hPa", 0)}</td>
+            <td><strong>${fmt(naoProxy, " hPa", 0)}</strong> (${sig})</td>
+          </tr>`);
+        }
+        box.innerHTML = `
+          <div class="pr-semafor blue"><span>NAO proxy (Azori − Island) + Skandinavija i Ural</span><span>10 dana</span></div>
+          <div class="pr-table-wrap">
+            <table class="pr-table">
+              <thead><tr><th>Datum</th><th>Island</th><th>Azori</th><th>Skand.</th><th>Ural</th><th>Az−Is / Režim</th></tr></thead>
+              <tbody>${rows.join("")}</tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+
+      if (PRO_RADAR_ACTIVE_TAB === "profil") {
+        if (!d.prof?.hourly) {
+          box.innerHTML = `<p style="margin:0;color:var(--muted)">Vertikalni profil nije dostupan.</p>`;
+          return;
+        }
+        const h = d.prof.hourly;
+        const rows = [];
+        for (let day = 0; day < 10; day++) {
+          const i = day * 24 + 12;
+          if (!h.time[i]) break;
+          rows.push(`<tr>
+            <td>${h.time[i].slice(0, 10)}</td>
+            <td><strong>${fmt(h.temperature_850hPa?.[i], "°C")}</strong></td>
+            <td>${fmt(h.temperature_500hPa?.[i], "°C")}</td>
+            <td>${fmt(h.freezing_level_height?.[i], " m", 0)}</td>
+            <td>${fmt(h.pressure_msl?.[i], " hPa", 0)}</td>
+          </tr>`);
+        }
+        box.innerHTML = `
+          <div class="pr-semafor blue"><span>Vertikalni profil (${escapeHtml(ACTIVE_LOCATION.name)}) — 12h UTC</span><span>850 / 500 hPa</span></div>
+          <div class="pr-table-wrap">
+            <table class="pr-table">
+              <thead><tr><th>Datum</th><th>T850</th><th>T500</th><th>0°C visina</th><th>Pritisak MSL</th></tr></thead>
+              <tbody>${rows.join("")}</tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+
+      if (PRO_RADAR_ACTIVE_TAB === "ansambl") {
+        if (!d.ens?.daily?.time) {
+          box.innerHTML = `<p style="margin:0;color:var(--muted)">35-dnevni ansambl trenutno nije dostupan.</p>`;
+          return;
+        }
+        const ed = d.ens.daily;
+        const keys = Object.keys(ed);
+        const getMeanAt = (prefix, idx) => {
+          const vals = keys
+            .filter(k => k.startsWith(prefix))
+            .map(k => ed[k]?.[idx])
+            .filter(v => v != null && !isNaN(Number(v)))
+            .map(Number);
+          return vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
+        };
+
+        const rows = ed.time.map((t, i) => `<tr>
+          <td>${t}</td>
+          <td><strong>${fmt(getMeanAt("temperature_2m_mean", i), "°C")}</strong></td>
+          <td>${fmt(getMeanAt("precipitation_sum", i), " mm")}</td>
+          <td>${fmt(getMeanAt("snowfall_sum", i), " cm")}</td>
+        </tr>`).join("");
+
+        box.innerHTML = `
+          <div class="pr-semafor blue"><span>ECMWF + GFS 35-dnevni ansambl (srednje vrednosti članova)</span><span>${ed.time.length} dana</span></div>
+          <div class="pr-table-wrap">
+            <table class="pr-table">
+              <thead><tr><th>Datum</th><th>T srednja</th><th>Padavine</th><th>Sneg</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+
+      if (PRO_RADAR_ACTIVE_TAB === "vazduh") {
+        if (!d.air?.hourly) {
+          box.innerHTML = `<p style="margin:0;color:var(--muted)">Podaci o kvalitetu vazduha nisu dostupni.</p>`;
+          return;
+        }
+        const a = d.air.hourly;
+        const pH = d.prof?.hourly;
+        const rows = [];
+        for (let i = 0; i < Math.min(a.time.length, 120); i += 6) {
+          const t2 = pH?.temperature_2m?.[i];
+          const t850 = pH?.temperature_850hPa?.[i];
+          const inv = (t2 != null && t850 != null) ? (t850 - t2) : null;
+          const invLbl = inv == null ? "—" : (inv > 0 ? `⚠️ +${inv.toFixed(1)}°C (inverzija)` : `${inv.toFixed(1)}°C`);
+          rows.push(`<tr>
+            <td>${a.time[i].replace("T", " ")}</td>
+            <td><strong>${fmt(a.european_aqi?.[i], "", 0)}</strong></td>
+            <td>${fmt(a.pm2_5?.[i], " µg/m³")}</td>
+            <td>${fmt(a.pm10?.[i], " µg/m³")}</td>
+            <td>${invLbl}</td>
+          </tr>`);
+        }
+        box.innerHTML = `
+          <div class="pr-semafor blue"><span>Kvalitet vazduha i signal temperaturne inverzije</span><span>5 dana</span></div>
+          <div class="pr-table-wrap">
+            <table class="pr-table">
+              <thead><tr><th>Termin</th><th>AQI</th><th>PM2.5</th><th>PM10</th><th>ΔT (850−2m)</th></tr></thead>
+              <tbody>${rows.join("")}</tbody>
+            </table>
+          </div>
+        `;
+        return;
+      }
+
+      if (PRO_RADAR_ACTIVE_TAB === "reke") {
+        if (!d.flood?.daily?.time) {
+          box.innerHTML = `<p style="margin:0;color:var(--muted)">Hidrološki podaci nisu dostupni.</p>`;
+          return;
+        }
+        const f = d.flood.daily;
+        const rows = f.time.map((t, i) => `<tr>
+          <td>${t}</td>
+          <td><strong>${fmt(f.river_discharge?.[i], " m³/s", 2)}</strong></td>
+          <td>${fmt(f.river_discharge_mean?.[i], " m³/s", 2)}</td>
+          <td>${fmt(f.river_discharge_max?.[i], " m³/s", 2)}</td>
+        </tr>`).join("");
+
+        box.innerHTML = `
+          <div class="pr-semafor green"><span>Protok reka — Open-Meteo Flood API</span><span>14 dana</span></div>
+          <div class="pr-table-wrap">
+            <table class="pr-table">
+              <thead><tr><th>Datum</th><th>Protok</th><th>Prosek</th><th>Maksimum</th></tr></thead>
+              <tbody>${rows.join("")}</tbody>
+            </table>
+          </div>
+        `;
       }
     }
 
