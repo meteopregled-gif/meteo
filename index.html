@@ -301,6 +301,7 @@
       align-items: center;
       margin-bottom: 10px;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .sec-title {
       font-size: 12px;
@@ -348,6 +349,7 @@
       font-size: 11px;
       color: var(--muted);
       margin-top: 6px;
+      flex-wrap: wrap;
     }
 
     .day-row {
@@ -410,6 +412,17 @@
     }
     @media (max-width: 460px) { .range-bar { display: none; } }
 
+    .analysis-img {
+      display: none;
+      width: 100%;
+      max-height: 300px;
+      object-fit: cover;
+      border-radius: 14px;
+      margin-top: 10px;
+      border: 1px solid var(--border);
+    }
+    .analysis-img.show { display: block; }
+
     .analysis-editor {
       display: none;
       margin-top: 12px;
@@ -425,6 +438,13 @@
       background: #0b1829;
       border: 1px solid var(--border);
     }
+    .radar-basemap .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(180deg) brightness(0.68) contrast(1.12) saturate(0.45);
+    }
+    .radar-mode-rain .radar-overlay-pane { filter: hue-rotate(0deg) saturate(1.35); }
+    .radar-mode-snow .radar-overlay-pane { filter: hue-rotate(175deg) brightness(1.25) saturate(0.7); }
+    .radar-mode-ice .radar-overlay-pane { filter: hue-rotate(285deg) contrast(1.3) saturate(1.45); }
+
     #radarSlider {
       flex: 1 1 160px;
       accent-color: var(--accent);
@@ -572,12 +592,15 @@
         <p id="analysisTextView" style="margin-top:6px;font-size:13.5px;line-height:1.55;color:var(--text)">
           Stabilan prelaz uz lokalne razlike u kotlini; prati noćni pad temperature i vlagu.
         </p>
+        <img class="analysis-img" id="analysisImageView" alt="Prilog uz meteo analizu">
 
         <div class="analysis-editor" id="analysisEditor">
           <input class="search-input" id="analysisDateInput" type="text" placeholder="Datum (npr. 25.12.2026.)">
           <textarea class="search-input" id="analysisTextInput" placeholder="Unesi dnevnu meteo analizu..."></textarea>
+          <input class="search-input" id="analysisImageInput" type="file" accept="image/*" onchange="onAnalysisImagePicked(this)">
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="pill-btn active-solid" type="button" onclick="saveAnalysis()">Sačuvaj</button>
+            <button class="pill-btn" type="button" onclick="clearAnalysisImage()">Ukloni sliku</button>
             <button class="pill-btn" type="button" onclick="lockAnalysis()">Zaključaj</button>
           </div>
         </div>
@@ -586,7 +609,13 @@
       <section class="card" id="bottomRadarCard">
         <div class="sec-head">
           <span class="sec-title">Radar (RainViewer)</span>
-          <div style="display:flex;gap:6px">
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <select class="pill-btn" id="radarMode" onchange="applyRadarMode()" aria-label="Režim padavina na radaru">
+              <option value="all">Sve</option>
+              <option value="rain">Kiša</option>
+              <option value="snow">Sneg</option>
+              <option value="ice">Ledena kiša</option>
+            </select>
             <button class="pill-btn" type="button" id="btnRadarInit" onclick="initBottomRadar()">Učitaj radar</button>
             <button class="pill-btn" type="button" id="btnRadarPlay" onclick="toggleRadarPlay()" disabled>Play</button>
           </div>
@@ -595,6 +624,11 @@
         <div class="status-line">
           <span id="radarFrameLabel">Klikni „Učitaj radar” za animaciju</span>
           <input id="radarSlider" type="range" min="0" max="0" value="0" disabled oninput="setRadarFrame(Number(this.value))">
+        </div>
+        <div class="chart-legend" id="radarLegend">
+          <span><strong style="color:#38bdf8">●</strong> Kiša</span>
+          <span><strong style="color:#c7d2fe">●</strong> Sneg</span>
+          <span><strong style="color:#fbbf24">●</strong> Ledena kiša / rizik</span>
         </div>
       </section>
     </section>
@@ -665,7 +699,8 @@
     const proCache = {};
 
     let analysisUnlocked = false;
-    let radarMap = null, radarFrames = [], radarLayers = [], radarIdx = 0, radarTimer = null, radarReady = false;
+    let draftAnalysisImage = "";
+    let radarMap = null, radarOverlayPane = null, radarFrames = [], radarLayers = [], radarIdx = 0, radarTimer = null, radarReady = false;
 
     function renderHolidayBanner() {
       const now = new Date();
@@ -970,6 +1005,7 @@
           </button>
         `;
       }).join("");
+      if (radarReady) applyRadarMode();
     }
 
     function drawUnifiedChart(svgId, hours) {
@@ -1034,13 +1070,25 @@
       document.body.style.overflow = "";
     }
 
-    /* Meteo analiza — lokalna izmena uz PIN */
+    function applyAnalysisImage(dataUrl) {
+      const img = document.getElementById("analysisImageView");
+      if (dataUrl) {
+        img.src = dataUrl;
+        img.classList.add("show");
+      } else {
+        img.removeAttribute("src");
+        img.classList.remove("show");
+      }
+    }
+
     function loadAnalysis() {
       try {
         const d = JSON.parse(localStorage.getItem(ANALYSIS_KEY) || "null");
         if (!d) return;
         if (d.date) document.getElementById("analysisDateView").textContent = d.date;
         if (d.text) document.getElementById("analysisTextView").textContent = d.text;
+        draftAnalysisImage = d.image || "";
+        applyAnalysisImage(draftAnalysisImage);
       } catch (e) {}
     }
 
@@ -1056,16 +1104,65 @@
       if (open) {
         document.getElementById("analysisDateInput").value = document.getElementById("analysisDateView").textContent.trim();
         document.getElementById("analysisTextInput").value = document.getElementById("analysisTextView").textContent.trim();
+        document.getElementById("analysisImageInput").value = "";
       }
+    }
+
+    function compressImageFile(file, maxW = 1080, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function onAnalysisImagePicked(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      try {
+        draftAnalysisImage = await compressImageFile(file);
+        applyAnalysisImage(draftAnalysisImage);
+      } catch (e) {
+        alert("Nije uspelo učitavanje slike.");
+      }
+    }
+
+    function clearAnalysisImage() {
+      draftAnalysisImage = "";
+      document.getElementById("analysisImageInput").value = "";
+      applyAnalysisImage("");
     }
 
     function saveAnalysis() {
       const date = document.getElementById("analysisDateInput").value.trim();
       const text = document.getElementById("analysisTextInput").value.trim();
-      if (!text) return;
-      localStorage.setItem(ANALYSIS_KEY, JSON.stringify({ date, text }));
+      if (!text && !draftAnalysisImage) return;
+      const payload = { date, text, image: draftAnalysisImage };
+      try {
+        localStorage.setItem(ANALYSIS_KEY, JSON.stringify(payload));
+      } catch (e) {
+        payload.image = "";
+        draftAnalysisImage = "";
+        applyAnalysisImage("");
+        localStorage.setItem(ANALYSIS_KEY, JSON.stringify(payload));
+        alert("Slika je bila prevelika za lokalnu memoriju, sačuvan je samo tekst.");
+      }
       document.getElementById("analysisDateView").textContent = date || "—";
-      document.getElementById("analysisTextView").textContent = text;
+      document.getElementById("analysisTextView").textContent = text || "";
       document.getElementById("analysisEditor").classList.remove("open");
     }
 
@@ -1074,7 +1171,6 @@
       document.getElementById("analysisEditor").classList.remove("open");
     }
 
-    /* Radar na dnu (Leaflet + RainViewer) */
     async function ensureLeaflet() {
       if (window.L) return;
       const css = document.createElement("link");
@@ -1089,18 +1185,57 @@
       });
     }
 
+    function getRadarThermalHint() {
+      const c = forecast?.current;
+      if (!c) return "";
+      if (c.t <= 0 && c.state?.phase !== "dry") return " • Rizik od poledice (T ≤ 0°C)";
+      if (c.t <= 1.5 && c.state?.phase !== "dry") return " • Zona snega/susnežice";
+      return "";
+    }
+
+    function applyRadarMode() {
+      const mode = document.getElementById("radarMode")?.value || "all";
+      const mapEl = document.getElementById("bottomRadarMap");
+      if (!mapEl) return;
+      mapEl.classList.remove("radar-mode-all", "radar-mode-rain", "radar-mode-snow", "radar-mode-ice");
+      mapEl.classList.add("radar-mode-" + mode);
+
+      const leg = document.getElementById("radarLegend");
+      if (leg) {
+        if (mode === "rain") leg.innerHTML = `<span><strong style="color:#38bdf8">●</strong> Režim: Kiša (pojačana reflektivnost)</span>`;
+        else if (mode === "snow") leg.innerHTML = `<span><strong style="color:#c7d2fe">●</strong> Režim: Sneg (hladni spektar)</span>`;
+        else if (mode === "ice") leg.innerHTML = `<span><strong style="color:#fbbf24">●</strong> Režim: Ledena kiša / poledica${esc(getRadarThermalHint())}</span>`;
+        else leg.innerHTML = `<span><strong style="color:#38bdf8">●</strong> Kiša</span><span><strong style="color:#c7d2fe">●</strong> Sneg</span><span><strong style="color:#fbbf24">●</strong> Ledena kiša / rizik</span>`;
+      }
+      if (radarReady) setRadarFrame(radarIdx);
+    }
+
     async function initBottomRadar() {
       if (radarReady) return;
       const label = document.getElementById("radarFrameLabel");
       label.textContent = "Učitavam kartu i radar...";
       try {
         await ensureLeaflet();
+        const mapEl = document.getElementById("bottomRadarMap");
+        mapEl.classList.add("radar-basemap");
+
         radarMap = L.map("bottomRadarMap", { zoomControl: true }).setView([activeLoc.lat, activeLoc.lon], 7);
-        L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { maxZoom: 12 }).addTo(radarMap);
+        radarOverlayPane = radarMap.createPane("radarOverlayPane");
+        radarOverlayPane.style.zIndex = 450;
+
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 14,
+          attribution: "&copy; OpenStreetMap"
+        }).addTo(radarMap);
 
         const meta = await fetch("https://api.rainviewer.com/public/weather-maps.json").then(r => r.json());
         radarFrames = [...(meta.radar?.past || []), ...(meta.radar?.nowcast || [])].slice(-10);
-        radarLayers = radarFrames.map(f => L.tileLayer(`${meta.host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`, { opacity: 0, zIndex: 10 }).addTo(radarMap));
+        radarLayers = radarFrames.map(f =>
+          L.tileLayer(`${meta.host}${f.path}/256/{z}/{x}/{y}/6/1_1.png`, {
+            pane: "radarOverlayPane",
+            opacity: 0
+          }).addTo(radarMap)
+        );
 
         const slider = document.getElementById("radarSlider");
         slider.max = Math.max(0, radarFrames.length - 1);
@@ -1109,6 +1244,7 @@
         document.getElementById("btnRadarInit").disabled = true;
         document.getElementById("btnRadarInit").textContent = "Aktivan";
         radarReady = true;
+        applyRadarMode();
         setRadarFrame(radarFrames.length - 1);
       } catch (e) {
         label.textContent = "Radar trenutno nije dostupan.";
@@ -1118,10 +1254,13 @@
     function setRadarFrame(i) {
       if (!radarLayers.length) return;
       radarIdx = (i + radarLayers.length) % radarLayers.length;
-      radarLayers.forEach((layer, idx) => layer.setOpacity(idx === radarIdx ? 0.72 : 0));
+      const mode = document.getElementById("radarMode")?.value || "all";
+      const targetOpacity = mode === "all" ? 0.75 : 0.85;
+      radarLayers.forEach((layer, idx) => layer.setOpacity(idx === radarIdx ? targetOpacity : 0));
       document.getElementById("radarSlider").value = radarIdx;
       const ts = new Date(radarFrames[radarIdx].time * 1000).toLocaleTimeString("sr-RS", { hour: "2-digit", minute: "2-digit" });
-      document.getElementById("radarFrameLabel").textContent = `Kadar: ${ts}`;
+      const modeLabel = mode === "rain" ? " • Kiša" : mode === "snow" ? " • Sneg" : mode === "ice" ? " • Ledena kiša" : "";
+      document.getElementById("radarFrameLabel").textContent = `Kadar: ${ts}${modeLabel}${getRadarThermalHint()}`;
     }
 
     function stopRadarPlay() {
