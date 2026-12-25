@@ -43,8 +43,8 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    button, input, select { font-family: inherit; }
-    button:focus-visible, input:focus-visible, select:focus-visible {
+    button, input, select, textarea { font-family: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
@@ -132,7 +132,8 @@
       white-space: nowrap;
       transition: background 0.18s, border-color 0.18s;
     }
-    .pill-btn:hover { background: var(--surface-elev); border-color: var(--border-strong); }
+    .pill-btn:hover:not(:disabled) { background: var(--surface-elev); border-color: var(--border-strong); }
+    .pill-btn:disabled { opacity: 0.48; cursor: not-allowed; }
     .pill-btn.active, .pill-btn.pro {
       background: linear-gradient(135deg, rgba(14,165,233,0.24), rgba(2,132,199,0.16));
       border-color: var(--border-strong);
@@ -179,6 +180,7 @@
       font-size: 13.5px;
     }
     .search-input::placeholder { color: var(--muted); }
+    textarea.search-input { resize: vertical; min-height: 76px; }
     .search-dd {
       position: absolute;
       top: calc(100% + 5px);
@@ -298,6 +300,7 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 10px;
+      gap: 8px;
     }
     .sec-title {
       font-size: 12px;
@@ -406,6 +409,26 @@
       background: linear-gradient(90deg, #38bdf8, #fbbf24);
     }
     @media (max-width: 460px) { .range-bar { display: none; } }
+
+    .analysis-editor {
+      display: none;
+      margin-top: 12px;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .analysis-editor.open { display: flex; }
+
+    .radar-map {
+      height: 250px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0b1829;
+      border: 1px solid var(--border);
+    }
+    #radarSlider {
+      flex: 1 1 160px;
+      accent-color: var(--accent);
+    }
 
     .tabs-row {
       display: flex;
@@ -539,6 +562,41 @@
         </div>
         <div id="daysList"></div>
       </section>
+
+      <section class="card" id="meteoAnalysisCard">
+        <div class="sec-head">
+          <span class="sec-title">Meteo analiza</span>
+          <button class="pill-btn" type="button" id="btnEditAnalysis" onclick="toggleAnalysisEdit()">Izmeni</button>
+        </div>
+        <div class="d-date" id="analysisDateView">25.12.2026.</div>
+        <p id="analysisTextView" style="margin-top:6px;font-size:13.5px;line-height:1.55;color:var(--text)">
+          Stabilan prelaz uz lokalne razlike u kotlini; prati noćni pad temperature i vlagu.
+        </p>
+
+        <div class="analysis-editor" id="analysisEditor">
+          <input class="search-input" id="analysisDateInput" type="text" placeholder="Datum (npr. 25.12.2026.)">
+          <textarea class="search-input" id="analysisTextInput" placeholder="Unesi dnevnu meteo analizu..."></textarea>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="pill-btn active-solid" type="button" onclick="saveAnalysis()">Sačuvaj</button>
+            <button class="pill-btn" type="button" onclick="lockAnalysis()">Zaključaj</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="bottomRadarCard">
+        <div class="sec-head">
+          <span class="sec-title">Radar (RainViewer)</span>
+          <div style="display:flex;gap:6px">
+            <button class="pill-btn" type="button" id="btnRadarInit" onclick="initBottomRadar()">Učitaj radar</button>
+            <button class="pill-btn" type="button" id="btnRadarPlay" onclick="toggleRadarPlay()" disabled>Play</button>
+          </div>
+        </div>
+        <div class="radar-map" id="bottomRadarMap"></div>
+        <div class="status-line">
+          <span id="radarFrameLabel">Klikni „Učitaj radar” za animaciju</span>
+          <input id="radarSlider" type="range" min="0" max="0" value="0" disabled oninput="setRadarFrame(Number(this.value))">
+        </div>
+      </section>
     </section>
 
     <section class="view" id="view-pro">
@@ -586,6 +644,8 @@
 
     const LOC_KEY = "mp_v6_loc";
     const CACHE_KEY = "mp_v6_cache";
+    const ANALYSIS_KEY = "mp_analysis_v1";
+    const OWNER_PIN = "7392";
     const CACHE_TTL_MS = 20 * 60 * 1000;
 
     const DEFAULT_FAVS = [
@@ -603,6 +663,9 @@
 
     let proTab = "strato";
     const proCache = {};
+
+    let analysisUnlocked = false;
+    let radarMap = null, radarFrames = [], radarLayers = [], radarIdx = 0, radarTimer = null, radarReady = false;
 
     function renderHolidayBanner() {
       const now = new Date();
@@ -739,9 +802,16 @@
       } catch (e) {}
     }
 
+    function syncRadarCenter() {
+      if (radarReady && radarMap) {
+        radarMap.setView([activeLoc.lat, activeLoc.lon], 7);
+      }
+    }
+
     async function loadForecast(force = false) {
       renderFavs();
       document.getElementById("heroPlace").textContent = `${activeLoc.name}${activeLoc.elev ? " • " + Math.round(activeLoc.elev) + " m" : ""}`;
+      syncRadarCenter();
 
       const cached = readCache();
       if (cached?.data) {
@@ -964,6 +1034,115 @@
       document.body.style.overflow = "";
     }
 
+    /* Meteo analiza — lokalna izmena uz PIN */
+    function loadAnalysis() {
+      try {
+        const d = JSON.parse(localStorage.getItem(ANALYSIS_KEY) || "null");
+        if (!d) return;
+        if (d.date) document.getElementById("analysisDateView").textContent = d.date;
+        if (d.text) document.getElementById("analysisTextView").textContent = d.text;
+      } catch (e) {}
+    }
+
+    function toggleAnalysisEdit() {
+      if (!analysisUnlocked) {
+        const pin = prompt("Unesi PIN za izmenu meteo analize:");
+        if (pin !== OWNER_PIN) return;
+        analysisUnlocked = true;
+      }
+      const ed = document.getElementById("analysisEditor");
+      const open = !ed.classList.contains("open");
+      ed.classList.toggle("open", open);
+      if (open) {
+        document.getElementById("analysisDateInput").value = document.getElementById("analysisDateView").textContent.trim();
+        document.getElementById("analysisTextInput").value = document.getElementById("analysisTextView").textContent.trim();
+      }
+    }
+
+    function saveAnalysis() {
+      const date = document.getElementById("analysisDateInput").value.trim();
+      const text = document.getElementById("analysisTextInput").value.trim();
+      if (!text) return;
+      localStorage.setItem(ANALYSIS_KEY, JSON.stringify({ date, text }));
+      document.getElementById("analysisDateView").textContent = date || "—";
+      document.getElementById("analysisTextView").textContent = text;
+      document.getElementById("analysisEditor").classList.remove("open");
+    }
+
+    function lockAnalysis() {
+      analysisUnlocked = false;
+      document.getElementById("analysisEditor").classList.remove("open");
+    }
+
+    /* Radar na dnu (Leaflet + RainViewer) */
+    async function ensureLeaflet() {
+      if (window.L) return;
+      const css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+      document.head.appendChild(css);
+      await new Promise((res, rej) => {
+        const s = document.createElement("script");
+        s.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+        s.onload = res; s.onerror = rej;
+        document.body.appendChild(s);
+      });
+    }
+
+    async function initBottomRadar() {
+      if (radarReady) return;
+      const label = document.getElementById("radarFrameLabel");
+      label.textContent = "Učitavam kartu i radar...";
+      try {
+        await ensureLeaflet();
+        radarMap = L.map("bottomRadarMap", { zoomControl: true }).setView([activeLoc.lat, activeLoc.lon], 7);
+        L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", { maxZoom: 12 }).addTo(radarMap);
+
+        const meta = await fetch("https://api.rainviewer.com/public/weather-maps.json").then(r => r.json());
+        radarFrames = [...(meta.radar?.past || []), ...(meta.radar?.nowcast || [])].slice(-10);
+        radarLayers = radarFrames.map(f => L.tileLayer(`${meta.host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`, { opacity: 0, zIndex: 10 }).addTo(radarMap));
+
+        const slider = document.getElementById("radarSlider");
+        slider.max = Math.max(0, radarFrames.length - 1);
+        slider.disabled = false;
+        document.getElementById("btnRadarPlay").disabled = false;
+        document.getElementById("btnRadarInit").disabled = true;
+        document.getElementById("btnRadarInit").textContent = "Aktivan";
+        radarReady = true;
+        setRadarFrame(radarFrames.length - 1);
+      } catch (e) {
+        label.textContent = "Radar trenutno nije dostupan.";
+      }
+    }
+
+    function setRadarFrame(i) {
+      if (!radarLayers.length) return;
+      radarIdx = (i + radarLayers.length) % radarLayers.length;
+      radarLayers.forEach((layer, idx) => layer.setOpacity(idx === radarIdx ? 0.72 : 0));
+      document.getElementById("radarSlider").value = radarIdx;
+      const ts = new Date(radarFrames[radarIdx].time * 1000).toLocaleTimeString("sr-RS", { hour: "2-digit", minute: "2-digit" });
+      document.getElementById("radarFrameLabel").textContent = `Kadar: ${ts}`;
+    }
+
+    function stopRadarPlay() {
+      if (radarTimer) {
+        clearInterval(radarTimer);
+        radarTimer = null;
+      }
+      const btn = document.getElementById("btnRadarPlay");
+      if (btn) btn.textContent = "Play";
+    }
+
+    function toggleRadarPlay() {
+      if (!radarReady) return;
+      if (radarTimer) {
+        stopRadarPlay();
+      } else {
+        document.getElementById("btnRadarPlay").textContent = "Pause";
+        radarTimer = setInterval(() => setRadarFrame(radarIdx + 1), 650);
+      }
+    }
+
     function renderFavs() {
       document.getElementById("favRow").innerHTML = favs.map((f, i) => `
         <span class="fav-chip ${f.name.toLowerCase() === activeLoc.name.toLowerCase() ? "active" : ""}">
@@ -1016,6 +1195,7 @@
     }
 
     function switchView(v) {
+      if (v !== "home") stopRadarPlay();
       document.querySelectorAll(".view").forEach(el => el.classList.toggle("active", el.id === "view-" + v));
       document.getElementById("btnProTop").classList.toggle("active-solid", v === "pro");
       if (v === "pro") loadProTab(proTab);
@@ -1120,8 +1300,10 @@
       if (!document.getElementById("searchWrap").contains(e.target)) document.getElementById("searchDd").classList.remove("open");
     });
     document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+    document.addEventListener("visibilitychange", () => { if (document.hidden) stopRadarPlay(); });
 
     renderHolidayBanner();
+    loadAnalysis();
     loadSavedLoc();
     loadForecast(false);
   </script>
